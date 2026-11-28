@@ -12,7 +12,7 @@
   <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
   <link rel="preconnect" href="https://script.google.com">
   <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
-  <script>window.BV_EXEC_URL='https://script.google.com/macros/s/AKfycbxkliFqo-rP3ObzoeNWmCnrSbI-eLzrI92fAlZopMMToVdrRWXNNLZpdW3eZL0Y9qIHUg/exec';window.BV_BUILD='4a69887bce';window.BV_SW='../sw.js';window.BV_SW_SCOPE='../';</script>
+  <script>window.BV_EXEC_URL='https://script.google.com/macros/s/AKfycbxkliFqo-rP3ObzoeNWmCnrSbI-eLzrI92fAlZopMMToVdrRWXNNLZpdW3eZL0Y9qIHUg/exec';window.BV_BUILD='03f61e803b';window.BV_SW='../sw.js';window.BV_SW_SCOPE='../';</script>
   <script>/* Bản tĩnh trên GitHub Pages: thay google.script.run bằng fetch tới cổng doPost của Apps Script.
    Gửi text/plain để trình duyệt không cần hỏi trước (CORS preflight). */
 (function () {
@@ -1838,7 +1838,7 @@ body.bm-solo .auth input{border-radius:12px;height:48px}
             <div class="filters" style="margin-bottom:14px;align-items:flex-end"><label class="field" style="margin:0">Loại tiền<select class="select" id="bdfKind"><option value="">Mọi loại tiền</option></select></label>
               <label class="field" style="margin:0;flex:1;min-width:220px;max-width:380px">Tìm kiếm
               <input class="select" id="bdfBookQ" type="search" placeholder="Gõ mã căn / tên khách hàng / chứng từ…" autocomplete="off"></label>
-              <label class="field" style="margin:0">Từ ngày<input type="date" id="bdfBookFrom"></label><label class="field" style="margin:0">Đến ngày<input type="date" id="bdfBookTo"></label><label class="field" style="margin:0">Sắp xếp<select id="bdfBookSort"><option value="date">Ngày thu: cũ → mới</option><option value="dateDesc">Ngày thu: mới → cũ</option><option value="entry">Thứ tự nhập: mới nhất trước</option></select></label>
+              <label class="field" style="margin:0">Từ ngày<input type="date" id="bdfBookFrom"></label><label class="field" style="margin:0">Đến ngày<input type="date" id="bdfBookTo"></label><label class="field" style="margin:0">Sắp xếp<select id="bdfBookSort"><option value="dateDesc">Ngày thu: mới nhất trước</option><option value="date">Ngày thu: cũ → mới</option><option value="entry">Thứ tự nhập: mới nhất trước</option></select></label>
               <label class="check"><input type="checkbox" id="bdfShowVoid"> Hiện cả phiếu đã hủy</label>
               <button class="btn ghost sm" type="button" onclick="bdsExportBook()" style="margin-left:auto">Tải Excel (CSV)</button></div>
             <div class="table-wrap" id="bdfBook" style="max-height:640px"></div>
@@ -6364,9 +6364,10 @@ function bdsBookRows() {
   const from = $('bdfBookFrom').value, to = $('bdfBookTo').value, sort = $('bdfBookSort').value;
   // Lọc theo khoảng Từ ngày – Đến ngày ngay trên bảng (trống = không giới hạn).
   // Sắp xếp: ngày thu, cùng ngày thì theo thứ tự nhập (seq = thứ tự dòng trên sheet, phiếu nhập trước đứng trước).
+  // Mặc định: ngày thu gần nhất lên đầu (cùng ngày: phiếu nhập sau đứng trên).
   const by = sort === 'entry' ? (a, b) => b.seq - a.seq
-    : sort === 'dateDesc' ? (a, b) => b.date.localeCompare(a.date) || b.seq - a.seq
-    : (a, b) => a.date.localeCompare(b.date) || a.seq - b.seq;
+    : sort === 'date' ? (a, b) => a.date.localeCompare(b.date) || a.seq - b.seq
+    : (a, b) => b.date.localeCompare(a.date) || b.seq - a.seq;
   return BDS.data.receipts.filter(r => (!from || r.date >= from) && (!to || r.date <= to) && (!k || r.kind === k) && (sv || !r.void) &&
       bdMatch(q, [r.unitCode, custName(bdContract(r.contractId)), r.reference, r.notes])).slice().sort(by);
 }
