@@ -12,7 +12,7 @@
   <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
   <link rel="preconnect" href="https://script.google.com">
   <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
-  <script>window.BV_EXEC_URL='https://script.google.com/macros/s/AKfycbxkliFqo-rP3ObzoeNWmCnrSbI-eLzrI92fAlZopMMToVdrRWXNNLZpdW3eZL0Y9qIHUg/exec';window.BV_BUILD='03f61e803b';window.BV_SW='../sw.js';window.BV_SW_SCOPE='../';</script>
+  <script>window.BV_EXEC_URL='https://script.google.com/macros/s/AKfycbxkliFqo-rP3ObzoeNWmCnrSbI-eLzrI92fAlZopMMToVdrRWXNNLZpdW3eZL0Y9qIHUg/exec';window.BV_BUILD='03b28bb864';window.BV_SW='../sw.js';window.BV_SW_SCOPE='../';</script>
   <script>/* Bản tĩnh trên GitHub Pages: thay google.script.run bằng fetch tới cổng doPost của Apps Script.
    Gửi text/plain để trình duyệt không cần hỏi trước (CORS preflight). */
 (function () {
@@ -6373,11 +6373,11 @@ function bdsBookRows() {
 }
 function bdsRenderBook() {
   if (!BDS.data) return;
-  const rows = bdsBookRows(), can = BOOT.caps.manageSaleFinance;
+  const rows = bdsBookRows(), can = BOOT.caps.manageSaleFinance, canEdit = BOOT.caps.editSaleReceipt;
   $('bdfBook').innerHTML = rows.length ? `<table class="t"><thead><tr><th>Ngày</th><th>Mã SP</th><th>Khách hàng</th><th>Loại tiền</th><th>Đợt</th><th class="num">Số tiền</th><th>Phương thức</th><th>Chứng từ</th><th>Ghi chú</th><th>Người lập</th><th></th></tr></thead><tbody>` +
     rows.map(r => `<tr${r.void ? ' style="opacity:.5"' : ''}><td>${fmtD(r.date)}</td><td><b>${esc(r.unitCode)}</b></td><td>${esc(custName(bdContract(r.contractId)))}</td><td>${esc(r.kindLabel)}</td><td>${r.no || ''}</td>
-      <td class="num strong">${money(r.amount)}</td><td>${esc(METHOD[r.method] || r.method)}</td><td>${esc(r.reference)}</td><td class="small">${esc(r.notes)}${r.void ? ' <span class="chip red">Đã hủy</span> ' + esc(r.voidReason) : ''}</td><td class="small">${esc(r.by)}${r.createdAt ? '<div class="muted">nhập ' + fmtD(r.createdAt) + '</div>' : ''}</td>
-      <td>${can && !r.void ? `<button class="btn ghost sm" type="button" onclick="bdsVoid('receipt','${esc(r.id)}')">Hủy</button>` : ''}</td></tr>`).join('') +
+      <td class="num strong">${money(r.amount)}</td><td>${esc(METHOD[r.method] || r.method)}</td><td>${esc(r.reference)}</td><td class="small">${esc(r.notes)}${r.void ? ' <span class="chip red">Đã hủy</span> ' + esc(r.voidReason) : ''}${r.editedBy ? `<div class="muted" title="${esc(r.editReason)}"><span class="chip yellow">Đã sửa</span> ${esc(r.editedAt ? fmtD(r.editedAt) : '')} · ${esc(r.editReason)}</div>` : ''}</td><td class="small">${esc(r.by)}${r.createdAt ? '<div class="muted">nhập ' + fmtD(r.createdAt) + '</div>' : ''}</td>
+      <td style="white-space:nowrap">${canEdit && !r.void ? `<button class="btn ghost sm" type="button" onclick="bdsEditReceipt('${esc(r.id)}')">Sửa</button> ` : ''}${can && !r.void ? `<button class="btn ghost sm" type="button" onclick="bdsVoid('receipt','${esc(r.id)}')">Hủy</button>` : ''}</td></tr>`).join('') +
     `<tr style="font-weight:700"><td colspan="5">Tổng (không gồm phiếu hủy)</td><td class="num">${money(rows.filter(r => !r.void).reduce((t, r) => t + r.amount, 0))}</td><td colspan="5"></td></tr></tbody></table>`
     : '<div class="empty">Không có phiếu thu phù hợp.</div>';
 }
@@ -6394,6 +6394,31 @@ function bdsRenderInvoices() {
       <td>${i.void ? '<span class="chip red">Đã hủy</span><div class="small muted">' + esc(i.voidReason) + '</div>' : '<span class="chip green">Đã xuất</span>'}</td>
       <td>${can && !i.void ? `<button class="btn ghost sm" type="button" onclick="bdsVoid('invoice','${esc(i.id)}')">Hủy</button>` : ''}</td></tr>`).join('') + '</tbody></table>'
     : '<div class="empty">Chưa ghi nhận hóa đơn nào.</div>';
+}
+/* Sửa phiếu thu — chỉ Quản trị hệ thống (quyền editSaleReceipt). Máy chủ kiểm tra lại vượt giá trị HĐ / KP bảo trì và ghi nhật ký. */
+function bdsEditReceipt(id) {
+  const r = BDS.data.receipts.find(x => x.id === id); if (!r) return;
+  const c = bdContract(r.contractId) || {}, plan = (c.fin && c.fin.plan) || [];
+  const K = bdC().receiptKinds, kinds = K && Object.keys(K).length ? K : {DEPOSIT: 'Tiền cọc', INSTALLMENT: 'Tiền về theo HĐMB', MAINTENANCE: 'Kinh phí bảo trì', INTEREST: 'Lãi chậm thanh toán', OTHER: 'Khác'};
+  openModal('Sửa phiếu thu ' + r.unitCode, `<form id="bdEditRc" class="form-grid">
+    <div class="notice span-all"><b>${esc(r.unitCode)}</b> · ${esc(custName(c))}<br><span class="small">Lập bởi ${esc(r.by)}${r.createdAt ? ' ngày ' + fmtD(r.createdAt) : ''}. Mọi thay đổi được ghi vào nhật ký kèm giá trị cũ.</span></div>
+    <label class="field">Ngày thu tiền *<input type="date" name="ReceiptDate" value="${esc(r.date.slice(0, 10))}" max="${today()}" required></label>
+    <label class="field">Số tiền (VNĐ) *<input name="Amount" class="num-input" inputmode="numeric" value="${fmtNum(r.amount)}" required></label>
+    <label class="field">Loại tiền<select name="Kind">${Object.keys(kinds).map(k => opt(k, kinds[k], k === r.kind)).join('')}</select></label>
+    <label class="field">Đợt TT<select name="InstallmentNo">${opt('', '— Không gắn đợt —')}${plan.map(p => opt(p.no, (p.title || 'Đợt ' + p.no) + ' — ' + money(p.amount), Number(r.no) === p.no)).join('')}</select></label>
+    <label class="field">Phương thức<select name="Method">${['BANK_TRANSFER', 'CASH', 'OTHER'].map(m => opt(m, METHOD[m] || m, m === r.method)).join('')}</select></label>
+    <label class="field">Số chứng từ / UNC<input name="Reference" value="${esc(r.reference)}"></label>
+    <label class="field span-all">Ghi chú<input name="Notes" value="${esc(r.notes)}"></label>
+    <label class="field span-all">Lý do sửa *<textarea name="EditReason" rows="2" required placeholder="VD: nhập nhầm số tiền theo UNC"></textarea></label>
+    <div class="actions span-all"><button class="btn" type="submit">Lưu thay đổi</button><button class="btn ghost" type="button" onclick="closeModal()">Đóng</button></div></form>`);
+  const f = $('bdEditRc'), syncInst = () => { const k = f.elements.Kind.value; f.elements.InstallmentNo.disabled = k !== 'INSTALLMENT'; };
+  f.elements.Kind.addEventListener('change', syncInst); syncInst();
+  f.addEventListener('submit', async e => {
+    e.preventDefault();
+    const v = formObject(f);
+    await run('editSaleReceipt', Object.assign({ReceiptId: id}, v, {InstallmentNo: v.Kind === 'INSTALLMENT' ? v.InstallmentNo : ''}));
+    closeModal(); toast('Đã sửa phiếu thu ' + r.unitCode + '.'); bdsReload();
+  });
 }
 function bdsVoid(type, id) {
   const T = {receipt: ['Hủy phiếu thu', 'voidSaleReceipt', 'ReceiptId'], invoice: ['Hủy hóa đơn', 'voidSaleInvoice', 'SaleInvoiceId'],
