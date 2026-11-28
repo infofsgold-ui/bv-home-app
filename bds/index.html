@@ -12,7 +12,7 @@
   <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
   <link rel="preconnect" href="https://script.google.com">
   <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
-  <script>window.BV_EXEC_URL='https://script.google.com/macros/s/AKfycbxkliFqo-rP3ObzoeNWmCnrSbI-eLzrI92fAlZopMMToVdrRWXNNLZpdW3eZL0Y9qIHUg/exec';window.BV_BUILD='3e8396f5ca';window.BV_SW='../sw.js';window.BV_SW_SCOPE='../';</script>
+  <script>window.BV_EXEC_URL='https://script.google.com/macros/s/AKfycbxkliFqo-rP3ObzoeNWmCnrSbI-eLzrI92fAlZopMMToVdrRWXNNLZpdW3eZL0Y9qIHUg/exec';window.BV_BUILD='4a69887bce';window.BV_SW='../sw.js';window.BV_SW_SCOPE='../';</script>
   <script>/* Bản tĩnh trên GitHub Pages: thay google.script.run bằng fetch tới cổng doPost của Apps Script.
    Gửi text/plain để trình duyệt không cần hỏi trước (CORS preflight). */
 (function () {
@@ -1835,9 +1835,10 @@ body.bm-solo .auth input{border-radius:12px;height:48px}
             <div class="table-wrap" id="bdfDebt" style="max-height:640px"></div>
           </div>
           <div data-pane="book" class="hidden">
-            <div class="filters" style="margin-bottom:14px"><select class="select" id="bdfKind"><option value="">Mọi loại tiền</option></select>
-              <input class="select" id="bdfBookQ" type="search" placeholder="Gõ mã căn / tên khách hàng / chứng từ…" autocomplete="off" style="min-width:260px;flex:1;max-width:380px">
-              <label class="check"><input type="checkbox" id="bdfBookRange"> Chỉ trong khoảng Từ ngày – Đến ngày</label>
+            <div class="filters" style="margin-bottom:14px;align-items:flex-end"><label class="field" style="margin:0">Loại tiền<select class="select" id="bdfKind"><option value="">Mọi loại tiền</option></select></label>
+              <label class="field" style="margin:0;flex:1;min-width:220px;max-width:380px">Tìm kiếm
+              <input class="select" id="bdfBookQ" type="search" placeholder="Gõ mã căn / tên khách hàng / chứng từ…" autocomplete="off"></label>
+              <label class="field" style="margin:0">Từ ngày<input type="date" id="bdfBookFrom"></label><label class="field" style="margin:0">Đến ngày<input type="date" id="bdfBookTo"></label><label class="field" style="margin:0">Sắp xếp<select id="bdfBookSort"><option value="date">Ngày thu: cũ → mới</option><option value="dateDesc">Ngày thu: mới → cũ</option><option value="entry">Thứ tự nhập: mới nhất trước</option></select></label>
               <label class="check"><input type="checkbox" id="bdfShowVoid"> Hiện cả phiếu đã hủy</label>
               <button class="btn ghost sm" type="button" onclick="bdsExportBook()" style="margin-left:auto">Tải Excel (CSV)</button></div>
             <div class="table-wrap" id="bdfBook" style="max-height:640px"></div>
@@ -6284,7 +6285,7 @@ LOADERS.bdsFinance = async () => {
   if (!BOOT.caps.manageSaleFinance && !BDS.finTabSet) { BDS.finTabSet = true; const t = qsa('#bdfTabs .tab').find(x => x.dataset.tab === 'debt'); if (t) t.click(); }
   bdsRenderFinance(); bdsApplyPending();
 };
-['bdfFrom', 'bdfTo', 'bdfKind', 'bdfShowVoid', 'bdfBookRange'].forEach(id => $(id).addEventListener('change', () => { bdsRenderFinStats(); bdsRenderBook(); }));
+['bdfFrom', 'bdfTo', 'bdfKind', 'bdfShowVoid', 'bdfBookFrom', 'bdfBookTo', 'bdfBookSort'].forEach(id => $(id).addEventListener('change', () => { bdsRenderFinStats(); bdsRenderBook(); }));
 ['bdfDebtStage', 'bdfOverdue'].forEach(id => $(id).addEventListener('change', bdsRenderDebt));
 /* Ô tìm nhanh: gõ mã căn / tên KH / SĐT…, không phân biệt dấu & hoa thường. */
 const bdFold = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd');
@@ -6359,26 +6360,30 @@ function bdsExportDebt() {
       f.invoiced || 0, c.maintFee || '', f.maintPaid || 0, f.maintRemaining || 0, f.maintDue ? fmtD(f.maintDue) : (f.maintTrigger ? 'Theo ' + (f.maintTrigger === 'HOUSE' ? 'TB bàn giao nhà' : 'TB bàn giao sổ') + ' (chưa gửi)' : ''), f.maintOverdue || 0]; }));
 }
 function bdsBookRows() {
-  const k = $('bdfKind').value, sv = $('bdfShowVoid').checked, rg = $('bdfBookRange').checked, q = $('bdfBookQ').value;
-  // Mặc định hiện mọi phiếu thu, sắp xếp theo thời gian tăng dần (cũ → mới).
-  return BDS.data.receipts.filter(r => (!rg || bdsInRange(r.date)) && (!k || r.kind === k) && (sv || !r.void) &&
-      bdMatch(q, [r.unitCode, custName(bdContract(r.contractId)), r.reference, r.notes]))
-    .map((r, i) => [r, i]).sort((a, b) => a[0].date.localeCompare(b[0].date) || b[1] - a[1]).map(x => x[0]);
+  const k = $('bdfKind').value, sv = $('bdfShowVoid').checked, q = $('bdfBookQ').value;
+  const from = $('bdfBookFrom').value, to = $('bdfBookTo').value, sort = $('bdfBookSort').value;
+  // Lọc theo khoảng Từ ngày – Đến ngày ngay trên bảng (trống = không giới hạn).
+  // Sắp xếp: ngày thu, cùng ngày thì theo thứ tự nhập (seq = thứ tự dòng trên sheet, phiếu nhập trước đứng trước).
+  const by = sort === 'entry' ? (a, b) => b.seq - a.seq
+    : sort === 'dateDesc' ? (a, b) => b.date.localeCompare(a.date) || b.seq - a.seq
+    : (a, b) => a.date.localeCompare(b.date) || a.seq - b.seq;
+  return BDS.data.receipts.filter(r => (!from || r.date >= from) && (!to || r.date <= to) && (!k || r.kind === k) && (sv || !r.void) &&
+      bdMatch(q, [r.unitCode, custName(bdContract(r.contractId)), r.reference, r.notes])).slice().sort(by);
 }
 function bdsRenderBook() {
   if (!BDS.data) return;
   const rows = bdsBookRows(), can = BOOT.caps.manageSaleFinance;
   $('bdfBook').innerHTML = rows.length ? `<table class="t"><thead><tr><th>Ngày</th><th>Mã SP</th><th>Khách hàng</th><th>Loại tiền</th><th>Đợt</th><th class="num">Số tiền</th><th>Phương thức</th><th>Chứng từ</th><th>Ghi chú</th><th>Người lập</th><th></th></tr></thead><tbody>` +
     rows.map(r => `<tr${r.void ? ' style="opacity:.5"' : ''}><td>${fmtD(r.date)}</td><td><b>${esc(r.unitCode)}</b></td><td>${esc(custName(bdContract(r.contractId)))}</td><td>${esc(r.kindLabel)}</td><td>${r.no || ''}</td>
-      <td class="num strong">${money(r.amount)}</td><td>${esc(METHOD[r.method] || r.method)}</td><td>${esc(r.reference)}</td><td class="small">${esc(r.notes)}${r.void ? ' <span class="chip red">Đã hủy</span> ' + esc(r.voidReason) : ''}</td><td class="small">${esc(r.by)}</td>
+      <td class="num strong">${money(r.amount)}</td><td>${esc(METHOD[r.method] || r.method)}</td><td>${esc(r.reference)}</td><td class="small">${esc(r.notes)}${r.void ? ' <span class="chip red">Đã hủy</span> ' + esc(r.voidReason) : ''}</td><td class="small">${esc(r.by)}${r.createdAt ? '<div class="muted">nhập ' + fmtD(r.createdAt) + '</div>' : ''}</td>
       <td>${can && !r.void ? `<button class="btn ghost sm" type="button" onclick="bdsVoid('receipt','${esc(r.id)}')">Hủy</button>` : ''}</td></tr>`).join('') +
     `<tr style="font-weight:700"><td colspan="5">Tổng (không gồm phiếu hủy)</td><td class="num">${money(rows.filter(r => !r.void).reduce((t, r) => t + r.amount, 0))}</td><td colspan="5"></td></tr></tbody></table>`
     : '<div class="empty">Không có phiếu thu phù hợp.</div>';
 }
 function bdsExportBook() {
   if (!BDS.data) return;
-  bdCsv('so-thu-tien-du-an', ['Ngày', 'Mã SP', 'Khách hàng', 'Loại tiền', 'Đợt', 'Số tiền', 'Phương thức', 'Chứng từ', 'Ghi chú', 'Trạng thái', 'Người lập'],
-    bdsBookRows().map(r => [fmtD(r.date), r.unitCode, custName(bdContract(r.contractId)), r.kindLabel, r.no || '', r.amount, METHOD[r.method] || r.method, r.reference, r.notes, r.void ? 'Đã hủy: ' + r.voidReason : 'Hợp lệ', r.by]));
+  bdCsv('so-thu-tien-du-an', ['Ngày', 'Mã SP', 'Khách hàng', 'Loại tiền', 'Đợt', 'Số tiền', 'Phương thức', 'Chứng từ', 'Ghi chú', 'Trạng thái', 'Người lập', 'Ngày nhập'],
+    bdsBookRows().map(r => [fmtD(r.date), r.unitCode, custName(bdContract(r.contractId)), r.kindLabel, r.no || '', r.amount, METHOD[r.method] || r.method, r.reference, r.notes, r.void ? 'Đã hủy: ' + r.voidReason : 'Hợp lệ', r.by, r.createdAt ? fmtD(r.createdAt) : '']));
 }
 function bdsRenderInvoices() {
   const rows = BDS.data.invoices, can = BOOT.caps.manageSaleFinance;
