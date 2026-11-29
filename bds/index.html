@@ -12,7 +12,7 @@
   <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
   <link rel="preconnect" href="https://script.google.com">
   <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
-  <script>window.BV_EXEC_URL='https://script.google.com/macros/s/AKfycbxkliFqo-rP3ObzoeNWmCnrSbI-eLzrI92fAlZopMMToVdrRWXNNLZpdW3eZL0Y9qIHUg/exec';window.BV_BUILD='03b28bb864';window.BV_SW='../sw.js';window.BV_SW_SCOPE='../';</script>
+  <script>window.BV_EXEC_URL='https://script.google.com/macros/s/AKfycbxkliFqo-rP3ObzoeNWmCnrSbI-eLzrI92fAlZopMMToVdrRWXNNLZpdW3eZL0Y9qIHUg/exec';window.BV_BUILD='f0d221f166';window.BV_SW='../sw.js';window.BV_SW_SCOPE='../';</script>
   <script>/* Bản tĩnh trên GitHub Pages: thay google.script.run bằng fetch tới cổng doPost của Apps Script.
    Gửi text/plain để trình duyệt không cần hỏi trước (CORS preflight). */
 (function () {
@@ -1718,7 +1718,7 @@ body.bm-solo .auth input{border-radius:12px;height:48px}
             <label class="field">Trạng thái<select id="bduStatus"></select></label>
             <label class="field">Loại sản phẩm<select id="bduType"></select></label>
             <label class="field">Tìm mã SP / khách hàng<input id="bduQuery" placeholder="VD: A-1203, Nguyễn Văn A" autocomplete="off"></label>
-            <div class="actions" style="margin-left:auto"><button class="btn ghost" type="button" onclick="bdsReload()">Làm mới</button><button class="btn ghost" type="button" onclick="bdsExportUnits()">Tải Excel (CSV)</button></div>
+            <div class="actions" style="margin-left:auto"><button class="btn ghost" type="button" onclick="bdsReload()">Làm mới</button><button class="btn ghost" type="button" onclick="bdsExportUnits()">Tải Excel</button></div>
           </div>
         </div>
         <div class="grid g-4" id="bduStats"></div>
@@ -1762,7 +1762,7 @@ body.bm-solo .auth input{border-radius:12px;height:48px}
               <select class="select" id="bdcStage"><option value="CUR">Khách hàng hiện tại</option><option value="DEPOSIT">Đang đặt cọc</option><option value="SPA">Đã ký HĐMB</option><option value="HANDED_OVER">Đã bàn giao</option><option value="CLOSED">Đã đóng (chuyển nhượng / hủy)</option><option value="ALL">Tất cả</option></select>
               <input class="select" id="bdcQuery" placeholder="Tìm mã SP, khách hàng, số HĐ, CCCD, SĐT…" style="min-width:260px" autocomplete="off">
               <label class="check"><input type="checkbox" id="bdcOverdue"> Chỉ hợp đồng quá hạn thanh toán</label>
-              <div class="actions" style="margin-left:auto"><button class="btn ghost sm cap-manageSaleContracts" type="button" onclick="openImport('saleContracts')">Nhập HĐ đã bán từ Excel</button><button class="btn ghost sm" type="button" onclick="bdsExportContracts()">Tải Excel (CSV)</button></div>
+              <div class="actions" style="margin-left:auto"><button class="btn ghost sm cap-manageSaleContracts" type="button" onclick="openImport('saleContracts')">Nhập HĐ đã bán từ Excel</button><button class="btn ghost sm" type="button" onclick="bdsExportContracts()">Tải Excel</button></div>
             </div>
             <div class="table-wrap" id="bdcList" style="max-height:640px"></div>
           </div>
@@ -1830,7 +1830,7 @@ body.bm-solo .auth input{border-radius:12px;height:48px}
               <select class="select" id="bdfDebtStage"><option value="">Mọi khách hàng hiện tại</option><option value="DEPOSIT">Đang đặt cọc</option><option value="SPA">Đã ký HĐMB</option><option value="HANDED_OVER">Đã bàn giao</option></select>
               <input class="select" id="bdfDebtQ" type="search" placeholder="Gõ mã căn / tên khách hàng / SĐT / số HĐ…" autocomplete="off" style="min-width:280px;flex:1;max-width:420px">
               <label class="check"><input type="checkbox" id="bdfOverdue"> Chỉ hợp đồng quá hạn</label>
-              <button class="btn ghost sm" type="button" onclick="bdsExportDebt()" style="margin-left:auto">Tải Excel (CSV)</button>
+              <button class="btn ghost sm" type="button" onclick="bdsExportDebt()" style="margin-left:auto">Tải Excel</button>
             </div>
             <div class="table-wrap" id="bdfDebt" style="max-height:640px"></div>
           </div>
@@ -1840,7 +1840,7 @@ body.bm-solo .auth input{border-radius:12px;height:48px}
               <input class="select" id="bdfBookQ" type="search" placeholder="Gõ mã căn / tên khách hàng / chứng từ…" autocomplete="off"></label>
               <label class="field" style="margin:0">Từ ngày<input type="date" id="bdfBookFrom"></label><label class="field" style="margin:0">Đến ngày<input type="date" id="bdfBookTo"></label><label class="field" style="margin:0">Sắp xếp<select id="bdfBookSort"><option value="dateDesc">Ngày thu: mới nhất trước</option><option value="date">Ngày thu: cũ → mới</option><option value="entry">Thứ tự nhập: mới nhất trước</option></select></label>
               <label class="check"><input type="checkbox" id="bdfShowVoid"> Hiện cả phiếu đã hủy</label>
-              <button class="btn ghost sm" type="button" onclick="bdsExportBook()" style="margin-left:auto">Tải Excel (CSV)</button></div>
+              <button class="btn ghost sm" type="button" onclick="bdsExportBook()" style="margin-left:auto">Tải Excel</button></div>
             <div class="table-wrap" id="bdfBook" style="max-height:640px"></div>
           </div>
           <div data-pane="invoices" class="hidden"><div class="table-wrap" id="bdfInvoices" style="max-height:640px"></div></div>
@@ -1871,7 +1871,7 @@ body.bm-solo .auth input{border-radius:12px;height:48px}
               <label class="field">Tình trạng<select id="bdnPayMode"><option value="">Tất cả</option><option value="UPCOMING">Sắp đến hạn</option><option value="OVERDUE">Đã quá hạn</option></select></label>
               <label class="field">Tìm<input id="bdnPayQ" placeholder="Mã SP, tên KH, SĐT…" autocomplete="off"></label>
               <label class="check" style="padding-bottom:12px"><input type="checkbox" id="bdnPayHide"> Ẩn KH đã thông báo đợt này</label>
-              <button class="btn ghost sm" type="button" onclick="bdsNtExport('PAYMENT')" style="margin-left:auto">Tải Excel (CSV)</button>
+              <button class="btn ghost sm" type="button" onclick="bdsNtExport('PAYMENT')" style="margin-left:auto">Tải Excel</button>
             </div>
             <div class="table-wrap" id="bdnPayList" style="max-height:560px"></div>
             <form id="bdnPayForm" class="form-grid bd-nt-form" style="margin-top:18px"></form>
@@ -1883,7 +1883,7 @@ body.bm-solo .auth input{border-radius:12px;height:48px}
               <label class="field">Đã thanh toán tối thiểu<select id="bdnHoMin"><option value="0">Tất cả</option><option value="0.5">50%</option><option value="0.7">70%</option><option value="0.9">90%</option><option value="0.95">95%</option></select></label>
               <label class="field">Tìm<input id="bdnHoQ" placeholder="Mã SP, tên KH, SĐT…" autocomplete="off"></label>
               <label class="check" style="padding-bottom:12px"><input type="checkbox" id="bdnHoHide"> Ẩn KH đã thông báo</label>
-              <button class="btn ghost sm" type="button" onclick="bdsNtExport('HOUSE')" style="margin-left:auto">Tải Excel (CSV)</button>
+              <button class="btn ghost sm" type="button" onclick="bdsNtExport('HOUSE')" style="margin-left:auto">Tải Excel</button>
             </div>
             <div class="table-wrap" id="bdnHoList" style="max-height:560px"></div>
             <form id="bdnHoForm" class="form-grid bd-nt-form" style="margin-top:18px"></form>
@@ -1895,7 +1895,7 @@ body.bm-solo .auth input{border-radius:12px;height:48px}
               <label class="field">Tình trạng sổ<select id="bdnBkMode"><option value="WAIT">Chưa nhận sổ</option><option value="HASNO">Đã có số sổ, chưa nhận</option><option value="DONE">Đã nhận sổ</option><option value="">Tất cả</option></select></label>
               <label class="field">Tìm<input id="bdnBkQ" placeholder="Mã SP, tên KH, SĐT…" autocomplete="off"></label>
               <label class="check" style="padding-bottom:12px"><input type="checkbox" id="bdnBkHide"> Ẩn KH đã thông báo</label>
-              <button class="btn ghost sm" type="button" onclick="bdsNtExport('BOOK')" style="margin-left:auto">Tải Excel (CSV)</button>
+              <button class="btn ghost sm" type="button" onclick="bdsNtExport('BOOK')" style="margin-left:auto">Tải Excel</button>
             </div>
             <div class="table-wrap" id="bdnBkList" style="max-height:560px"></div>
             <form id="bdnBkForm" class="form-grid bd-nt-form" style="margin-top:18px"></form>
@@ -1907,7 +1907,7 @@ body.bm-solo .auth input{border-radius:12px;height:48px}
               <label class="field">Đến ngày<input type="date" id="bdnHiTo"></label>
               <label class="field">Tìm<input id="bdnHiQ" placeholder="Số TB, mã SP, tên KH…" autocomplete="off"></label>
               <label class="check" style="padding-bottom:12px"><input type="checkbox" id="bdnHiVoid"> Hiện cả thông báo đã hủy</label>
-              <div class="actions" style="margin-left:auto"><button class="btn ghost sm" type="button" onclick="bdsNtPrintSel()">In lại mục đã chọn</button><button class="btn ghost sm" type="button" onclick="bdsNtExport('history')">Tải Excel (CSV)</button></div>
+              <div class="actions" style="margin-left:auto"><button class="btn ghost sm" type="button" onclick="bdsNtPrintSel()">In lại mục đã chọn</button><button class="btn ghost sm" type="button" onclick="bdsNtExport('history')">Tải Excel</button></div>
             </div>
             <div class="bd-send no-print" id="bdnSendBar">
               <b>Gửi thông báo đã chọn qua:</b>
@@ -5312,9 +5312,52 @@ function bdCurrentOf(u) { return u && u.contractId ? bdContract(u.contractId) : 
 function custName(c) { return c ? c.cust1.name + (c.cust2 && c.cust2.name ? ' & ' + c.cust2.name : '') : ''; }
 function bdClassName(id) { return (BOOT.classes.find(c => String(c.ClassId) === String(id)) || {}).ClassName || ''; }
 const bdStat = (ic, color, lbl, val, hint) => `<div class="card stat"><div class="ic ${color}">${icon(ic)}</div><div style="min-width:0"><div class="lbl">${lbl}</div><div class="val" title="${esc(val)}">${val}</div><div class="hint">${hint || ''}</div></div></div>`;
-function bdCsv(name, head, rows) {
+/* Tải bảng BĐS ra file Excel thật (.xlsx): mỗi giá trị đúng một ô, số tiền là SỐ (#,##0 — hiển thị dấu ngăn cách theo máy),
+   ngày dd/mm/yyyy là NGÀY, chữ số dạng mã (SĐT, CCCD, số HĐ) giữ nguyên là chữ; cuối bảng có dòng TỔNG CỘNG (SUBTOTAL: tự tính lại khi lọc).
+   Không tải được thư viện Excel thì quay về CSV dấu chấm phẩy. */
+const BD_NO_SUM = /^(tầng|đợt|đợt tt|giờ|số ngày quá hạn|ân hạn.*|lãi quá hạn.*)$/i;
+async function bdCsv(name, head, rows) {
+  try { await loadXlsx(); } catch (e) { return bdCsvPlain(name, head, rows); }
+  const dmy = /^(\d{2})\/(\d{2})\/(\d{4})$/;
+  const aoa = [head].concat(rows.map(r => head.map((_, i) => { const v = r[i]; return v == null ? '' : v; })));
+  const ws = XLSX.utils.aoa_to_sheet(aoa, {cellDates: true});
+  const n = rows.length, last = n + 1;
+  const sumCols = [];
+  head.forEach((h, c) => {
+    let nums = 0, other = 0;
+    for (let r = 1; r <= n; r++) {
+      const ref = XLSX.utils.encode_cell({r, c}), cell = ws[ref]; if (!cell) continue;
+      if (typeof aoa[r][c] === 'number') { cell.t = 'n'; cell.z = Number.isInteger(aoa[r][c]) ? '#,##0' : '#,##0.##'; nums++; }
+      else if (typeof aoa[r][c] === 'string' && dmy.test(aoa[r][c])) {
+        const [, d, m, y] = aoa[r][c].match(dmy);
+        ws[ref] = {t: 'n', v: (Date.UTC(+y, +m - 1, +d) - Date.UTC(1899, 11, 30)) / 864e5, z: 'dd/mm/yyyy'};
+      } else if (aoa[r][c] !== '') { cell.t = 's'; other++; }
+    }
+    if (nums && !other && !BD_NO_SUM.test(String(h).trim())) sumCols.push(c);
+  });
+  if (n) {
+    const tr = n + 1;
+    ws[XLSX.utils.encode_cell({r: tr, c: 0})] = {t: 's', v: 'TỔNG CỘNG (' + n + ' dòng)'};
+    sumCols.forEach(c => {
+      const col = XLSX.utils.encode_col(c);
+      const v = rows.reduce((t, r) => t + (typeof r[c] === 'number' ? r[c] : 0), 0);
+      ws[XLSX.utils.encode_cell({r: tr, c})] = {t: 'n', v, f: `SUBTOTAL(9,${col}2:${col}${last})`, z: '#,##0'};
+    });
+    ws['!ref'] = XLSX.utils.encode_range({s: {r: 0, c: 0}, e: {r: tr, c: head.length - 1}});
+    ws['!autofilter'] = {ref: XLSX.utils.encode_range({s: {r: 0, c: 0}, e: {r: n, c: head.length - 1}})};
+  }
+  ws['!cols'] = head.map((h, c) => {
+    let w = String(h).length;
+    for (let r = 1; r <= Math.min(n, 300); r++) { const v = aoa[r][c]; w = Math.max(w, typeof v === 'number' ? fmtNum(v).length + 1 : String(v).length); }
+    return {wch: Math.min(48, Math.max(9, w + 2))};
+  });
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Dữ liệu');
+  XLSX.writeFile(wb, name + '-' + today() + '.xlsx');
+}
+function bdCsvPlain(name, head, rows) {
   const cell = v => { const s = String(v == null ? '' : v); return /[",\n;]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
-  const lines = [head.map(cell).join(',')].concat(rows.map(r => r.map(cell).join(',')));
+  const lines = ['sep=;', head.map(cell).join(';')].concat(rows.map(r => r.map(cell).join(';')));
   const blob = new Blob(['﻿' + lines.join('\r\n')], {type: 'text/csv;charset=utf-8'});
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name + '-' + today() + '.csv';
   document.body.appendChild(a); a.click(); a.remove();
