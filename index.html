@@ -12,7 +12,7 @@
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <link rel="preconnect" href="https://script.google.com">
   <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
-  <script>window.BV_EXEC_URL='https://script.google.com/macros/s/AKfycbxkliFqo-rP3ObzoeNWmCnrSbI-eLzrI92fAlZopMMToVdrRWXNNLZpdW3eZL0Y9qIHUg/exec';window.BV_BUILD='f0d221f166';window.BV_SW='sw.js';window.BV_SW_SCOPE='./';</script>
+  <script>window.BV_EXEC_URL='https://script.google.com/macros/s/AKfycbxkliFqo-rP3ObzoeNWmCnrSbI-eLzrI92fAlZopMMToVdrRWXNNLZpdW3eZL0Y9qIHUg/exec';window.BV_BUILD='3f903db3b5';window.BV_SW='sw.js';window.BV_SW_SCOPE='./';</script>
   <script>/* Bản tĩnh trên GitHub Pages: thay google.script.run bằng fetch tới cổng doPost của Apps Script.
    Gửi text/plain để trình duyệt không cần hỏi trước (CORS preflight). */
 (function () {
@@ -5669,6 +5669,9 @@ function bdsUnitActions(u, c) {
   if (C.manageSaleFinance && c) out.push(b('Thu tiền', `bdsAct('receipt','${id}')`, 'yellow'));
   if (C.manageSaleFinance && c && c.fin && c.fin.interestDue > 0) out.push(b('Miễn / giảm lãi', `bdsWaiver('${esc(c.id)}')`));
   if (C.manageSaleUnits) out.push(b('Sửa sản phẩm', `bdsUnitEdit('${id}')`));
+  // Sửa lỗi nhập liệu (bắt buộc ghi lý do): đổi mã SP — Quản trị; HĐMB nhập nhầm → về phiếu cọc — Quản trị / Kế toán trưởng.
+  if (C.revertSaleContract && c && c.stage === 'SPA' && u.status === 'CONTRACTED') out.push(b('Chuyển HĐMB → Cọc', `bdsRevertDeposit('${esc(c.id)}')`));
+  if (C.renameSaleUnit) out.push(b('Sửa mã SP', `bdsRenameUnit('${id}')`));
   return out.join('');
 }
 function bdsUnitModal(id) {
@@ -5688,7 +5691,7 @@ function bdsUnitEdit(id) {
   const C = bdC(), free = ['AVAILABLE', 'LOCKED'].includes(u.status);
   const hasDeal = BDS.data.contracts.some(c => c.unitId === u.id);
   openModal('Sửa sản phẩm ' + u.code, `<form id="bdUnitForm" class="form-grid" style="grid-template-columns:repeat(2,minmax(0,1fr))">
-    <label class="field">Mã SP<input name="UnitCode" value="${esc(u.code)}"${hasDeal ? ' disabled' : ''}></label>
+    <label class="field">Mã SP<input name="UnitCode" value="${esc(u.code)}"${hasDeal ? ' disabled' : ''}>${hasDeal ? `<span class="muted small">Đã có giao dịch${BOOT.caps.renameSaleUnit ? ' — dùng nút “Sửa mã SP” (ghi chú lỗi)' : ' — liên hệ Quản trị hệ thống để đổi mã'}</span>` : ''}</label>
     <label class="field">Loại sản phẩm<select name="UnitType">${Object.keys(C.unitTypes).map(k => opt(k, C.unitTypes[k], k === u.type)).join('')}</select></label>
     <label class="field">Tòa nhà / Block<select name="ClassId">${opt('', '— Không gắn —') + BOOT.classes.filter(c => String(c.SchoolId) === BDS.schoolId).map(c => opt(c.ClassId, c.ClassName, String(c.ClassId) === u.classId)).join('')}</select></label>
     <label class="field">Tầng<input name="Floor" value="${esc(u.floor)}"></label>
@@ -5758,6 +5761,43 @@ function bdsContractModal(id) {
     ${pc.length ? `<h3 style="margin:0 0 10px;font-size:15px">Lịch sử đổi hình thức thanh toán (${pc.length})</h3><div class="table-wrap" style="margin-bottom:18px"><table class="t"><thead><tr><th>Ngày</th><th>Hình thức</th><th>Căn cứ / lý do</th><th>Tiến độ cũ</th><th>Tiến độ mới</th><th>Người lập</th></tr></thead><tbody>${pc.map(x => `<tr><td>${fmtD(x.date)}</td><td>${esc(x.fromLabel || '—')} → <b>${esc(x.toLabel)}</b></td><td class="small">${esc(x.reason)}</td><td class="small">${esc(x.oldSchedule).replace(/ \| /g, '<br>')}</td><td class="small">${esc(x.newSchedule).replace(/ \| /g, '<br>')}</td><td class="small">${esc(x.by)}</td></tr>`).join('')}</tbody></table></div>` : ''}
     ${inv.length ? `<h3 style="margin:0 0 10px;font-size:15px">Hóa đơn (${inv.length})</h3><div class="table-wrap" style="margin-bottom:18px"><table class="t"><thead><tr><th>Ngày</th><th>Số HĐ</th><th>Đợt</th><th class="num">Tổng tiền</th><th>Trạng thái</th></tr></thead><tbody>${inv.map(i => `<tr><td>${fmtD(i.date)}</td><td>${esc(i.symbol)} ${esc(i.no)}</td><td>${i.installment || ''}</td><td class="num">${money(i.total)}</td><td>${i.void ? '<span class="chip red">Đã hủy</span>' : '<span class="chip green">Đã xuất</span>'}</td></tr>`).join('')}</tbody></table></div>` : ''}
     <h3 style="margin:0 0 10px;font-size:15px">Lịch sử mã SP ${esc(c.unitCode)}</h3><div class="table-wrap">${bdsHistoryTable(c.unitId)}</div>`, true);
+}
+/* ----- Sửa lỗi nhập liệu: đổi mã SP / chuyển HĐMB về cọc (ghi chú lỗi bắt buộc) ----- */
+function bdsRenameUnit(id) {
+  const u = BDS.data.units.find(x => x.id === id); if (!u) return;
+  const n = BDS.data.contracts.filter(c => c.unitId === u.id).length;
+  openModal('Sửa mã SP ' + u.code, `<form id="bdRenameForm" class="form-grid" style="grid-template-columns:1fr">
+    <div class="notice warn">Mã mới được cập nhật ở <b>mọi nơi</b> đang dùng mã <b>${esc(u.code)}</b>${n ? ` (${n} hợp đồng / phiếu cọc cùng phiếu thu, hóa đơn, thông báo, bàn giao)` : ''}. Ghi chú lỗi được lưu vào ghi chú sản phẩm và nhật ký hệ thống.</div>
+    <label class="field">Mã SP mới *<input name="NewCode" value="${esc(u.code)}" required autocomplete="off"></label>
+    <label class="field">Ghi chú lỗi / lý do sửa *<textarea name="Reason" rows="3" required placeholder="VD: nhập nhầm tầng, đúng là CH-1512"></textarea></label>
+    <div class="actions"><button class="btn" type="submit">Đổi mã SP</button><button class="btn ghost" type="button" onclick="closeModal()">Đóng</button></div></form>`);
+  $('bdRenameForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const v = formObject(e.target);
+    if (v.NewCode.trim() === u.code) { toast('Mã SP mới trùng mã hiện tại.', 'error'); return; }
+    if (!confirm('Đổi mã SP ' + u.code + ' → ' + v.NewCode.trim() + '?')) return;
+    const r = await run('renameSaleUnit', {UnitId: u.id, NewCode: v.NewCode, Reason: v.Reason});
+    closeModal(); toast('Đã đổi mã SP ' + r.from + ' → ' + r.to + '.'); bdsReload();
+  });
+}
+function bdsRevertDeposit(contractId) {
+  const c = bdContract(contractId); if (!c) return;
+  const paid = c.fin ? c.fin.paid : 0;
+  openModal('Chuyển HĐMB → Phiếu cọc · ' + c.unitCode, `<form id="bdRevertForm" class="form-grid">
+    <div class="notice warn span-all">Dùng khi <b>nhập nhầm HĐMB</b>. Hợp đồng ${esc(c.contractNo || '')} của <b>${esc(custName(c))}</b> quay về giai đoạn <b>Đặt cọc</b>:
+      xóa số HĐ, ngày ký và tiến độ thanh toán; phiếu thu “Tiền về theo HĐMB” chuyển thành “Tiền cọc” (đã thu ${money(paid)}); mã SP trở lại “Đã đặt cọc”.
+      Nếu còn hóa đơn, thông báo, miễn lãi hoặc phiếu thu KP bảo trì / lãi chưa hủy, hệ thống sẽ báo để hủy trước.</div>
+    <label class="field">Số phiếu cọc<input name="DepositNo" value="${esc(c.depositNo || '')}"></label>
+    <label class="field">Ngày đặt cọc<input type="date" name="DepositDate" value="${esc((c.depositDate || c.contractDate || '').slice(0, 10))}"></label>
+    <label class="field">Tiền cọc phải nộp (VNĐ) *<input name="DepositAmount" class="num-input" inputmode="numeric" required value="${fmtNum(c.depositAmount || paid || '')}"></label>
+    <label class="field span-all">Ghi chú lỗi / lý do *<textarea name="Reason" rows="3" required placeholder="VD: khách mới đặt cọc, nhập nhầm sang HĐMB"></textarea></label>
+    <div class="actions span-all"><button class="btn red" type="submit">Chuyển về phiếu cọc</button><button class="btn ghost" type="button" onclick="closeModal()">Đóng</button></div></form>`);
+  $('bdRevertForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    if (!confirm('Chuyển HĐMB của mã SP ' + c.unitCode + ' về phiếu cọc?')) return;
+    const r = await run('revertSaleToDeposit', Object.assign({ContractId: c.id}, formObject(e.target)));
+    closeModal(); toast('Đã chuyển về phiếu cọc' + (r.receiptsMoved ? ' · ' + r.receiptsMoved + ' phiếu thu chuyển thành tiền cọc' : '') + '.'); bdsReload();
+  });
 }
 function bdsCancel(contractId) {
   const c = bdContract(contractId); if (!c) return;
