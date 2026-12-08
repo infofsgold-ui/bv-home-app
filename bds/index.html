@@ -12,7 +12,7 @@
   <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
   <link rel="preconnect" href="https://script.google.com">
   <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
-  <script>window.BV_EXEC_URL='https://script.google.com/macros/s/AKfycbxkliFqo-rP3ObzoeNWmCnrSbI-eLzrI92fAlZopMMToVdrRWXNNLZpdW3eZL0Y9qIHUg/exec';window.BV_BUILD='3f903db3b5';window.BV_SW='../sw.js';window.BV_SW_SCOPE='../';</script>
+  <script>window.BV_EXEC_URL='https://script.google.com/macros/s/AKfycbxkliFqo-rP3ObzoeNWmCnrSbI-eLzrI92fAlZopMMToVdrRWXNNLZpdW3eZL0Y9qIHUg/exec';window.BV_BUILD='51a48d9647';window.BV_SW='../sw.js';window.BV_SW_SCOPE='../';</script>
   <script>/* Bản tĩnh trên GitHub Pages: thay google.script.run bằng fetch tới cổng doPost của Apps Script.
    Gửi text/plain để trình duyệt không cần hỏi trước (CORS preflight). */
 (function () {
@@ -1735,7 +1735,7 @@ body.bm-solo .auth input{border-radius:12px;height:48px}
           </div>
         </div>
         <div class="card">
-          <div class="card-head"><div><h2>Bảng hàng</h2><div class="sub" id="bduSub">Bấm vào mã SP để xem lịch sử và thao tác</div></div><div class="actions"><div class="bd-legend" id="bduLegend"></div><button class="btn ghost sm cap-manageSaleUnits" type="button" onclick="openImport('saleUnits')">Nhập Excel</button></div></div>
+          <div class="card-head"><div><div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><h2>Bảng hàng</h2><div class="seg sm" id="bduQuick"></div></div><div class="sub" id="bduSub">Bấm vào mã SP để xem lịch sử và thao tác</div></div><div class="actions"><div class="bd-legend" id="bduLegend"></div><button class="btn ghost sm cap-manageSaleUnits" type="button" onclick="openImport('saleUnits')">Nhập Excel</button></div></div>
           <div id="bduGrid"><div class="empty">Đang tải…</div></div>
         </div>
       </div>
@@ -5609,7 +5609,10 @@ $('bdgForm').addEventListener('submit', async e => {
   if (BDS.genMode === 'LIST') e.target.elements.List.value = '';
   bdsReload();
 });
-['bduStatus', 'bduType'].forEach(id => $(id).addEventListener('change', bdsRenderGrid));
+['bduStatus', 'bduType'].forEach(id => $(id).addEventListener('change', () => { if (id === 'bduStatus' && $(id).value) BDS.quick = ''; bdsRenderGrid(); }));
+const BD_QUICK = {'': ['Tất cả', null], SIGNED: ['Đã ký HĐ', ['CONTRACTED', 'HANDED_OVER']], DEPOSITED: ['Đã cọc', ['DEPOSITED']], AVAILABLE: ['Còn trống', ['AVAILABLE']]};
+$('bduQuick').addEventListener('click', e => { const b = e.target.closest('[data-q]'); if (!b) return;
+  BDS.quick = b.dataset.q; if (BDS.quick) $('bduStatus').value = ''; bdsRenderGrid(); });
 $('bduQuery').addEventListener('input', () => { clearTimeout(bdsRenderGrid.t); bdsRenderGrid.t = setTimeout(bdsRenderGrid, 200); });
 function bdsRenderGrid() {
   const d = BDS.data; if (!d) return;
@@ -5619,10 +5622,13 @@ function bdsRenderGrid() {
     $('bduGrid').innerHTML = `<div class="empty">Dự án chưa có sản phẩm.${BOOT.caps.manageSaleUnits ? ' Dùng ô “Tạo danh sách sản phẩm” ở trên để tạo theo tầng hoặc dán danh sách mã.' : ''}</div>`;
     return;
   }
-  const q = fold($('bduQuery').value.trim()), st = $('bduStatus').value, ty = $('bduType').value, filtering = !!(q || st || ty);
+  const qk = BDS.quick || '', qs = BD_QUICK[qk] ? BD_QUICK[qk][1] : null;
+  $('bduQuick').innerHTML = Object.keys(BD_QUICK).map(k => { const sts = BD_QUICK[k][1];
+    return `<button type="button" data-q="${k}" class="${k === qk ? 'active' : ''}">${BD_QUICK[k][0]} (${num(sts ? d.units.filter(u => sts.includes(u.status)).length : d.units.length)})</button>`; }).join('');
+  const q = fold($('bduQuery').value.trim()), st = $('bduStatus').value, ty = $('bduType').value, filtering = !!(q || st || ty || qs);
   const cmap = Object.fromEntries(d.contracts.filter(c => c.current).map(c => [c.unitId, c]));
   const match = u => { const c = cmap[u.id];
-    return (!st || u.status === st) && (!ty || u.type === ty) && (!q || fold(u.code + ' ' + custName(c) + ' ' + (c ? c.contractNo + ' ' + c.cust1.phone + ' ' + c.cust1.idNo : '')).includes(q)); };
+    return (!st || u.status === st) && (!qs || qs.includes(u.status)) && (!ty || u.type === ty) && (!q || fold(u.code + ' ' + custName(c) + ' ' + (c ? c.contractNo + ' ' + c.cust1.phone + ' ' + c.cust1.idNo : '')).includes(q)); };
   const groups = {};
   d.units.forEach(u => { const k = (u.classId ? bdClassName(u.classId) || 'Tòa nhà khác' : '') + '|' + (u.floor || ''); (groups[k] = groups[k] || []).push(u); });
   const fnum = f => f === '' ? -Infinity : (parseFloat(f) || 0);
