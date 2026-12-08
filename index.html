@@ -12,7 +12,7 @@
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <link rel="preconnect" href="https://script.google.com">
   <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
-  <script>window.BV_EXEC_URL='https://script.google.com/macros/s/AKfycbxkliFqo-rP3ObzoeNWmCnrSbI-eLzrI92fAlZopMMToVdrRWXNNLZpdW3eZL0Y9qIHUg/exec';window.BV_BUILD='51a48d9647';window.BV_SW='sw.js';window.BV_SW_SCOPE='./';</script>
+  <script>window.BV_EXEC_URL='https://script.google.com/macros/s/AKfycbxkliFqo-rP3ObzoeNWmCnrSbI-eLzrI92fAlZopMMToVdrRWXNNLZpdW3eZL0Y9qIHUg/exec';window.BV_BUILD='3f734e365f';window.BV_SW='sw.js';window.BV_SW_SCOPE='./';</script>
   <script>/* Bản tĩnh trên GitHub Pages: thay google.script.run bằng fetch tới cổng doPost của Apps Script.
    Gửi text/plain để trình duyệt không cần hỏi trước (CORS preflight). */
 (function () {
@@ -1850,6 +1850,24 @@ body.bm-solo .auth input{border-radius:12px;height:48px}
     </section>
 
     <!-- ===================== KINH DOANH BĐS: THÔNG BÁO KHÁCH HÀNG ===================== -->
+    <!-- ===================== KINH DOANH BĐS: QUẢN LÝ SỔ (GCN) ===================== -->
+    <section class="page hidden" id="page-bdsBooks">
+      <div class="grid">
+        <div class="card no-print"><div class="filters" style="align-items:flex-end">
+          <label class="field">Dự án<select id="bdbSchool" class="filter-school-req bds-school"></select></label>
+          <label class="field">Tình trạng sổ<select id="bdbState"></select></label>
+          <label class="field">Tìm<input id="bdbQ" placeholder="Mã SP, khách hàng, số sổ, bên mượn…" autocomplete="off"></label>
+          <label class="check" style="padding-bottom:12px"><input type="checkbox" id="bdbOverdue"> Chỉ quá hạn trả</label>
+          <div class="actions" style="margin-left:auto"><button class="btn ghost" type="button" onclick="bdsReload()">Làm mới</button><button class="btn ghost" type="button" onclick="bdsBooksExport()">Tải Excel</button></div>
+        </div></div>
+        <div class="grid g-4" id="bdbStats"></div>
+        <div class="card">
+          <div class="card-head"><div><h2>Tình trạng sổ (Giấy chứng nhận)</h2><div class="sub" id="bdbSub">Bấm mã SP để bàn giao sổ, thế chấp, cho mượn, thu hồi và gắn tệp</div></div></div>
+          <div class="table-wrap" id="bdbList" style="max-height:640px"></div>
+        </div>
+      </div>
+    </section>
+
     <section class="page hidden" id="page-bdsNotices">
       <div class="grid">
         <div class="card no-print"><div class="filters">
@@ -2299,7 +2317,8 @@ const I = {
   bdsUnits:'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/>',
   bdsContracts:'<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9l-6-6Z"/><path d="M14 3v6h6M8 13h8M8 17h5"/>',
   bdsFinance:'<path d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2V3Z"/><path d="M9 8h6M9 12h6M9 16h3"/>',
-  bdsNotices:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/>'
+  bdsNotices:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/>',
+  bdsBooks:'<path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v17H6.5A2.5 2.5 0 0 0 4 21.5v-17Z"/><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M9 7h7M9 11h5"/>'
 };
 const icon = (k, cls) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"${cls ? ' class="' + cls + '"' : ''}>${I[k] || ''}</svg>`;
 const NAV = [
@@ -2316,6 +2335,7 @@ const NAV = [
   {id:'bdsContracts', label:'Đặt cọc & Hợp đồng', cap:['manageSaleContracts', 'viewSaleUnits']},
   {id:'bdsFinance', label:'Kế toán dự án', cap:['manageSaleFinance', 'viewSaleUnits'], hideFor:['SALE_VIEWER']},
   {id:'bdsNotices', label:'Thông báo', cap:['manageSaleContracts', 'manageSaleFinance', 'viewSaleUnits'], hideFor:['SALE_VIEWER']},
+  {id:'bdsBooks', label:'Quản lý sổ', cap:['manageSaleBooks', 'viewSaleUnits']},
   {g:'Vận hành'},
   {id:'requests', label:'Yêu cầu cư dân', cap:'handleRequests'},
   {id:'tech', label:'Kỹ thuật tòa nhà', cap:'recordMeter'},
@@ -5386,6 +5406,7 @@ function bdsRenderCurrent() {
   const p = bdsPage();
   if (p === 'bdsUnits') bdsRenderUnits(); else if (p === 'bdsContracts') bdsRenderContracts(); else if (p === 'bdsFinance') bdsRenderFinance();
   else if (p === 'bdsNotices') bdsRenderNotices();
+  else if (p === 'bdsBooks') bdsRenderBooks();
 }
 function bdsFillCodes() {
   let dl = $('bdsCodes');
@@ -5690,6 +5711,7 @@ function bdsUnitModal(id) {
       ${c && c.fin && c.stage !== 'DEPOSIT' ? kv('Giá trị HĐ / đã thanh toán', money(c.value) + ' / <b class="green-t">' + money(c.fin.paid) + '</b>') : ''}
       ${u.studentId ? kv('Hồ sơ vận hành', '<span class="chip green">Đã tạo hồ sơ căn hộ</span>') : ''}${u.notes ? kv('Ghi chú', esc(u.notes)) : ''}</div>
     <div class="actions" style="margin-bottom:18px">${c ? `<button class="btn ghost sm" type="button" onclick="bdsContractModal('${esc(c.id)}')">Xem hợp đồng</button>` : ''}${bdsUnitActions(u, c)}</div>
+    ${bdsBookSection(u)}
     <h3 style="margin:0 0 10px;font-size:15px">Lịch sử giao dịch của mã SP (lưu vết chủ sở hữu)</h3><div class="table-wrap">${bdsHistoryTable(u.id)}</div>`, true);
 }
 function bdsUnitEdit(id) {
@@ -6858,6 +6880,7 @@ function bdsNtVoid(id) {
 }
 function bdsNtBook(cid) {
   const c = bdContract(cid); if (!c) return;
+  if (BOOT.caps.manageSaleBooks) return bdsUnitModal(c.unitId);
   openModal('Giấy chứng nhận (sổ) — ' + c.unitCode, `<form id="bdNtBook" class="form-grid" style="grid-template-columns:repeat(2,minmax(0,1fr))">
     <div class="span-all small muted">${esc(custName(c))} · HĐ ${esc(c.contractNo || '—')}</div>
     <label class="field">Số GCN (sổ)<input name="BookNo" value="${esc(c.bookNo)}" placeholder="VD: DĐ 123456"></label>
@@ -7494,6 +7517,161 @@ function bmProfile() {
 
 /* Mọi khối script đã nạp xong → khởi động ứng dụng (Scripts.html). */
 bootApp();
+</script>
+
+<script>
+/* =============================== SỔ (GIẤY CHỨNG NHẬN) THEO MÃ SP =============================== */
+const BD_BOOK_STATE = {NONE: ['Chưa có sổ', 'slate'], COMPANY: ['Công ty quản lý', 'cyan'], HANDED: ['Đã bàn giao KH', 'green'], MORTGAGED: ['Đang thế chấp', 'red'], LENT: ['Đang cho mượn', 'yellow']};
+const BD_BOOK_TO = {RECEIVE: 'COMPANY', HANDOVER: 'HANDED', MORTGAGE: 'MORTGAGED', LEND: 'LENT', RETURN: 'COMPANY'};
+function bdBookChip(st) { const x = BD_BOOK_STATE[st] || [st, 'slate']; return `<span class="chip ${x[1]}">${esc(x[0])}</span>`; }
+/** Tình trạng sổ của mã SP (cùng cách tính với máy chủ): nghiệp vụ hợp lệ gần nhất; chưa có nghiệp vụ thì lấy số sổ / ngày giao trên HĐ hiện tại. */
+function bdBookState(u) {
+  const c = bdCurrentOf(u), list = (BDS.data.bookEvents || []).filter(e => e.unitId === u.id), ev = list.filter(e => !e.void)
+    .sort((a, b) => a.date.localeCompare(b.date) || a.seq - b.seq);
+  const st = {state: 'NONE', bookNo: c ? c.bookNo : '', issueDate: c ? c.bookIssueDate : '', last: null, holder: null, all: list.slice().sort((a, b) => b.date.localeCompare(a.date) || b.seq - a.seq)};
+  if (c) st.state = c.bookDate ? 'HANDED' : c.bookNo ? 'COMPANY' : 'NONE';
+  if (ev.length) st.state = 'NONE';
+  ev.forEach(e => { st.state = BD_BOOK_TO[e.type] || st.state; st.last = e;
+    if (e.type === 'RECEIVE') { st.bookNo = e.bookNo || st.bookNo; st.issueDate = e.issueDate || st.issueDate; } });
+  if (st.last && ['MORTGAGED', 'LENT', 'HANDED'].includes(st.state)) st.holder = st.last;
+  if (!st.last && st.state === 'HANDED' && c) st.holder = {party: custName(c), date: c.bookDate, files: []};
+  st.files = (BDS.data.bookFiles || {})[u.id] || [];
+  return st;
+}
+function bdBookFileLinks(files) { return (files || []).map(f => `<div class="small"><a href="${esc(f.url)}" target="_blank" rel="noopener">📎 ${esc(f.name.split(' - ').pop())}</a></div>`).join(''); }
+function bdsBookSection(u) {
+  const st = bdBookState(u), can = BOOT.caps.manageSaleBooks, id = esc(u.id);
+  const b = (label, type, cls) => `<button class="btn ${cls || 'ghost'} sm" type="button" onclick="bdsBookAct('${id}','${type}')">${label}</button>`;
+  const acts = [];
+  if (can) {
+    if (['NONE', 'COMPANY'].includes(st.state)) acts.push(b(st.state === 'NONE' ? 'Nhận sổ về công ty' : 'Cập nhật số sổ', 'RECEIVE', st.state === 'NONE' ? '' : 'ghost'));
+    if (st.state === 'COMPANY') acts.push(b('Bàn giao sổ cho KH', 'HANDOVER', ''), b('Thế chấp', 'MORTGAGE'), b('Cho mượn', 'LEND'));
+    if (['MORTGAGED', 'LENT'].includes(st.state)) acts.push(b(st.state === 'MORTGAGED' ? 'Giải chấp – nhận sổ về' : 'Nhận lại sổ cho mượn', 'RETURN', ''));
+    if (st.state === 'HANDED') acts.push(b('Thu hồi sổ về công ty', 'RETURN'));
+    acts.push(`<button class="btn ghost sm" type="button" onclick="bdsBookUpload('${id}')">📎 Gắn file sổ</button>`);
+  }
+  const h = st.holder, over = h && h.due && h.due < BDS.data.today && st.state !== 'HANDED';
+  const info = [st.bookNo ? 'Số sổ <b>' + esc(st.bookNo) + '</b>' + (st.issueDate ? ' · cấp ' + fmtD(st.issueDate) : '') : '<span class="muted">Chưa có số sổ</span>',
+    h ? (st.state === 'HANDED' ? 'Giao ' : st.state === 'MORTGAGED' ? 'Thế chấp tại ' : 'Cho mượn: ') + '<b>' + esc(h.party || '') + '</b>' + (h.date ? ' từ ' + fmtD(h.date) : '') +
+      (h.purpose ? ' · ' + esc(h.purpose) : '') + (h.due ? ` · hạn trả <span class="${over ? 'red-t' : ''}">${fmtD(h.due)}${over ? ' (quá hạn)' : ''}</span>` : '') + (h.docNo ? ' · BB ' + esc(h.docNo) : '') : ''].filter(Boolean).join(' · ');
+  const L = bdC().bookTypes || {};
+  const hist = st.all.length ? `<div class="table-wrap" style="margin-top:10px"><table class="t"><thead><tr><th>Ngày</th><th>Nghiệp vụ</th><th>Bên nhận / giữ sổ</th><th>Mục đích · số BB</th><th>Hạn trả</th><th>Tệp</th><th>Người lập</th><th></th></tr></thead><tbody>${st.all.map(e => {
+    const last = st.last && st.last.id === e.id;
+    return `<tr${e.void ? ' style="opacity:.5;text-decoration:line-through"' : ''}><td>${fmtD(e.date)}</td><td>${esc(L[e.type] || e.type)}${e.type === 'RECEIVE' && e.bookNo ? '<div class="muted small">Số ' + esc(e.bookNo) + '</div>' : ''}</td><td>${esc(e.party)}</td>
+      <td class="small">${esc(e.purpose)}${e.docNo ? (e.purpose ? ' · ' : '') + 'BB ' + esc(e.docNo) : ''}${e.notes ? '<div class="muted">' + esc(e.notes) + '</div>' : ''}${e.void ? '<div>(hủy: ' + esc(e.voidReason) + ')</div>' : ''}</td>
+      <td>${e.due ? fmtD(e.due) : ''}</td><td>${bdBookFileLinks(e.files)}${can && !e.void ? `<button class="btn ghost sm" type="button" onclick="bdsBookUpload('${id}','${esc(e.id)}')">+ Tệp</button>` : ''}</td>
+      <td class="small">${esc(e.by)}</td><td>${can && last && !e.void ? `<button class="btn ghost sm" type="button" onclick="bdsBookVoid('${esc(e.id)}','${id}')">Hủy</button>` : ''}</td></tr>`; }).join('')}</tbody></table></div>` : '';
+  return `<div class="card" style="margin:0 0 18px;padding:14px 16px;background:var(--soft);box-shadow:none">
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px"><h3 style="margin:0;font-size:15px">Sổ (Giấy chứng nhận)</h3>${bdBookChip(st.state)}</div>
+    <div class="small" style="margin-bottom:8px">${info}</div>
+    ${st.files.length ? '<div style="margin-bottom:8px"><span class="muted small">File sổ:</span>' + bdBookFileLinks(st.files) + '</div>' : ''}
+    ${acts.length ? '<div class="actions">' + acts.join('') + '</div>' : ''}${hist}</div>`;
+}
+function bdsBookAct(unitId, type) {
+  const u = BDS.data.units.find(x => x.id === unitId); if (!u) return;
+  const c = bdCurrentOf(u), st = bdBookState(u), today = BDS.data.today;
+  const title = {RECEIVE: 'Nhận sổ về công ty / cập nhật số sổ', HANDOVER: 'Bàn giao sổ cho khách hàng', MORTGAGE: 'Thế chấp sổ', LEND: 'Cho mượn sổ',
+    RETURN: st.state === 'MORTGAGED' ? 'Giải chấp – nhận sổ về công ty' : st.state === 'LENT' ? 'Nhận lại sổ cho mượn' : 'Thu hồi sổ về công ty'}[type];
+  if (type === 'HANDOVER' && (!c || c.stage !== 'HANDED_OVER')) { toast('Chỉ bàn giao sổ cho căn đã bàn giao nhà. Hãy ghi nhận bàn giao nhà trước.', 'error'); return; }
+  const f = (lbl, name, attrs, cls) => `<label class="field${cls ? ' ' + cls : ''}">${lbl}<input name="${name}" ${attrs || ''}></label>`;
+  let body = f('Ngày *', 'EventDate', `type="date" required value="${today}" max="${today}"`);
+  if (type === 'RECEIVE') body += f('Số sổ (GCN)' + (st.bookNo ? '' : ' *'), 'BookNo', `value="${esc(st.bookNo)}" placeholder="VD: DĐ 123456"`) + f('Ngày cấp', 'BookIssueDate', `type="date" value="${esc(st.issueDate)}"`);
+  if (type === 'HANDOVER') body += f('Người nhận sổ', 'Party', `value="${esc(custName(c))}"`) + f('Số biên bản bàn giao', 'DocNo');
+  if (type === 'MORTGAGE') body += f('Ngân hàng / bên nhận thế chấp *', 'Party', 'required placeholder="VD: VRB – CN Hà Nội"') + f('Mục đích', 'Purpose', 'placeholder="VD: Bảo đảm khoản vay dự án"') +
+    f('Số HĐ / biên bản thế chấp', 'DocNo') + f('Hạn giải chấp', 'DueDate', 'type="date"');
+  if (type === 'LEND') body += f('Công ty / bên mượn *', 'Party', 'required') + f('Mục đích mượn *', 'Purpose', 'required placeholder="VD: Bổ sung hồ sơ vay vốn"') +
+    f('Số biên bản mượn', 'DocNo') + f('Hạn trả', 'DueDate', 'type="date"');
+  if (type === 'RETURN') body += f('Số biên bản', 'DocNo') + (st.holder ? `<div class="small muted" style="align-self:end;padding-bottom:12px">Đang ở: <b>${esc(st.holder.party || '')}</b></div>` : '');
+  const fileLbl = type === 'RECEIVE' ? 'File scan sổ' : 'File biên bản (' + ({HANDOVER: 'bàn giao', MORTGAGE: 'thế chấp', LEND: 'mượn sổ', RETURN: 'nhận lại'}[type]) + ')';
+  openModal(title + ' — ' + u.code, `<form id="bdBookForm" class="form-grid" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+    ${c ? `<div class="span-all small muted">${esc(custName(c))}${c.contractNo ? ' · HĐ ' + esc(c.contractNo) : ''}${c.fin && c.fin.remaining > 0 && type === 'HANDOVER' ? ' · <b class="red-t">Khách còn nợ ' + money(c.fin.remaining) + '</b>' : ''}</div>` : ''}
+    ${body}
+    <label class="field span-all">Ghi chú${type === 'RETURN' && st.state === 'HANDED' ? ' * (lý do thu hồi)' : ''}<input name="Notes"${type === 'RETURN' && st.state === 'HANDED' ? ' required' : ''}></label>
+    <label class="field span-all">${fileLbl} <span class="muted small">(PDF / ảnh, tối đa 10 MB mỗi tệp, chọn được nhiều tệp)</span><input type="file" id="bdBookFile" multiple accept="application/pdf,image/*"></label>
+    <div class="actions span-all"><button class="btn" type="submit">Lưu</button></div></form>`);
+  $('bdBookForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const files = Array.from($('bdBookFile').files || []);
+    if (files.some(x => x.size > 10 * 1024 * 1024)) { toast('Có tệp vượt quá 10 MB.', 'error'); return; }
+    if (type === 'HANDOVER' && c.fin && c.fin.remaining > 0 && !confirm('Khách hàng còn ' + money(c.fin.remaining) + ' chưa thanh toán. Vẫn bàn giao sổ?')) return;
+    const r = await run('saveSaleBookEvent', Object.assign({UnitId: unitId, Type: type}, formObject(e.target)));
+    const up = await bdsBookSend(files, type === 'RECEIVE' ? {UnitId: unitId} : {EventId: r.id});
+    toast('Đã lưu' + (up ? ' · ' + up + ' tệp lên Drive' : '') + '.');
+    await bdsReload(); bdsUnitModal(unitId);
+  });
+}
+async function bdsBookSend(files, target) {
+  let n = 0;
+  for (const f of files) {
+    try { await run('uploadSaleBookFile', Object.assign({fileName: f.name, mimeType: f.type || 'application/octet-stream', base64: await readBase64(f)}, target)); n++; }
+    catch (e) { /* run() đã báo lỗi */ }
+  }
+  return n;
+}
+function bdsBookUpload(unitId, eventId) {
+  const u = BDS.data.units.find(x => x.id === unitId); if (!u) return;
+  openModal((eventId ? 'Gắn biên bản' : 'Gắn file sổ') + ' — ' + u.code, `<form id="bdBookUp" class="form-grid" style="grid-template-columns:1fr">
+    <label class="field">${eventId ? 'File biên bản' : 'File scan / ảnh chụp sổ'} <span class="muted small">(tối đa 10 MB mỗi tệp)</span><input type="file" name="f" multiple required accept="application/pdf,image/*"></label>
+    <div class="actions"><button class="btn" type="submit">Tải lên</button></div></form>`);
+  $('bdBookUp').addEventListener('submit', async e => {
+    e.preventDefault();
+    const files = Array.from(e.target.elements.f.files || []);
+    if (files.some(x => x.size > 10 * 1024 * 1024)) { toast('Có tệp vượt quá 10 MB.', 'error'); return; }
+    const n = await bdsBookSend(files, eventId ? {EventId: eventId} : {UnitId: unitId});
+    toast('Đã lưu ' + n + ' tệp lên Drive.'); await bdsReload(); bdsUnitModal(unitId);
+  });
+}
+function bdsBookVoid(eventId, unitId) {
+  openModal('Hủy nghiệp vụ sổ', `<form id="bdBookVoid" class="form-grid" style="grid-template-columns:1fr">
+    <div class="small muted">Chỉ hủy được nghiệp vụ gần nhất (nhập sai). Tình trạng sổ quay về như trước nghiệp vụ này.</div>
+    <label class="field">Lý do *<textarea name="Reason" rows="3" required></textarea></label><div class="actions"><button class="btn red" type="submit">Xác nhận hủy</button></div></form>`);
+  $('bdBookVoid').addEventListener('submit', async e => {
+    e.preventDefault();
+    await run('voidSaleBookEvent', {EventId: eventId, Reason: e.target.elements.Reason.value});
+    toast('Đã hủy nghiệp vụ sổ.'); await bdsReload(); bdsUnitModal(unitId);
+  });
+}
+
+/* ----- Trang Quản lý sổ: báo cáo tình trạng ----- */
+LOADERS.bdsBooks = async () => { await bdsLoad(BDS.schoolId || $('bdbSchool').value, true); bdsRenderBooks(); };
+['bdbState', 'bdbOverdue'].forEach(id => $(id).addEventListener('change', bdsRenderBooks));
+$('bdbQ').addEventListener('input', () => { clearTimeout(bdsRenderBooks.t); bdsRenderBooks.t = setTimeout(bdsRenderBooks, 200); });
+$('bdbList').addEventListener('click', e => { const a = e.target.closest('[data-u]'); if (a) { e.preventDefault(); bdsUnitModal(a.dataset.u); } });
+function bdsBookRowsAll() {
+  return BDS.data.units.filter(u => u.status !== 'AVAILABLE' && u.status !== 'LOCKED' || (BDS.data.bookEvents || []).some(e => e.unitId === u.id))
+    .map(u => { const c = bdCurrentOf(u), st = bdBookState(u), h = st.holder || {};
+      return {u, c, st, h, over: !!(h.due && h.due < BDS.data.today && ['MORTGAGED', 'LENT'].includes(st.state))}; });
+}
+function bdsBookFiltered() {
+  const sel = $('bdbState').value, q = fold($('bdbQ').value.trim()), od = $('bdbOverdue').checked;
+  return bdsBookRowsAll().filter(r => (!sel || r.st.state === sel) && (!od || r.over) &&
+    (!q || fold([r.u.code, custName(r.c), r.st.bookNo, r.h.party, r.h.purpose, r.h.docNo].join(' ')).includes(q)));
+}
+function bdsRenderBooks() {
+  const d = BDS.data; if (!d) return;
+  const cur = $('bdbState').value;
+  setOptions($('bdbState'), opt('', 'Tất cả') + Object.keys(BD_BOOK_STATE).map(k => opt(k, BD_BOOK_STATE[k][0], k === cur)).join(''));
+  const all = bdsBookRowsAll(), cnt = s => all.filter(r => r.st.state === s).length, odN = all.filter(r => r.over).length;
+  $('bdbStats').innerHTML =
+    bdStat('bdsBooks', 'blue', 'Công ty quản lý', num(cnt('COMPANY')) + ' sổ', num(cnt('NONE')) + ' căn chưa có sổ') +
+    bdStat('students', 'green', 'Đã bàn giao khách hàng', num(cnt('HANDED')) + ' sổ', '') +
+    bdStat('wallet', 'red', 'Đang thế chấp', num(cnt('MORTGAGED')) + ' sổ', [...new Set(all.filter(r => r.st.state === 'MORTGAGED').map(r => r.h.party).filter(Boolean))].slice(0, 3).join(', ')) +
+    bdStat('debt', 'yellow', 'Đang cho mượn', num(cnt('LENT')) + ' sổ', odN ? '<b class="red-t">' + num(odN) + ' sổ quá hạn trả</b>' : 'Không có sổ quá hạn trả');
+  const rows = bdsBookFiltered();
+  $('bdbSub').textContent = num(rows.length) + ' mã SP · bấm mã SP để bàn giao sổ, thế chấp, cho mượn, thu hồi và gắn tệp';
+  $('bdbList').innerHTML = rows.length ? `<table class="t"><thead><tr><th>Mã SP</th><th>Khách hàng</th><th>Số sổ · ngày cấp</th><th>Tình trạng</th><th>Đang ở / bên giữ sổ</th><th>Mục đích</th><th>Từ ngày</th><th>Hạn trả</th><th>Số BB</th><th>Tệp</th></tr></thead><tbody>${rows.map(r => `<tr>
+    <td><a href="#" data-u="${esc(r.u.id)}"><b>${esc(r.u.code)}</b></a></td><td>${esc(custName(r.c))}</td>
+    <td>${r.st.bookNo ? '<b>' + esc(r.st.bookNo) + '</b>' + (r.st.issueDate ? '<div class="muted small">' + fmtD(r.st.issueDate) + '</div>' : '') : '<span class="muted">—</span>'}</td>
+    <td>${bdBookChip(r.st.state)}</td><td>${r.st.state === 'COMPANY' ? 'Công ty' : esc(r.h.party || '')}</td><td class="small">${esc(r.h.purpose || '')}</td>
+    <td>${r.h.date ? fmtD(r.h.date) : ''}</td><td>${r.h.due ? `<span class="${r.over ? 'red-t' : ''}">${fmtD(r.h.due)}${r.over ? ' (quá hạn)' : ''}</span>` : ''}</td><td>${esc(r.h.docNo || '')}</td>
+    <td>${bdBookFileLinks(r.st.files.concat(r.h.files || []))}</td></tr>`).join('')}</tbody></table>` : '<div class="empty">Không có mã SP khớp bộ lọc.</div>';
+}
+function bdsBooksExport() {
+  if (!BDS.data) return;
+  bdCsv('tinh-trang-so-' + fold(bdProject().name || '').replace(/[^a-z0-9]+/g, '-'), ['Mã SP', 'Khách hàng', 'SĐT', 'Số sổ', 'Ngày cấp', 'Tình trạng', 'Bên giữ sổ', 'Mục đích', 'Từ ngày', 'Hạn trả', 'Quá hạn', 'Số biên bản', 'Số tệp'],
+    bdsBookFiltered().map(r => [r.u.code, custName(r.c), r.c ? r.c.cust1.phone : '', r.st.bookNo, fmtD(r.st.issueDate), BD_BOOK_STATE[r.st.state][0], r.st.state === 'COMPANY' ? 'Công ty' : r.h.party || '',
+      r.h.purpose || '', fmtD(r.h.date), fmtD(r.h.due), r.over ? 'Quá hạn' : '', r.h.docNo || '', r.st.files.length + (r.h.files || []).length]));
+}
 </script>
 
 
