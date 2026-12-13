@@ -12,7 +12,7 @@
   <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
   <link rel="preconnect" href="https://script.google.com">
   <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
-  <script>window.BV_EXEC_URL='https://script.google.com/macros/s/AKfycbxkliFqo-rP3ObzoeNWmCnrSbI-eLzrI92fAlZopMMToVdrRWXNNLZpdW3eZL0Y9qIHUg/exec';window.BV_BUILD='3f734e365f';window.BV_SW='../sw.js';window.BV_SW_SCOPE='../';</script>
+  <script>window.BV_EXEC_URL='https://script.google.com/macros/s/AKfycbxkliFqo-rP3ObzoeNWmCnrSbI-eLzrI92fAlZopMMToVdrRWXNNLZpdW3eZL0Y9qIHUg/exec';window.BV_BUILD='fb6bd9bcb3';window.BV_SW='../sw.js';window.BV_SW_SCOPE='../';</script>
   <script>/* Bản tĩnh trên GitHub Pages: thay google.script.run bằng fetch tới cổng doPost của Apps Script.
    Gửi text/plain để trình duyệt không cần hỏi trước (CORS preflight). */
 (function () {
@@ -5702,6 +5702,7 @@ function bdsUnitActions(u, c) {
   return out.join('');
 }
 function bdsUnitModal(id) {
+  BDS.bookBack = () => bdsUnitModal(id);
   const d = BDS.data, C = bdC(), u = d.units.find(x => x.id === id); if (!u) return;
   const c = bdCurrentOf(u);
   const kv = (l, v) => `<div><span>${l}</span>${v || '—'}</div>`;
@@ -5769,6 +5770,7 @@ function bdsLateText(c) {
 }
 function bdsContractModal(id) {
   const c = bdContract(id); if (!c) return;
+  BDS.bookBack = () => bdsContractModal(id);
   const d = BDS.data, f = c.fin || {}, u = d.units.find(x => x.id === c.unitId) || {};
   const kv = (l, v) => `<div><span>${l}</span>${v || '—'}</div>`;
   const cust = (x, i) => x.name ? `<div class="notice" style="padding:10px 14px"><b>KH số ${i}: ${esc(x.name)}</b>${x.relation ? ' (' + esc(x.relation) + ')' : ''}<br><span class="small">CCCD ${esc(x.idNo || '—')}${x.idDate ? ' · cấp ' + fmtD(x.idDate) : ''}${x.phone ? ' · ' + esc(x.phone) : ''}${x.email ? ' · ' + esc(x.email) : ''}<br>${esc(x.address)}</span></div>` : '';
@@ -5783,6 +5785,7 @@ function bdsContractModal(id) {
       ${kv('Đã xuất hóa đơn', money(f.invoiced || 0))}${c.stage !== 'DEPOSIT' ? kv('Lãi chậm thanh toán', bdsLateText(c)) : ''}${kv('Nhân viên kinh doanh', esc(c.sale))}${c.closedReason ? kv('Đóng', fmtD(c.closedAt) + ' · ' + esc(c.closedReason)) : ''}${c.notes ? kv('Ghi chú', esc(c.notes)) : ''}</div>
     <div class="grid g-2" style="gap:12px;margin-bottom:16px">${cust(c.cust1, 1)}${cust(c.cust2, 2)}</div>
     ${c.current && u.id ? `<div class="actions" style="margin-bottom:18px">${bdsUnitActions(u, c)}</div>` : ''}
+    ${c.current && u.id && c.stage !== 'DEPOSIT' ? bdsBookSection(u) : ''}
     ${c.stage !== 'DEPOSIT' ? '<h3 style="margin:0 0 10px;font-size:15px">Tiến độ thanh toán</h3><div class="table-wrap" style="margin-bottom:18px">' + bdsPlanTable(c) + '</div>' : ''}
     <h3 style="margin:0 0 10px;font-size:15px">Phiếu thu (${rc.length})</h3><div class="table-wrap" style="margin-bottom:18px">${rc.length ? `<table class="t"><thead><tr><th>Ngày</th><th>Loại</th><th>Đợt</th><th class="num">Số tiền</th><th>Chứng từ</th><th>Ghi chú</th></tr></thead><tbody>${rc.map(r => `<tr${r.void ? ' style="opacity:.5;text-decoration:line-through"' : ''}><td>${fmtD(r.date)}</td><td>${esc(r.kindLabel)}</td><td>${r.no || ''}</td><td class="num">${money(r.amount)}</td><td>${esc(r.reference)}</td><td class="small">${esc(r.notes)}${r.void ? ' (hủy: ' + esc(r.voidReason) + ')' : ''}</td></tr>`).join('')}</tbody></table>` : '<div class="muted small">Chưa có phiếu thu.</div>'}</div>
     ${wv.length ? `<h3 style="margin:0 0 10px;font-size:15px">Miễn / giảm lãi chậm thanh toán (${wv.length})</h3><div class="table-wrap" style="margin-bottom:18px"><table class="t"><thead><tr><th>Ngày duyệt</th><th>Tờ trình</th><th class="num">Số tiền miễn</th><th>Lý do</th><th>Người lập</th><th></th></tr></thead><tbody>${wv.map(w => `<tr${w.void ? ' style="opacity:.5;text-decoration:line-through"' : ''}><td>${fmtD(w.date)}</td><td><b>${esc(w.docNo)}</b>${(w.files || []).map(f => `<div class="small"><a href="${esc(f.url)}" target="_blank" rel="noopener">📎 ${esc(f.name.split(' - ').pop())}</a>${f.shared ? ' <span class="muted">(dùng chung)</span>' : ''}</div>`).join('')}${BOOT.caps.manageSaleFinance && !w.void ? `<div><button class="btn ghost sm" type="button" style="margin-top:4px" onclick="bdsWaiverAttach('${esc(w.id)}','${esc(id)}')">${(w.files || []).length ? '+ Thêm tệp' : '📎 Gắn tờ trình'}</button></div>` : (w.files || []).length ? '' : '<div class="muted small">Chưa có file</div>'}</td><td class="num">${money(w.amount)}</td><td class="small">${esc(w.reason)}${w.void ? ' (hủy: ' + esc(w.voidReason) + ')' : ''}</td><td class="small">${esc(w.by)}</td><td>${BOOT.caps.manageSaleFinance && !w.void ? `<button class="btn ghost sm" type="button" onclick="bdsVoid('waiver','${esc(w.id)}')">Hủy</button>` : ''}</td></tr>`).join('')}</tbody></table></div>` : ''}
@@ -7597,7 +7600,7 @@ function bdsBookAct(unitId, type) {
     const r = await run('saveSaleBookEvent', Object.assign({UnitId: unitId, Type: type}, formObject(e.target)));
     const up = await bdsBookSend(files, type === 'RECEIVE' ? {UnitId: unitId} : {EventId: r.id});
     toast('Đã lưu' + (up ? ' · ' + up + ' tệp lên Drive' : '') + '.');
-    await bdsReload(); bdsUnitModal(unitId);
+    await bdsReload(); (BDS.bookBack || (() => bdsUnitModal(unitId)))();
   });
 }
 async function bdsBookSend(files, target) {
@@ -7618,7 +7621,7 @@ function bdsBookUpload(unitId, eventId) {
     const files = Array.from(e.target.elements.f.files || []);
     if (files.some(x => x.size > 10 * 1024 * 1024)) { toast('Có tệp vượt quá 10 MB.', 'error'); return; }
     const n = await bdsBookSend(files, eventId ? {EventId: eventId} : {UnitId: unitId});
-    toast('Đã lưu ' + n + ' tệp lên Drive.'); await bdsReload(); bdsUnitModal(unitId);
+    toast('Đã lưu ' + n + ' tệp lên Drive.'); await bdsReload(); (BDS.bookBack || (() => bdsUnitModal(unitId)))();
   });
 }
 function bdsBookVoid(eventId, unitId) {
@@ -7628,7 +7631,7 @@ function bdsBookVoid(eventId, unitId) {
   $('bdBookVoid').addEventListener('submit', async e => {
     e.preventDefault();
     await run('voidSaleBookEvent', {EventId: eventId, Reason: e.target.elements.Reason.value});
-    toast('Đã hủy nghiệp vụ sổ.'); await bdsReload(); bdsUnitModal(unitId);
+    toast('Đã hủy nghiệp vụ sổ.'); await bdsReload(); (BDS.bookBack || (() => bdsUnitModal(unitId)))();
   });
 }
 
