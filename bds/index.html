@@ -12,7 +12,7 @@
   <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
   <link rel="preconnect" href="https://script.google.com">
   <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
-  <script>window.BV_EXEC_URL='https://script.google.com/macros/s/AKfycbxkliFqo-rP3ObzoeNWmCnrSbI-eLzrI92fAlZopMMToVdrRWXNNLZpdW3eZL0Y9qIHUg/exec';window.BV_BUILD='fb6bd9bcb3';window.BV_SW='../sw.js';window.BV_SW_SCOPE='../';</script>
+  <script>window.BV_EXEC_URL='https://script.google.com/macros/s/AKfycbxkliFqo-rP3ObzoeNWmCnrSbI-eLzrI92fAlZopMMToVdrRWXNNLZpdW3eZL0Y9qIHUg/exec';window.BV_BUILD='691a98e9cc';window.BV_SW='../sw.js';window.BV_SW_SCOPE='../';</script>
   <script>/* Bản tĩnh trên GitHub Pages: thay google.script.run bằng fetch tới cổng doPost của Apps Script.
    Gửi text/plain để trình duyệt không cần hỏi trước (CORS preflight). */
 (function () {
@@ -1858,7 +1858,7 @@ body.bm-solo .auth input{border-radius:12px;height:48px}
           <label class="field">Tình trạng sổ<select id="bdbState"></select></label>
           <label class="field">Tìm<input id="bdbQ" placeholder="Mã SP, khách hàng, số sổ, bên mượn…" autocomplete="off"></label>
           <label class="check" style="padding-bottom:12px"><input type="checkbox" id="bdbOverdue"> Chỉ quá hạn trả</label>
-          <div class="actions" style="margin-left:auto"><button class="btn ghost" type="button" onclick="bdsReload()">Làm mới</button><button class="btn ghost" type="button" onclick="bdsBooksExport()">Tải Excel</button></div>
+          <div class="actions" style="margin-left:auto"><button class="btn ghost" type="button" onclick="bdsReload()">Làm mới</button><button class="btn ghost" type="button" onclick="bdsBooksExport()">Tải Excel</button><button class="btn cap-manageSaleBooks" type="button" onclick="openImport('saleBooks')">Nhập sổ từ Excel</button></div>
         </div></div>
         <div class="grid g-4" id="bdbStats"></div>
         <div class="card">
@@ -7634,6 +7634,39 @@ function bdsBookVoid(eventId, unitId) {
     toast('Đã hủy nghiệp vụ sổ.'); await bdsReload(); (BDS.bookBack || (() => bdsUnitModal(unitId)))();
   });
 }
+
+/* Nhập sổ (GCN) từ Excel: mỗi dòng = tình trạng hiện tại của sổ 1 mã SP. */
+IMPORT_DEF.saleBooks = {
+  title: 'Nhập sổ (Giấy chứng nhận) từ Excel', sheet: 'So', fn: 'importSaleBooks', file: 'mau-nhap-so-gcn.xlsx', schoolSel: 'bdbSchool',
+  tplNote: 'Có sẵn cột, hướng dẫn và sheet “Mã SP” liệt kê mọi mã SP của dự án đang xem kèm tình trạng sổ hiện tại',
+  notice: 'Mỗi dòng = <b>tình trạng hiện tại của sổ 1 mã SP</b>. Hệ thống ghi nghiệp vụ “Công ty nhận sổ” (số sổ, ngày cấp), rồi nếu tình trạng là ' +
+    '<b>Đã bàn giao KH / Đang thế chấp / Đang cho mượn</b> thì ghi thêm nghiệp vụ tương ứng. Chỉ nhận mã SP <b>chưa có sổ</b> hoặc sổ <b>đang do công ty quản lý</b>; ' +
+    'sổ đã giao / thế chấp / cho mượn trên hệ thống thì thao tác trong cửa sổ mã SP. Bàn giao KH chỉ dùng cho căn đã bàn giao nhà. File scan sổ, biên bản gắn sau trong cửa sổ mã SP.',
+  cols: [['Dự án', 'Tên hoặc mã dự án. Để trống = dự án chọn khi nhập'], ['Mã SP *', 'VD: CH-1203'], ['Số sổ *', 'VD: DĐ 123456'], ['Ngày cấp', 'dd/mm/yyyy'],
+    ['Ngày nhận sổ', 'Ngày công ty nhận sổ về, dd/mm/yyyy. Trống = ngày giao / thế chấp / mượn (hoặc hôm nay)'],
+    ['Tình trạng', 'Công ty quản lý / Đã bàn giao KH / Đang thế chấp / Đang cho mượn. Trống = Công ty quản lý'],
+    ['Ngày giao / thế chấp / mượn', 'dd/mm/yyyy. Bắt buộc khi tình trạng khác Công ty quản lý'],
+    ['Bên giữ sổ', 'Ngân hàng nhận thế chấp / công ty mượn (bắt buộc) · người nhận sổ (trống = khách hàng hiện tại)'],
+    ['Mục đích', 'Bắt buộc khi cho mượn'], ['Số biên bản', 'Số HĐ thế chấp / biên bản mượn / biên bản bàn giao'], ['Hạn trả', 'Hạn trả sổ / hạn giải chấp, dd/mm/yyyy'], ['Ghi chú', '']],
+  sample: ['', 'CH-1203', 'DĐ 123456', '15/10/2026', '01/11/2026', 'Đang thế chấp', '05/11/2026', 'VRB – CN Hà Nội', 'Bảo đảm khoản vay dự án', 'HĐTC 12/2026', '05/11/2027', ''],
+  extra: () => [[], ['Tình trạng'], ['Công ty quản lý'], ['Đã bàn giao KH'], ['Đang thế chấp'], ['Đang cho mượn']],
+  sheets: wb => {
+    if (!BDS.data || !$('imSchool') || $('imSchool').value !== BDS.schoolId) return;
+    const C = bdC(), aoa = [['Mã SP', 'Khách hàng', 'Trạng thái SP', 'Số sổ', 'Ngày cấp', 'Tình trạng sổ', 'Bên giữ sổ']]
+      .concat(BDS.data.units.slice().sort((a, b) => a.code.localeCompare(b.code, 'vi', {numeric: true})).map(u => { const st = bdBookState(u), c = bdCurrentOf(u);
+        return [u.code, custName(c), C.unitStatus[u.status] || u.status, st.bookNo, fmtD(st.issueDate), BD_BOOK_STATE[st.state][0], st.holder ? st.holder.party || '' : '']; }));
+    const ws = XLSX.utils.aoa_to_sheet(aoa); ws['!cols'] = aoa[0].map((h, i) => ({wch: i === 1 ? 28 : 16}));
+    XLSX.utils.book_append_sheet(wb, ws, 'Mã SP');
+  },
+  after: () => bdsReload(),
+  render: (r, done) => ({
+    head: done
+      ? `<div class="notice">Đã nhập sổ cho <b>${num(r.imported)}</b> mã SP (${num(r.events)} nghiệp vụ)${r.dup ? ' · bỏ ' + num(r.dup) + ' mã SP vừa được người khác cập nhật sổ' : ''}.</div>`
+      : `<div class="notice ${r.invalid ? 'warn' : ''}"><b>${r.rows.length}</b> dòng · <b class="green-t">${r.valid}</b> hợp lệ (Công ty QL ${num(r.counts.COMPANY)} · Bàn giao KH ${num(r.counts.HANDED)} · Thế chấp ${num(r.counts.MORTGAGED)} · Cho mượn ${num(r.counts.LENT)}) · <b class="red-t">${r.invalid}</b> lỗi. ${r.invalid ? 'Dòng lỗi sẽ bị bỏ qua — sửa trong file rồi kiểm tra lại, hoặc nhập trước các dòng hợp lệ.' : 'Bấm nút vàng để nhập.'}</div>`,
+    th: '<th>Mã SP</th><th>Khách hàng</th><th>Số sổ</th><th>Tình trạng</th>',
+    cols: x => `<td><b>${esc(x.code)}</b><div class="muted small">${esc(x.school)}</div></td><td>${esc(x.name)}</td><td>${esc(x.bookNo)}</td><td>${esc(x.stateLabel)}</td>`
+  })
+};
 
 /* ----- Trang Quản lý sổ: báo cáo tình trạng ----- */
 LOADERS.bdsBooks = async () => { await bdsLoad(BDS.schoolId || $('bdbSchool').value, true); bdsRenderBooks(); };
