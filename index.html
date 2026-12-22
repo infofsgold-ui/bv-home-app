@@ -12,7 +12,7 @@
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <link rel="preconnect" href="https://script.google.com">
   <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
-  <script>window.BV_EXEC_URL='https://script.google.com/macros/s/AKfycbxkliFqo-rP3ObzoeNWmCnrSbI-eLzrI92fAlZopMMToVdrRWXNNLZpdW3eZL0Y9qIHUg/exec';window.BV_BUILD='169d4d6c90';window.BV_SW='sw.js';window.BV_SW_SCOPE='./';</script>
+  <script>window.BV_EXEC_URL='https://script.google.com/macros/s/AKfycbxkliFqo-rP3ObzoeNWmCnrSbI-eLzrI92fAlZopMMToVdrRWXNNLZpdW3eZL0Y9qIHUg/exec';window.BV_BUILD='d7bb8ad63b';window.BV_SW='sw.js';window.BV_SW_SCOPE='./';</script>
   <script>/* Bản tĩnh trên GitHub Pages: thay google.script.run bằng fetch tới cổng doPost của Apps Script.
    Gửi text/plain để trình duyệt không cần hỏi trước (CORS preflight). */
 (function () {
@@ -2068,7 +2068,18 @@ body.auth-bds .auth{background:radial-gradient(900px 500px at 0% 0%,#3B3796 0%,t
           <button class="tab cap-manageMaster" data-tab="fee">Khoản phí</button>
           <button class="tab cap-manageMaster" data-tab="rate">Bảng giá</button>
           <button class="tab cap-managePolicy" data-tab="policy">Chính sách giá / ưu đãi</button>
+          <button class="tab cap-manageSaleContractTypes" data-tab="ctype">Loại hình HĐ BĐS</button>
           <button class="tab cap-viewRawData" data-tab="raw">Tra cứu dữ liệu</button>
+        </div>
+        <div data-pane="ctype" class="hidden">
+          <form id="ctypeForm" class="form-grid">
+            <label class="field">Tên loại hình hợp đồng BĐS<input name="TypeName" required maxlength="150" placeholder="VD: HĐ mua bán shophouse, HĐ góp vốn…"></label>
+            <label class="field">Thứ tự hiển thị (trống = cuối danh sách)<input name="SortOrder" type="number" min="0" step="1"></label>
+            <label class="field">Ghi chú<input name="Notes"></label>
+            <div class="actions span-all"><button class="btn" type="submit">Thêm loại hình</button></div>
+          </form>
+          <div class="notice" style="margin-top:14px;padding:10px 14px">Danh sách này hiện ở ô <b>Loại hợp đồng</b> khi nhập HĐMB và khi nhập hợp đồng từ Excel. Loại <b>đang có hợp đồng</b> chỉ ẩn được (hợp đồng cũ vẫn giữ tên loại), loại chưa dùng thì xóa được.</div>
+          <div class="table-wrap" id="mCtypes" style="margin-top:16px"></div>
         </div>
         <div data-pane="school">
           <form id="schoolForm" class="form-grid">
@@ -2471,7 +2482,7 @@ const NAV = [
   {g:'Kho'},
   {id:'inventory', label:'Kho vật tư', cap:'viewStock'},
   {g:'Hệ thống'},
-  {id:'master', label:'Danh mục', cap:['manageMaster','manageClasses','managePolicy','viewRawData']},
+  {id:'master', label:'Danh mục', cap:['manageMaster','manageClasses','managePolicy','viewRawData','manageSaleContractTypes']},
   {id:'users', label:'Người dùng', cap:'manageUsers'},
   {id:'banner', label:'Banner tòa nhà', cap:'manageBanner'},
   {id:'settings', label:'Cài đặt', cap:'notify'}
@@ -4365,7 +4376,8 @@ LOADERS.master = () => {
   if (BOOT.caps.managePolicy) loadPolicies();
   const first = qsa('#mTabs .tab').find(t => !t.classList.contains('hidden'));
   if (first && !qsa('#mTabs .tab.active').some(t => !t.classList.contains('hidden'))) first.click();
-  loadMasterData().then(renderMaster);
+  if (['manageMaster', 'manageClasses', 'manageStock', 'managePolicy', 'viewRawData'].some(c => BOOT.caps[c])) loadMasterData().then(renderMaster);
+  if (BOOT.caps.manageSaleContractTypes && window.ctLoad) ctLoad();
 };
 const levelLabel = c => (BOOT.levels.find(l => l.code === c) || {}).label || c || '';
 const editBtn = (fn, id) => `<button class="btn ghost sm" onclick="${fn}('${esc(id)}')">Sửa</button>`;
@@ -6268,7 +6280,7 @@ function bdsSyncForm(id) {
         : `Mã SP đã ký HĐMB — lưu dữ liệu sẽ <b>cập nhật hợp đồng hiện tại</b>, không tạo dòng mới. ${bdsCurInfo(c)}`);
       if (changed) {
         f.elements.ContractId.value = c.id; bdsFillCust(f, c);
-        f.elements.ContractNo.value = c.contractNo; f.elements.ContractDate.value = c.contractDate || today(); f.elements.PayMethod.value = c.payMethod; f.elements.ContractType.value = c.contractType || 'SALE';
+        f.elements.ContractNo.value = c.contractNo; f.elements.ContractDate.value = c.contractDate || today(); f.elements.PayMethod.value = c.payMethod; { const sel = f.elements.ContractType, k = c.contractType || 'SALE'; if (!Array.from(sel.options).some(o => o.value === k)) sel.insertAdjacentHTML('beforeend', opt(k, ((bdC().contractTypesAll || {})[k] || k) + ' (đã ẩn)')); sel.value = k; }
         f.elements.ContractValue.value = (c.value || u.price) ? fmtNum(c.value || u.price) : ''; f.elements.MaintenanceFee.value = c.maintFee ? fmtNum(c.maintFee) : ''; f.elements.Notes.value = c.notes;
         f.elements.LateRate.value = c.lateRate ? String(c.lateRate).replace('.', ',') : ''; f.elements.LateRateUnit.value = c.lateRate ? c.lateUnit : 'DAY';
         f.elements.LateGraceDays.value = c.lateGrace || '';
@@ -8145,6 +8157,33 @@ function bhRenderTop() {
       <td class="num">${compact(o.paid)} <span class="muted small">(${Math.round(rate * 100)}%)</span></td><td class="num">${o.od ? compact(o.od) : '—'}</td><td class="num"><span class="bh-st ${st[0]}">${st[1]}</span></td></tr>`; }).join('')}</tbody></table>`
     : '<div class="empty">Chưa có hợp đồng.</div>';
 }
+</script>
+
+<script>
+/* =============================== DANH MỤC: LOẠI HÌNH HỢP ĐỒNG BĐS =============================== */
+let CTYPES = [];
+async function ctLoad() {
+  try { CTYPES = await run('listSaleContractTypes', undefined, {quiet: true}); } catch (e) { $('mCtypes').innerHTML = '<div class="empty">' + esc(errMsg(e)) + '</div>'; return; }
+  $('mCtypes').innerHTML = CTYPES.length ? `<table class="t"><thead><tr><th style="width:70px">Thứ tự</th><th>Loại hình hợp đồng</th><th>Mã</th><th class="num">Số HĐ đang dùng</th><th>Trạng thái</th><th>Ghi chú</th><th></th></tr></thead><tbody>${CTYPES.map(t => `<tr>
+    <td>${esc(t.order)}</td><td><b>${esc(t.name)}</b>${t.builtin ? ' <span class="chip slate">có sẵn</span>' : ''}</td><td class="muted small">${esc(t.id)}</td><td class="num">${num(t.used)}</td>
+    <td>${activeChip(t.active)}</td><td class="small">${esc(t.notes)}</td>
+    <td style="white-space:nowrap"><button class="btn ghost sm" type="button" onclick="ctEdit('${esc(t.id)}')">Sửa</button>
+      ${t.id === 'SALE' ? '' : `<button class="btn ghost sm" type="button" onclick="ctToggle('${esc(t.id)}')">${t.active ? 'Ẩn' : 'Dùng lại'}</button>`}
+      ${!t.builtin && !t.used ? `<button class="btn ghost sm" type="button" onclick="ctDelete('${esc(t.id)}')">Xóa</button>` : ''}</td></tr>`).join('')}</tbody></table>` : '<div class="empty">Chưa có loại hình.</div>';
+}
+async function ctAfterSave(msg) { toast(msg); await ctLoad(); }
+$('ctypeForm').addEventListener('submit', async e => { e.preventDefault(); const v = formObject(e.target); await run('saveSaleContractType', v); e.target.reset(); ctAfterSave('Đã thêm loại hình "' + v.TypeName + '".'); });
+function ctEdit(id) {
+  const t = CTYPES.find(x => x.id === id); if (!t) return;
+  formModal('Sửa loại hình hợp đồng', [{name: 'TypeName', label: 'Tên loại hình', required: true, span: 'all'}, {name: 'SortOrder', label: 'Thứ tự hiển thị', type: 'number'}, {name: 'Notes', label: 'Ghi chú'}]
+    .concat(id === 'SALE' ? [] : [{name: 'Active', label: 'Đang dùng', type: 'checkbox'}]),
+    {TypeName: t.name, SortOrder: t.order, Notes: t.notes, Active: t.active},
+    async v => { await run('saveSaleContractType', Object.assign({TypeId: id}, v)); closeModal(); ctAfterSave('Đã cập nhật loại hình.'); });
+}
+async function ctToggle(id) { const t = CTYPES.find(x => x.id === id); if (!t) return;
+  await run('saveSaleContractType', {TypeId: id, TypeName: t.name, SortOrder: t.order, Notes: t.notes, Active: !t.active}); ctAfterSave(t.active ? 'Đã ẩn "' + t.name + '".' : 'Đã dùng lại "' + t.name + '".'); }
+async function ctDelete(id) { const t = CTYPES.find(x => x.id === id); if (!t || !confirm('Xóa loại hình "' + t.name + '"?')) return;
+  await run('deleteSaleContractType', {TypeId: id}); ctAfterSave('Đã xóa loại hình.'); }
 </script>
 
 
