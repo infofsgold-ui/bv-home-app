@@ -12,7 +12,7 @@
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <link rel="preconnect" href="https://script.google.com">
   <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
-  <script>window.BV_EXEC_URL='https://script.google.com/macros/s/AKfycbxkliFqo-rP3ObzoeNWmCnrSbI-eLzrI92fAlZopMMToVdrRWXNNLZpdW3eZL0Y9qIHUg/exec';window.BV_BUILD='691a98e9cc';window.BV_SW='sw.js';window.BV_SW_SCOPE='./';</script>
+  <script>window.BV_EXEC_URL='https://script.google.com/macros/s/AKfycbxkliFqo-rP3ObzoeNWmCnrSbI-eLzrI92fAlZopMMToVdrRWXNNLZpdW3eZL0Y9qIHUg/exec';window.BV_BUILD='bad4640835';window.BV_SW='sw.js';window.BV_SW_SCOPE='./';</script>
   <script>/* Bản tĩnh trên GitHub Pages: thay google.script.run bằng fetch tới cổng doPost của Apps Script.
    Gửi text/plain để trình duyệt không cần hỏi trước (CORS preflight). */
 (function () {
@@ -1850,6 +1850,25 @@ body.bm-solo .auth input{border-radius:12px;height:48px}
     </section>
 
     <!-- ===================== KINH DOANH BĐS: THÔNG BÁO KHÁCH HÀNG ===================== -->
+    <!-- ===================== KINH DOANH BĐS: GIAO DỊCH BĐS ===================== -->
+    <section class="page hidden" id="page-bdsDeals">
+      <div class="grid">
+        <div class="card no-print"><div class="filters" style="align-items:flex-end">
+          <label class="field">Dự án<select id="bdxSchool" class="filter-school-req bds-school"></select></label>
+          <label class="field">Nhóm giao dịch<select id="bdxGroup"></select></label>
+          <label class="field">Loại giao dịch<select id="bdxType"></select></label>
+          <label class="field">Tình trạng<select id="bdxStatus"><option value="">Tất cả</option><option value="ACTIVE">Đang hiệu lực</option><option value="EXPIRED">Đã quá hạn, chưa kết thúc</option><option value="DONE">Đã thực hiện</option><option value="ENDED">Đã kết thúc</option><option value="VOID">Đã hủy</option></select></label>
+          <label class="field">Tìm<input id="bdxQ" placeholder="Mã SP, bên giao, bên nhận, số HĐ…" autocomplete="off"></label>
+          <div class="actions" style="margin-left:auto"><button class="btn ghost" type="button" onclick="bdsReload()">Làm mới</button><button class="btn ghost" type="button" onclick="bdsDealsExport()">Tải Excel</button><button class="btn cap-manageSaleDeals" type="button" onclick="bdsDealPick()">+ Giao dịch mới</button></div>
+        </div></div>
+        <div class="grid g-4" id="bdxStats"></div>
+        <div class="card">
+          <div class="card-head"><div><h2>Sổ giao dịch bất động sản</h2><div class="sub" id="bdxSub">Mua bán, cho thuê, cho thuê mua, chuyển nhượng HĐMB, tặng cho, đổi, thừa kế, thế chấp, góp vốn, cho mượn, cho ở nhờ, ủy quyền quản lý</div></div></div>
+          <div class="table-wrap" id="bdxList" style="max-height:640px"></div>
+        </div>
+      </div>
+    </section>
+
     <!-- ===================== KINH DOANH BĐS: QUẢN LÝ SỔ (GCN) ===================== -->
     <section class="page hidden" id="page-bdsBooks">
       <div class="grid">
@@ -2318,6 +2337,7 @@ const I = {
   bdsContracts:'<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9l-6-6Z"/><path d="M14 3v6h6M8 13h8M8 17h5"/>',
   bdsFinance:'<path d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2V3Z"/><path d="M9 8h6M9 12h6M9 16h3"/>',
   bdsNotices:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/>',
+  bdsDeals:'<path d="M7 7h11l-3-3M17 17H6l3 3"/><circle cx="12" cy="12" r="1.6"/>',
   bdsBooks:'<path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v17H6.5A2.5 2.5 0 0 0 4 21.5v-17Z"/><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M9 7h7M9 11h5"/>'
 };
 const icon = (k, cls) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"${cls ? ' class="' + cls + '"' : ''}>${I[k] || ''}</svg>`;
@@ -2335,6 +2355,7 @@ const NAV = [
   {id:'bdsContracts', label:'Đặt cọc & Hợp đồng', cap:['manageSaleContracts', 'viewSaleUnits']},
   {id:'bdsFinance', label:'Kế toán dự án', cap:['manageSaleFinance', 'viewSaleUnits'], hideFor:['SALE_VIEWER']},
   {id:'bdsNotices', label:'Thông báo', cap:['manageSaleContracts', 'manageSaleFinance', 'viewSaleUnits'], hideFor:['SALE_VIEWER']},
+  {id:'bdsDeals', label:'Giao dịch BĐS', cap:['manageSaleDeals', 'viewSaleUnits']},
   {id:'bdsBooks', label:'Quản lý sổ', cap:['manageSaleBooks', 'viewSaleUnits']},
   {g:'Vận hành'},
   {id:'requests', label:'Yêu cầu cư dân', cap:'handleRequests'},
@@ -5407,6 +5428,7 @@ function bdsRenderCurrent() {
   if (p === 'bdsUnits') bdsRenderUnits(); else if (p === 'bdsContracts') bdsRenderContracts(); else if (p === 'bdsFinance') bdsRenderFinance();
   else if (p === 'bdsNotices') bdsRenderNotices();
   else if (p === 'bdsBooks') bdsRenderBooks();
+  else if (p === 'bdsDeals') bdsRenderDeals();
 }
 function bdsFillCodes() {
   let dl = $('bdsCodes');
@@ -5713,6 +5735,7 @@ function bdsUnitModal(id) {
       ${u.studentId ? kv('Hồ sơ vận hành', '<span class="chip green">Đã tạo hồ sơ căn hộ</span>') : ''}${u.notes ? kv('Ghi chú', esc(u.notes)) : ''}</div>
     <div class="actions" style="margin-bottom:18px">${c ? `<button class="btn ghost sm" type="button" onclick="bdsContractModal('${esc(c.id)}')">Xem hợp đồng</button>` : ''}${bdsUnitActions(u, c)}</div>
     ${bdsBookSection(u)}
+    ${bdsDealSection(u)}
     <h3 style="margin:0 0 10px;font-size:15px">Lịch sử giao dịch của mã SP (lưu vết chủ sở hữu)</h3><div class="table-wrap">${bdsHistoryTable(u.id)}</div>`, true);
 }
 function bdsUnitEdit(id) {
@@ -5786,6 +5809,7 @@ function bdsContractModal(id) {
     <div class="grid g-2" style="gap:12px;margin-bottom:16px">${cust(c.cust1, 1)}${cust(c.cust2, 2)}</div>
     ${c.current && u.id ? `<div class="actions" style="margin-bottom:18px">${bdsUnitActions(u, c)}</div>` : ''}
     ${c.current && u.id && c.stage !== 'DEPOSIT' ? bdsBookSection(u) : ''}
+    ${c.current && u.id && c.stage !== 'DEPOSIT' ? bdsDealSection(u) : ''}
     ${c.stage !== 'DEPOSIT' ? '<h3 style="margin:0 0 10px;font-size:15px">Tiến độ thanh toán</h3><div class="table-wrap" style="margin-bottom:18px">' + bdsPlanTable(c) + '</div>' : ''}
     <h3 style="margin:0 0 10px;font-size:15px">Phiếu thu (${rc.length})</h3><div class="table-wrap" style="margin-bottom:18px">${rc.length ? `<table class="t"><thead><tr><th>Ngày</th><th>Loại</th><th>Đợt</th><th class="num">Số tiền</th><th>Chứng từ</th><th>Ghi chú</th></tr></thead><tbody>${rc.map(r => `<tr${r.void ? ' style="opacity:.5;text-decoration:line-through"' : ''}><td>${fmtD(r.date)}</td><td>${esc(r.kindLabel)}</td><td>${r.no || ''}</td><td class="num">${money(r.amount)}</td><td>${esc(r.reference)}</td><td class="small">${esc(r.notes)}${r.void ? ' (hủy: ' + esc(r.voidReason) + ')' : ''}</td></tr>`).join('')}</tbody></table>` : '<div class="muted small">Chưa có phiếu thu.</div>'}</div>
     ${wv.length ? `<h3 style="margin:0 0 10px;font-size:15px">Miễn / giảm lãi chậm thanh toán (${wv.length})</h3><div class="table-wrap" style="margin-bottom:18px"><table class="t"><thead><tr><th>Ngày duyệt</th><th>Tờ trình</th><th class="num">Số tiền miễn</th><th>Lý do</th><th>Người lập</th><th></th></tr></thead><tbody>${wv.map(w => `<tr${w.void ? ' style="opacity:.5;text-decoration:line-through"' : ''}><td>${fmtD(w.date)}</td><td><b>${esc(w.docNo)}</b>${(w.files || []).map(f => `<div class="small"><a href="${esc(f.url)}" target="_blank" rel="noopener">📎 ${esc(f.name.split(' - ').pop())}</a>${f.shared ? ' <span class="muted">(dùng chung)</span>' : ''}</div>`).join('')}${BOOT.caps.manageSaleFinance && !w.void ? `<div><button class="btn ghost sm" type="button" style="margin-top:4px" onclick="bdsWaiverAttach('${esc(w.id)}','${esc(id)}')">${(w.files || []).length ? '+ Thêm tệp' : '📎 Gắn tờ trình'}</button></div>` : (w.files || []).length ? '' : '<div class="muted small">Chưa có file</div>'}</td><td class="num">${money(w.amount)}</td><td class="small">${esc(w.reason)}${w.void ? ' (hủy: ' + esc(w.voidReason) + ')' : ''}</td><td class="small">${esc(w.by)}</td><td>${BOOT.caps.manageSaleFinance && !w.void ? `<button class="btn ghost sm" type="button" onclick="bdsVoid('waiver','${esc(w.id)}')">Hủy</button>` : ''}</td></tr>`).join('')}</tbody></table></div>` : ''}
@@ -7707,6 +7731,164 @@ function bdsBooksExport() {
   bdCsv('tinh-trang-so-' + fold(bdProject().name || '').replace(/[^a-z0-9]+/g, '-'), ['Mã SP', 'Khách hàng', 'SĐT', 'Số sổ', 'Ngày cấp', 'Tình trạng', 'Bên giữ sổ', 'Mục đích', 'Từ ngày', 'Hạn trả', 'Quá hạn', 'Số biên bản', 'Số tệp'],
     bdsBookFiltered().map(r => [r.u.code, custName(r.c), r.c ? r.c.cust1.phone : '', r.st.bookNo, fmtD(r.st.issueDate), BD_BOOK_STATE[r.st.state][0], r.st.state === 'COMPANY' ? 'Công ty' : r.h.party || '',
       r.h.purpose || '', fmtD(r.h.date), fmtD(r.h.due), r.over ? 'Quá hạn' : '', r.h.docNo || '', r.st.files.length + (r.h.files || []).length]));
+}
+</script>
+
+<script>
+/* =============================== GIAO DỊCH BĐS KHÁC THEO MÃ SP =============================== */
+const BD_DEAL_ST = {ACTIVE: ['Đang hiệu lực', 'green'], DONE: ['Đã thực hiện', 'cyan'], ENDED: ['Đã kết thúc', 'slate'], VOID: ['Đã hủy', 'slate'], EXPIRED: ['Quá hạn, chưa kết thúc', 'red']};
+const BD_DEAL_LBL = {
+  LEASE: ['Bên thuê', 'Giá thuê (VNĐ/tháng)'], LEASE_PURCHASE: ['Bên thuê mua', 'Giá trị HĐ thuê mua (VNĐ)'], GIFT: ['Bên được tặng cho', 'Giá trị (nếu có)'],
+  EXCHANGE: ['Bên đổi nhà', 'Giá trị chênh lệch (nếu có)'], INHERIT: ['Người thừa kế', ''], MORTGAGE: ['Bên nhận thế chấp (ngân hàng)', 'Khoản vay được bảo đảm (VNĐ)'],
+  CAPITAL: ['Bên nhận góp vốn', 'Giá trị góp vốn (VNĐ)'], LEND: ['Bên mượn', ''], LODGE: ['Bên ở nhờ', ''], MGMT_AUTH: ['Bên được ủy quyền quản lý', 'Phí quản lý (nếu có)']};
+function bdDealTypes() { return bdC().dealTypes || {}; }
+function bdDealStatus(x) { return x.status === 'ACTIVE' && x.to && x.to < BDS.data.today ? 'EXPIRED' : x.status; }
+function bdDealChip(st) { const x = BD_DEAL_ST[st] || [st, 'slate']; return `<span class="chip ${x[1]}">${esc(x[0])}</span>`; }
+function bdDealTypeOpts(sel, all) {
+  const T = bdDealTypes(), G = bdC().dealGroups || {};
+  return Object.keys(G).map(g => `<optgroup label="${esc(G[g])}">${Object.keys(T).filter(k => T[k].group === g && (all || true)).map(k => opt(k, T[k].label, k === sel)).join('')}</optgroup>`).join('');
+}
+/** Mọi giao dịch của dự án (gồm HĐMB và chuyển nhượng HĐMB lấy từ luồng riêng) — dạng dòng thống nhất. */
+function bdsDealRows() {
+  const d = BDS.data, T = bdDealTypes(), rows = [];
+  d.contracts.filter(c => c.contractDate && !c.prev).forEach(c => rows.push({src: 'SALE', id: c.id, type: 'SALE', unitId: c.unitId, unitCode: c.unitCode, no: c.contractNo, date: c.contractDate,
+    from: c.contractDate, to: '', partyA: bdProject().developer || 'Chủ đầu tư', partyB: custName(c), value: c.value, purpose: '', notes: c.closedReason || '',
+    status: c.stage === 'CANCELLED' ? 'VOID' : 'DONE', files: [], by: ''}));
+  (d.transfers || []).forEach(t => { const u = bdUnitByCode(t.unitCode) || {};
+    rows.push({src: 'SPA_TRANSFER', id: t.id, type: 'SPA_TRANSFER', unitId: u.id || '', unitCode: t.unitCode, no: '', date: t.date, from: t.date, to: '', partyA: t.fromName, partyB: t.toName,
+      value: t.fee, valueNote: 'Phí chuyển nhượng', purpose: '', notes: t.notes, status: 'DONE', files: [], by: ''}); });
+  (d.deals || []).forEach(x => rows.push(Object.assign({src: 'DEAL'}, x)));
+  return rows.map(r => Object.assign(r, {label: (T[r.type] || {}).label || r.type, group: (T[r.type] || {}).group || '', st: bdDealStatus(r)}))
+    .sort((a, b) => b.date.localeCompare(a.date) || (b.seq || 0) - (a.seq || 0));
+}
+function bdDealFiles(files) { return (files || []).map(f => `<div class="small"><a href="${esc(f.url)}" target="_blank" rel="noopener">📎 ${esc(f.name.split(' - ').pop())}</a></div>`).join(''); }
+function bdsDealSection(u) {
+  const can = BOOT.caps.manageSaleDeals, id = esc(u.id), list = (BDS.data.deals || []).filter(x => x.unitId === u.id)
+    .sort((a, b) => b.date.localeCompare(a.date) || b.seq - a.seq), T = bdDealTypes();
+  const active = list.filter(x => x.status === 'ACTIVE');
+  const rows = list.map(x => { const st = bdDealStatus(x), open = x.status === 'ACTIVE' || x.status === 'DONE';
+    return `<tr${x.status === 'VOID' ? ' style="opacity:.5;text-decoration:line-through"' : ''}><td>${fmtD(x.date)}</td><td><b>${esc((T[x.type] || {}).label || x.type)}</b>${x.no ? '<div class="muted small">Số ' + esc(x.no) + '</div>' : ''}</td>
+      <td>${esc(x.partyB)}${x.partyBPhone ? '<div class="muted small">' + esc(x.partyBPhone) + '</div>' : ''}</td><td class="small">${x.from ? fmtD(x.from) : ''}${x.to ? ' → ' + fmtD(x.to) : x.from && T[x.type] && T[x.type].term ? ' → không thời hạn' : ''}</td>
+      <td class="num">${x.value ? money(x.value) : ''}</td><td>${bdDealChip(st)}${x.endDate ? '<div class="muted small">' + fmtD(x.endDate) + ': ' + esc(x.endReason) + '</div>' : ''}${x.status === 'VOID' ? '<div class="small">(' + esc(x.voidReason) + ')</div>' : ''}</td>
+      <td>${bdDealFiles(x.files)}${can && open ? `<button class="btn ghost sm" type="button" onclick="bdsDealUpload('${esc(x.id)}','${id}')">+ Tệp</button>` : ''}</td>
+      <td style="white-space:nowrap">${can && open ? `<button class="btn ghost sm" type="button" onclick="bdsDealForm('${id}','${esc(x.id)}')">Sửa</button>${x.status === 'ACTIVE' ? ` <button class="btn ghost sm" type="button" onclick="bdsDealEnd('${esc(x.id)}','${id}','END')">Kết thúc</button>` : ''} <button class="btn ghost sm" type="button" onclick="bdsDealEnd('${esc(x.id)}','${id}','VOID')">Hủy</button>` : ''}</td></tr>`; }).join('');
+  return `<div class="card" style="margin:0 0 18px;padding:14px 16px;background:var(--soft);box-shadow:none">
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px"><h3 style="margin:0;font-size:15px">Giao dịch khác (cho thuê, thế chấp, tặng cho, ủy quyền…)</h3>
+      ${active.length ? '<span class="chip green">' + active.length + ' đang hiệu lực</span>' : ''}${can ? `<button class="btn sm" type="button" style="margin-left:auto" onclick="bdsDealForm('${id}')">+ Thêm giao dịch</button>` : ''}</div>
+    ${list.length ? `<div class="table-wrap"><table class="t"><thead><tr><th>Ngày ký</th><th>Loại giao dịch</th><th>Bên nhận</th><th>Thời hạn</th><th class="num">Giá trị</th><th>Tình trạng</th><th>Văn bản</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`
+      : '<div class="muted small">Chưa có giao dịch khác. Mua bán (HĐMB) và chuyển nhượng HĐMB xem ở Lịch sử giao dịch bên dưới.</div>'}</div>`;
+}
+/** Form giao dịch: unitId bắt buộc; dealId = sửa; type = chọn sẵn loại. */
+function bdsDealForm(unitId, dealId, type) {
+  const u = BDS.data.units.find(x => x.id === unitId); if (!u) return;
+  const x = dealId ? (BDS.data.deals || []).find(z => z.id === dealId) || {} : {}, c = bdCurrentOf(u), T = bdDealTypes();
+  const t = x.type || type || 'LEASE', L = BD_DEAL_LBL[t] || ['Bên nhận', 'Giá trị'], term = T[t] && T[t].term, today = BDS.data.today;
+  const back = BDS.bookBack;
+  const f = (lbl, name, val, attrs, cls) => `<label class="field${cls ? ' ' + cls : ''}">${lbl}<input name="${name}" value="${esc(val || '')}" ${attrs || ''}></label>`;
+  const builtin = T[t] && T[t].builtin;
+  const aLbl = t === 'INHERIT' ? 'Người để lại di sản' : t === 'MGMT_AUTH' ? 'Bên ủy quyền (chủ nhà)' : t === 'MORTGAGE' ? 'Bên thế chấp' : 'Bên giao (chủ nhà)';
+  openModal((dealId ? 'Sửa giao dịch' : 'Giao dịch mới') + ' — ' + u.code, `<form id="bdDealForm" class="form-grid" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+    <label class="field span-all">Loại giao dịch *<select name="Type" ${dealId ? 'disabled' : ''}>${bdDealTypeOpts(t)}</select></label>
+    ${builtin ? `<div class="notice span-all">${t === 'SALE' ? 'Mua bán nhà ở được quản lý theo luồng <b>Đặt cọc → Hợp đồng mua bán</b> (công nợ, tiến độ thanh toán, hóa đơn).' : 'Chuyển nhượng HĐMB được quản lý ở chức năng <b>Chuyển nhượng</b>: đóng HĐ của khách cũ, mở HĐ cho khách mới và chuyển số tiền đã thanh toán.'}
+      <div class="actions" style="margin-top:10px"><button class="btn sm" type="button" onclick="bdsAct('${t === 'SALE' ? (u.status === 'DEPOSITED' || ['AVAILABLE', 'LOCKED'].includes(u.status) ? 'spa' : 'spa') : 'transfer'}','${esc(u.id)}')">${t === 'SALE' ? 'Mở Hợp đồng mua bán' : 'Mở Chuyển nhượng'}</button></div></div>` : `
+    ${f('Số hợp đồng / văn bản', 'DealNo', x.no, 'placeholder="VD: 01/2026/HĐTN"')}${f('Ngày ký / lập *', 'DealDate', x.date || today, `type="date" required max="${today}"`)}
+    ${f('Từ ngày' + (term ? ' *' : ''), 'FromDate', x.from || (dealId ? '' : today), 'type="date"' + (term ? ' required' : ''))}${term ? f('Đến ngày', 'ToDate', x.to, 'type="date"') : '<div></div>'}
+    ${f(aLbl, 'PartyA', x.partyA || custName(c), '', 'span-all')}
+    ${f(L[0] + ' *', 'PartyB', x.partyB, 'required')}${f('CCCD / MST', 'PartyBIdNo', x.partyBId)}
+    ${f('Điện thoại', 'PartyBPhone', x.partyBPhone)}${f('Địa chỉ', 'PartyBAddress', x.partyBAddress)}
+    ${L[1] ? f(L[1], 'Value', x.value ? fmtNum(x.value) : '', 'class="num-input" inputmode="numeric"') + f('Ghi chú giá trị', 'ValueNote', x.valueNote, 'placeholder="VD: thanh toán 3 tháng/lần"') : ''}
+    ${f('Mục đích', 'Purpose', x.purpose, '', 'span-all')}${f('Ghi chú', 'Notes', x.notes, '', 'span-all')}
+    ${dealId ? '' : '<label class="field span-all">Hợp đồng / văn bản scan <span class="muted small">(PDF / ảnh, tối đa 10 MB mỗi tệp)</span><input type="file" id="bdDealFile" multiple accept="application/pdf,image/*"></label>'}
+    <div class="actions span-all"><button class="btn" type="submit">Lưu giao dịch</button></div>`}</form>`);
+  const form = $('bdDealForm');
+  form.elements.Type.addEventListener('change', e => { BDS.bookBack = back; bdsDealForm(unitId, dealId, e.target.value); });
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    const files = $('bdDealFile') ? Array.from($('bdDealFile').files || []) : [];
+    if (files.some(z => z.size > 10 * 1024 * 1024)) { toast('Có tệp vượt quá 10 MB.', 'error'); return; }
+    const v = formObject(e.target); v.Type = t;
+    const r = await run('saveSaleDeal', Object.assign({UnitId: unitId, DealId: dealId || ''}, v));
+    let n = 0;
+    for (const z of files) { try { await run('uploadSaleDealFile', {DealId: r.id, fileName: z.name, mimeType: z.type || 'application/octet-stream', base64: await readBase64(z)}); n++; } catch (er) { /* đã báo lỗi */ } }
+    toast('Đã lưu giao dịch' + (n ? ' · ' + n + ' tệp lên Drive' : '') + '.');
+    await bdsReload(); (back || (() => bdsUnitModal(unitId)))();
+  });
+}
+function bdsDealUpload(dealId, unitId) {
+  const back = BDS.bookBack;
+  openModal('Gắn hợp đồng / văn bản giao dịch', `<form id="bdDealUp" class="form-grid" style="grid-template-columns:1fr">
+    <label class="field">File scan / ảnh <span class="muted small">(tối đa 10 MB mỗi tệp)</span><input type="file" name="f" multiple required accept="application/pdf,image/*"></label>
+    <div class="actions"><button class="btn" type="submit">Tải lên</button></div></form>`);
+  $('bdDealUp').addEventListener('submit', async e => {
+    e.preventDefault();
+    const files = Array.from(e.target.elements.f.files || []); let n = 0;
+    if (files.some(z => z.size > 10 * 1024 * 1024)) { toast('Có tệp vượt quá 10 MB.', 'error'); return; }
+    for (const z of files) { try { await run('uploadSaleDealFile', {DealId: dealId, fileName: z.name, mimeType: z.type || 'application/octet-stream', base64: await readBase64(z)}); n++; } catch (er) { /* đã báo lỗi */ } }
+    toast('Đã lưu ' + n + ' tệp lên Drive.'); await bdsReload(); (back || (() => bdsUnitModal(unitId)))();
+  });
+}
+function bdsDealEnd(dealId, unitId, mode) {
+  const back = BDS.bookBack, x = (BDS.data.deals || []).find(z => z.id === dealId) || {};
+  const endLbl = {LEASE: 'Thanh lý HĐ thuê', LEASE_PURCHASE: 'Thanh lý HĐ thuê mua', MORTGAGE: 'Giải chấp', LEND: 'Nhận lại nhà cho mượn', LODGE: 'Kết thúc cho ở nhờ', MGMT_AUTH: 'Chấm dứt ủy quyền'}[x.type] || 'Kết thúc';
+  openModal(mode === 'VOID' ? 'Hủy giao dịch nhập sai' : endLbl, `<form id="bdDealEnd" class="form-grid" style="grid-template-columns:1fr">
+    ${mode === 'END' ? `<label class="field">Ngày kết thúc *<input type="date" name="EndDate" required value="${esc(x.to && x.to < BDS.data.today ? x.to : BDS.data.today)}"></label>` : '<div class="small muted">Giao dịch bị hủy vẫn được giữ trong lịch sử (gạch ngang).</div>'}
+    <label class="field">${mode === 'VOID' ? 'Lý do hủy' : 'Lý do / nội dung kết thúc'} *<textarea name="Reason" rows="3" required></textarea></label>
+    <div class="actions"><button class="btn ${mode === 'VOID' ? 'red' : ''}" type="submit">${mode === 'VOID' ? 'Xác nhận hủy' : 'Lưu'}</button></div></form>`);
+  $('bdDealEnd').addEventListener('submit', async e => {
+    e.preventDefault();
+    await run('endSaleDeal', Object.assign({DealId: dealId, Mode: mode}, formObject(e.target)));
+    toast(mode === 'VOID' ? 'Đã hủy giao dịch.' : 'Đã kết thúc giao dịch.'); await bdsReload(); (back || (() => bdsUnitModal(unitId)))();
+  });
+}
+/** Giao dịch mới từ trang Giao dịch BĐS: chọn mã SP + loại giao dịch. */
+function bdsDealPick() {
+  openModal('Giao dịch mới', `<form id="bdDealPick" class="form-grid" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+    <label class="field">Mã SP *<input name="code" list="bdsCodes" required autocomplete="off" placeholder="VD: CH-1203"></label>
+    <label class="field">Loại giao dịch *<select name="type">${bdDealTypeOpts('LEASE')}</select></label>
+    <div class="actions span-all"><button class="btn" type="submit">Tiếp tục</button></div></form>`);
+  $('bdDealPick').addEventListener('submit', e => {
+    e.preventDefault();
+    const u = bdUnitByCode(e.target.elements.code.value); if (!u) { toast('Không có mã SP này trong dự án.', 'error'); return; }
+    BDS.bookBack = () => bdsUnitModal(u.id); bdsDealForm(u.id, '', e.target.elements.type.value);
+  });
+}
+
+/* ----- Trang Giao dịch BĐS ----- */
+LOADERS.bdsDeals = async () => { await bdsLoad(BDS.schoolId || $('bdxSchool').value, true); bdsRenderDeals(); };
+['bdxGroup', 'bdxType', 'bdxStatus'].forEach(id => $(id).addEventListener('change', () => { if (id === 'bdxGroup') $('bdxType').value = ''; bdsRenderDeals(); }));
+$('bdxQ').addEventListener('input', () => { clearTimeout(bdsRenderDeals.t); bdsRenderDeals.t = setTimeout(bdsRenderDeals, 200); });
+$('bdxList').addEventListener('click', e => { const a = e.target.closest('[data-u]'); if (a) { e.preventDefault(); bdsUnitModal(a.dataset.u); } });
+function bdsDealFiltered() {
+  const g = $('bdxGroup').value, t = $('bdxType').value, st = $('bdxStatus').value, q = fold($('bdxQ').value.trim());
+  return bdsDealRows().filter(r => (!g || r.group === g) && (!t || r.type === t) && (!st || r.st === st || (st === 'ACTIVE' && r.st === 'EXPIRED')) &&
+    (!q || fold([r.unitCode, r.partyA, r.partyB, r.no, r.purpose, r.label].join(' ')).includes(q)));
+}
+function bdsRenderDeals() {
+  const d = BDS.data; if (!d) return;
+  const T = bdDealTypes(), G = bdC().dealGroups || {}, g = $('bdxGroup').value, t = $('bdxType').value;
+  setOptions($('bdxGroup'), opt('', 'Tất cả nhóm') + Object.keys(G).map(k => opt(k, G[k], k === g)).join(''));
+  setOptions($('bdxType'), opt('', 'Mọi loại') + Object.keys(T).filter(k => !g || T[k].group === g).map(k => opt(k, T[k].label, k === t)).join(''));
+  const all = bdsDealRows().filter(r => r.st !== 'VOID'), inG = k => all.filter(r => r.group === k);
+  const act = rs => rs.filter(r => r.st === 'ACTIVE' || r.st === 'EXPIRED').length;
+  $('bdxStats').innerHTML =
+    bdStat('bdsContracts', 'blue', 'Mua bán, cho thuê, thuê mua', num(inG('G1').length) + ' GD', num(all.filter(r => r.type === 'LEASE' && r.st !== 'ENDED').length) + ' HĐ thuê đang hiệu lực') +
+    bdStat('bdsDeals', 'yellow', 'Chuyển nhượng HĐMB', num(inG('G2').length) + ' GD', '') +
+    bdStat('wallet', 'red', 'Tặng cho, đổi, thừa kế, thế chấp…', num(inG('G3').length) + ' GD', num(act(inG('G3'))) + ' đang hiệu lực (thế chấp, mượn, ở nhờ)') +
+    bdStat('students', 'green', 'Ủy quyền quản lý', num(inG('G4').length) + ' GD', num(act(inG('G4'))) + ' đang hiệu lực' + (all.some(r => r.st === 'EXPIRED') ? ' · <b class="red-t">' + num(all.filter(r => r.st === 'EXPIRED').length) + ' GD quá hạn chưa kết thúc</b>' : ''));
+  const rows = bdsDealFiltered();
+  $('bdxSub').textContent = num(rows.length) + ' giao dịch · bấm mã SP để xem, sửa, kết thúc giao dịch và gắn văn bản';
+  $('bdxList').innerHTML = rows.length ? `<table class="t"><thead><tr><th>Ngày ký</th><th>Mã SP</th><th>Loại giao dịch</th><th>Số HĐ / văn bản</th><th>Bên giao</th><th>Bên nhận</th><th>Thời hạn</th><th class="num">Giá trị</th><th>Tình trạng</th><th>Văn bản</th></tr></thead><tbody>${rows.map(r => `<tr${r.st === 'VOID' ? ' style="opacity:.5;text-decoration:line-through"' : ''}>
+    <td>${fmtD(r.date)}</td><td>${r.unitId ? `<a href="#" data-u="${esc(r.unitId)}"><b>${esc(r.unitCode)}</b></a>` : '<b>' + esc(r.unitCode) + '</b>'}</td><td>${esc(r.label)}</td><td>${esc(r.no)}</td>
+    <td class="small">${esc(r.partyA)}</td><td>${esc(r.partyB)}${r.partyBPhone ? '<div class="muted small">' + esc(r.partyBPhone) + '</div>' : ''}</td>
+    <td class="small">${r.src === 'DEAL' && r.from ? fmtD(r.from) + (r.to ? ' → ' + fmtD(r.to) : '') : ''}</td><td class="num">${r.value ? money(r.value) : ''}${r.valueNote ? '<div class="muted small">' + esc(r.valueNote) + '</div>' : ''}</td>
+    <td>${bdDealChip(r.st)}</td><td>${bdDealFiles(r.files)}</td></tr>`).join('')}</tbody></table>` : '<div class="empty">Không có giao dịch khớp bộ lọc.</div>';
+}
+function bdsDealsExport() {
+  if (!BDS.data) return;
+  const G = bdC().dealGroups || {};
+  bdCsv('giao-dich-bds-' + fold(bdProject().name || '').replace(/[^a-z0-9]+/g, '-'), ['Ngày ký', 'Mã SP', 'Nhóm giao dịch', 'Loại giao dịch', 'Số HĐ / văn bản', 'Bên giao', 'Bên nhận', 'CCCD / MST bên nhận', 'SĐT bên nhận', 'Từ ngày', 'Đến ngày', 'Giá trị', 'Ghi chú giá trị', 'Mục đích', 'Tình trạng', 'Ngày kết thúc', 'Ghi chú'],
+    bdsDealFiltered().map(r => [fmtD(r.date), r.unitCode, G[r.group] || '', r.label, r.no || '', r.partyA || '', r.partyB || '', r.partyBId || '', r.partyBPhone || '', r.src === 'DEAL' ? fmtD(r.from) : '', fmtD(r.to),
+      r.value || '', r.valueNote || '', r.purpose || '', BD_DEAL_ST[r.st][0], fmtD(r.endDate), [r.notes, r.endReason, r.voidReason].filter(Boolean).join(' · ')]));
 }
 </script>
 
