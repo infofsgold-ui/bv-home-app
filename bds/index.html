@@ -12,7 +12,7 @@
   <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
   <link rel="preconnect" href="https://script.google.com">
   <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
-  <script>window.BV_EXEC_URL='https://script.google.com/macros/s/AKfycbxkliFqo-rP3ObzoeNWmCnrSbI-eLzrI92fAlZopMMToVdrRWXNNLZpdW3eZL0Y9qIHUg/exec';window.BV_BUILD='88d75811dd';window.BV_SW='../sw.js';window.BV_SW_SCOPE='../';</script>
+  <script>window.BV_EXEC_URL='https://script.google.com/macros/s/AKfycbxkliFqo-rP3ObzoeNWmCnrSbI-eLzrI92fAlZopMMToVdrRWXNNLZpdW3eZL0Y9qIHUg/exec';window.BV_BUILD='c71b5c22bb';window.BV_SW='../sw.js';window.BV_SW_SCOPE='../';</script>
   <script>/* Bản tĩnh trên GitHub Pages: thay google.script.run bằng fetch tới cổng doPost của Apps Script.
    Gửi text/plain để trình duyệt không cần hỏi trước (CORS preflight). */
 (function () {
@@ -5545,7 +5545,7 @@ IMPORT_DEF.saleContracts = {
     'Ô “Hạn đợt n” nhập ngày, hoặc mốc <b>“BG nhà + 30”</b> / <b>“BG sổ + 15”</b> = số ngày kể từ ngày gửi thông báo bàn giao nhà / sổ (hạn tự điền khi lập thông báo). ' +
     '“Đã thanh toán” tạo phiếu thu số dư đầu kỳ (chỉ áp dụng khi tài khoản có quyền Kế toán dự án).',
   cols: [['Dự án', 'Tên hoặc mã dự án. Để trống = dự án chọn khi nhập'], ['Mã SP *', 'VD: A-1203. Đúng mã trong Bảng hàng (chưa có thì tự tạo)'],
-    ['Số HĐ', 'VD: 125/2026/HĐMB. Không trùng'], ['Ngày HĐ *', 'dd/mm/yyyy'], ['Hình thức TT *', 'Theo danh sách ở sheet Danh mục'],
+    ['Số HĐ', 'VD: 125/2026/HĐMB. Không trùng'], ['Ngày HĐ *', 'dd/mm/yyyy'], ['Loại hợp đồng', 'Theo danh sách ở sheet Danh mục. Trống = Hợp đồng mua bán nhà ở'], ['Hình thức TT *', 'Theo danh sách ở sheet Danh mục'],
     ['Giá trị HĐ (VNĐ) *', 'VD: 2500000000'], ['KP bảo trì (VNĐ)', 'Chung cư: 2% giá trị. Không bắt buộc'], ['Hạn nộp KP bảo trì', 'dd/mm/yyyy, hoặc "BG nhà + 15" / "BG sổ + 30". Trống = nộp khi nhận TB bàn giao nhà'],
     ['Lãi quá hạn (%)', 'Lãi chậm thanh toán. VD: 0,05 (%/ngày) hoặc 12 (%/năm). Trống = không tính lãi'], ['Lãi tính theo', '%/ngày hoặc %/năm. Trống: ≤ 1 hiểu là %/ngày'],
     ['Ân hạn (ngày)', 'Chậm trong số ngày này không tính lãi. Trống = 0'],
@@ -5556,10 +5556,10 @@ IMPORT_DEF.saleContracts = {
     ...[1, 2, 3, 4, 5, 6].flatMap(n => [['Đợt ' + n + ' (% hoặc số tiền)', n === 1 ? 'VD: 30 (= 30% giá trị HĐ) hoặc 750000000. Tổng các đợt phải bằng giá trị HĐ' : ''], ['Hạn đợt ' + n, n === 1 ? 'dd/mm/yyyy — hoặc theo mốc: "BG nhà + 30" (30 ngày từ ngày gửi TB bàn giao nhà), "BG sổ + 15"' : 'dd/mm/yyyy hoặc "BG nhà + 30" / "BG sổ + 15"']]),
     ['Đã thanh toán (VNĐ)', 'Tổng tiền KH đã trả theo HĐ (không gồm tiền cọc đã nhập trên hệ thống)'], ['Ngày thanh toán', 'dd/mm/yyyy. Trống = ngày HĐ'],
     ['KP bảo trì đã thu (VNĐ)', ''], ['Ghi chú', '']],
-  sample: ['', 'A-1203', '125/2026/HĐMB', '15/10/2026', 'Thanh toán theo tiến độ', '2500000000', '50000000', 'BG nhà + 0', '0,05', '%/ngày', '', 'Nguyễn Văn An', 'Số 1 Trần Duy Hưng, Hà Nội', '001090012345', '10/05/2021',
+  sample: ['', 'A-1203', '125/2026/HĐMB', '15/10/2026', 'Hợp đồng mua bán nhà ở', 'Thanh toán theo tiến độ', '2500000000', '50000000', 'BG nhà + 0', '0,05', '%/ngày', '', 'Nguyễn Văn An', 'Số 1 Trần Duy Hưng, Hà Nội', '001090012345', '10/05/2021',
     '0912345678', 'an@gmail.com', 'Trần Thị Bình', 'Số 1 Trần Duy Hưng, Hà Nội', '001190054321', '10/05/2021', '0987654321', 'Vợ',
     '30', '15/10/2026', '65', 'BG nhà + 30', '5', 'BG sổ + 15', '', '', '', '', '', '', '750000000', '20/10/2026', '50000000', ''],
-  extra: () => { const C = bdC(); return [[], ['Hình thức thanh toán']].concat(Object.values(C.payMethods).map(t => [t])).concat([[], ['Quan hệ KH số 2']], ['Vợ', 'Chồng', 'Đồng sở hữu', 'Khác'].map(x => [x])); },
+  extra: () => { const C = bdC(); return [[], ['Loại hợp đồng']].concat(Object.values(C.contractTypes || {}).map(t => [t])).concat([[], ['Hình thức thanh toán']]).concat(Object.values(C.payMethods).map(t => [t])).concat([[], ['Quan hệ KH số 2']], ['Vợ', 'Chồng', 'Đồng sở hữu', 'Khác'].map(x => [x])); },
   after: () => bdsReload(),
   render: (r, done) => ({
     head: done
@@ -5802,7 +5802,7 @@ function bdsContractModal(id) {
   openModal((c.contractNo ? 'HĐMB ' + c.contractNo : c.stage === 'DEPOSIT' ? 'Phiếu cọc ' + (c.depositNo || '') : 'Hợp đồng') + ' · ' + c.unitCode, `
     <div class="bd-kv">${kv('Giai đoạn', bdStageChip(c.stage) + (c.current ? '' : ' <span class="chip slate">Đã đóng</span>'))}${kv('Mã SP', '<b>' + esc(c.unitCode) + '</b>' + (u.area ? ' · ' + num(u.area) + ' m²' : ''))}
       ${kv('Đặt cọc', c.depositDate ? fmtD(c.depositDate) + ' · ' + money(c.depositAmount) + (c.depositNo ? ' · số ' + esc(c.depositNo) : '') : '')}
-      ${kv('Số HĐ / ngày ký', c.contractDate ? esc(c.contractNo || '—') + ' · ' + fmtD(c.contractDate) : '')}${kv('Hình thức thanh toán', esc(c.payMethodLabel))}
+      ${kv('Số HĐ / ngày ký', c.contractDate ? esc(c.contractNo || '—') + ' · ' + fmtD(c.contractDate) : '')}${c.contractDate ? kv('Loại hợp đồng', esc(c.contractTypeLabel)) : ''}${kv('Hình thức thanh toán', esc(c.payMethodLabel))}
       ${kv('Giá trị HĐ', c.value ? '<b>' + money(c.value) + '</b>' : '')}${kv('KP bảo trì', c.maintFee ? money(c.maintFee) + ' · đã thu ' + money(f.maintPaid || 0) + (f.maintRemaining ? ' · <span class="' + (f.maintOverdue ? 'red-t strong' : '') + '">còn ' + money(f.maintRemaining) + (f.maintOverdue ? ' (quá hạn)' : '') + '</span>' : '') + '<div class="small muted">Hạn nộp: ' + bdsMaintDueText(f).replace(/<div[^>]*>|<\/div>|<br>/g, ' ') + '</div>' : '')}
       ${kv('Đã thanh toán', '<b class="green-t">' + money(f.paid || 0) + '</b>')}${kv('Còn phải thu', money(f.remaining || 0) + (f.overdue ? ' · <b class="red-t">quá hạn ' + money(f.overdue) + '</b>' : ''))}
       ${kv('Đã xuất hóa đơn', money(f.invoiced || 0))}${c.stage !== 'DEPOSIT' ? kv('Lãi chậm thanh toán', bdsLateText(c)) : ''}${kv('Nhân viên kinh doanh', esc(c.sale))}${c.closedReason ? kv('Đóng', fmtD(c.closedAt) + ' · ' + esc(c.closedReason)) : ''}${c.notes ? kv('Ghi chú', esc(c.notes)) : ''}</div>
@@ -6017,6 +6017,7 @@ function bdsBuildForms() {
   $('bdSpaForm').innerHTML = `<input type="hidden" name="ContractId"><div class="bd-sec">THÔNG TIN HỢP ĐỒNG</div>${codeInput}
     <label class="field">Số hợp đồng<input name="ContractNo" placeholder="VD: 125/2026/HĐMB"></label>
     <label class="field">Ngày hợp đồng *<input type="date" name="ContractDate" required></label>
+    <label class="field">Loại hợp đồng *<select name="ContractType" required>${Object.keys(C.contractTypes || {SALE: 'Hợp đồng mua bán nhà ở'}).map(k => opt(k, (C.contractTypes || {SALE: 'Hợp đồng mua bán nhà ở'})[k], k === 'SALE')).join('')}</select></label>
     <label class="field">Hình thức TT *<select name="PayMethod" required>${pm}</select></label>
     <label class="field">Giá trị hợp đồng (VNĐ) *<input name="ContractValue" class="num-input" inputmode="numeric" required placeholder="Nhập giá trị hợp đồng"></label>
     <label class="field">KP bảo trì / Tiền đất (VNĐ) <span class="muted" style="font-weight:500">(không bắt buộc)</span><input name="MaintenanceFee" class="num-input" inputmode="numeric" placeholder="Nhập số tiền (nếu có)"></label>
@@ -6130,7 +6131,7 @@ function bdsSyncForm(id) {
         : `Mã SP đã ký HĐMB — lưu dữ liệu sẽ <b>cập nhật hợp đồng hiện tại</b>, không tạo dòng mới. ${bdsCurInfo(c)}`);
       if (changed) {
         f.elements.ContractId.value = c.id; bdsFillCust(f, c);
-        f.elements.ContractNo.value = c.contractNo; f.elements.ContractDate.value = c.contractDate || today(); f.elements.PayMethod.value = c.payMethod;
+        f.elements.ContractNo.value = c.contractNo; f.elements.ContractDate.value = c.contractDate || today(); f.elements.PayMethod.value = c.payMethod; f.elements.ContractType.value = c.contractType || 'SALE';
         f.elements.ContractValue.value = (c.value || u.price) ? fmtNum(c.value || u.price) : ''; f.elements.MaintenanceFee.value = c.maintFee ? fmtNum(c.maintFee) : ''; f.elements.Notes.value = c.notes;
         f.elements.LateRate.value = c.lateRate ? String(c.lateRate).replace('.', ',') : ''; f.elements.LateRateUnit.value = c.lateRate ? c.lateUnit : 'DAY';
         f.elements.LateGraceDays.value = c.lateGrace || '';
@@ -6369,9 +6370,9 @@ function bdsRenderContractList() {
 $('bdcList').addEventListener('click', e => { const tr = e.target.closest('[data-c]'); if (tr) bdsContractModal(tr.dataset.c); });
 function bdsExportContracts() {
   if (!BDS.data) return; const C = bdC();
-  bdCsv('khach-hang-hop-dong', ['Mã SP', 'Giai đoạn', 'KH số 1', 'CCCD KH1', 'Ngày cấp', 'Địa chỉ KH1', 'SĐT KH1', 'Email', 'KH số 2', 'CCCD KH2', 'Quan hệ', 'Số phiếu cọc', 'Ngày cọc', 'Tiền cọc', 'Số HĐ', 'Ngày HĐ', 'Hình thức TT', 'Giá trị HĐ', 'KP bảo trì', 'Đã thanh toán', 'Còn lại', 'Quá hạn', 'Đóng ngày', 'Lý do đóng', 'Sale'],
+  bdCsv('khach-hang-hop-dong', ['Mã SP', 'Giai đoạn', 'KH số 1', 'CCCD KH1', 'Ngày cấp', 'Địa chỉ KH1', 'SĐT KH1', 'Email', 'KH số 2', 'CCCD KH2', 'Quan hệ', 'Số phiếu cọc', 'Ngày cọc', 'Tiền cọc', 'Số HĐ', 'Ngày HĐ', 'Loại hợp đồng', 'Hình thức TT', 'Giá trị HĐ', 'KP bảo trì', 'Đã thanh toán', 'Còn lại', 'Quá hạn', 'Đóng ngày', 'Lý do đóng', 'Sale'],
     bdsContractFilter().map(c => [c.unitCode, C.stages[c.stage] || c.stage, c.cust1.name, c.cust1.idNo, fmtD(c.cust1.idDate), c.cust1.address, c.cust1.phone, c.cust1.email, c.cust2.name, c.cust2.idNo, c.cust2.relation,
-      c.depositNo, fmtD(c.depositDate), c.depositAmount || '', c.contractNo, fmtD(c.contractDate), c.payMethodLabel, c.value || '', c.maintFee || '',
+      c.depositNo, fmtD(c.depositDate), c.depositAmount || '', c.contractNo, fmtD(c.contractDate), c.contractDate ? c.contractTypeLabel : '', c.payMethodLabel, c.value || '', c.maintFee || '',
       c.fin ? c.fin.paid : '', c.fin ? c.fin.remaining : '', c.fin ? c.fin.overdue : '', fmtD(c.closedAt), c.closedReason, c.sale]));
 }
 function bdsRenderDepList() {
@@ -7751,7 +7752,7 @@ function bdDealTypeOpts(sel, all) {
 /** Mọi giao dịch của dự án (gồm HĐMB và chuyển nhượng HĐMB lấy từ luồng riêng) — dạng dòng thống nhất. */
 function bdsDealRows() {
   const d = BDS.data, T = bdDealTypes(), rows = [];
-  d.contracts.filter(c => c.contractDate && !c.prev).forEach(c => rows.push({src: 'SALE', id: c.id, type: 'SALE', unitId: c.unitId, unitCode: c.unitCode, no: c.contractNo, date: c.contractDate,
+  d.contracts.filter(c => c.contractDate && !c.prev).forEach(c => rows.push({src: 'SALE', id: c.id, type: 'SALE', unitId: c.unitId, unitCode: c.unitCode, no: c.contractNo, date: c.contractDate, ctLabel: c.contractType && c.contractType !== 'SALE' ? c.contractTypeLabel : '',
     from: c.contractDate, to: '', partyA: bdProject().developer || 'Chủ đầu tư', partyB: custName(c), value: c.value, purpose: '', notes: c.closedReason || '',
     status: c.stage === 'CANCELLED' ? 'VOID' : 'DONE', files: [], by: ''}));
   const viaDeal = new Set((d.deals || []).map(x => x.newContractId).filter(Boolean));
@@ -7759,7 +7760,7 @@ function bdsDealRows() {
     rows.push({src: 'SPA_TRANSFER', id: t.id, type: 'SPA_TRANSFER', unitId: u.id || '', unitCode: t.unitCode, no: '', date: t.date, from: t.date, to: '', partyA: t.fromName, partyB: t.toName,
       value: t.fee, valueNote: 'Phí chuyển nhượng', purpose: '', notes: t.notes, status: 'DONE', files: [], by: ''}); });
   (d.deals || []).forEach(x => rows.push(Object.assign({src: 'DEAL'}, x)));
-  return rows.map(r => Object.assign(r, {label: (T[r.type] || {}).label || r.type, group: (T[r.type] || {}).group || '', st: bdDealStatus(r)}))
+  return rows.map(r => Object.assign(r, {label: ((T[r.type] || {}).label || r.type) + (r.ctLabel ? ' (' + r.ctLabel + ')' : ''), group: (T[r.type] || {}).group || '', st: bdDealStatus(r)}))
     .sort((a, b) => b.date.localeCompare(a.date) || (b.seq || 0) - (a.seq || 0));
 }
 function bdDealFiles(files) { return (files || []).map(f => `<div class="small"><a href="${esc(f.url)}" target="_blank" rel="noopener">📎 ${esc(f.name.split(' - ').pop())}</a></div>`).join(''); }
