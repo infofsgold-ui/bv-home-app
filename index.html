@@ -12,7 +12,7 @@
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <link rel="preconnect" href="https://script.google.com">
   <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
-  <script>window.BV_EXEC_URL='https://script.google.com/macros/s/AKfycbxkliFqo-rP3ObzoeNWmCnrSbI-eLzrI92fAlZopMMToVdrRWXNNLZpdW3eZL0Y9qIHUg/exec';window.BV_BUILD='2ce36860c9';window.BV_SW='sw.js';window.BV_SW_SCOPE='./';</script>
+  <script>window.BV_EXEC_URL='https://script.google.com/macros/s/AKfycbxkliFqo-rP3ObzoeNWmCnrSbI-eLzrI92fAlZopMMToVdrRWXNNLZpdW3eZL0Y9qIHUg/exec';window.BV_BUILD='169d4d6c90';window.BV_SW='sw.js';window.BV_SW_SCOPE='./';</script>
   <script>/* Bản tĩnh trên GitHub Pages: thay google.script.run bằng fetch tới cổng doPost của Apps Script.
    Gửi text/plain để trình duyệt không cần hỏi trước (CORS preflight). */
 (function () {
@@ -1197,7 +1197,7 @@ body.sys-bds .t tbody tr:hover td{background:rgba(91,79,224,.04)}
 body.sys-bds .btn:not(.ghost):not(.red):not(.yellow){background:var(--bh-p)}
 /* Màn đăng nhập khi chọn Kinh doanh BĐS */
 body.auth-bds .auth{background:radial-gradient(900px 500px at 0% 0%,#3B3796 0%,transparent 60%),linear-gradient(150deg,#1D1B5C 0%,#2B2780 100%)}
-#authTabs button{flex:1;padding:9px 8px;font-size:13.5px}
+#authTabs button{flex:1;padding:9px 6px;font-size:13px;white-space:nowrap}
 
 /* Trang Tổng quan kinh doanh */
 .bh{display:grid;gap:24px;min-width:0}
@@ -1219,7 +1219,7 @@ body.auth-bds .auth{background:radial-gradient(900px 500px at 0% 0%,#3B3796 0%,t
 .bh-head{display:flex;align-items:center;gap:10px;margin-bottom:6px}.bh-head h3{margin:0;font-size:17px;color:#1B1D29}
 .bh-link{margin-left:auto;border:0;background:#fff;color:#5B4FE0;font-weight:600;border-radius:12px;padding:8px 14px;cursor:pointer}
 .bh-sub{color:#7A8096;font-size:12.5px;margin-bottom:12px}
-.bh-hex{overflow-x:auto;padding:4px 0 2px}
+.bh-hex{overflow:hidden;padding:4px 0 2px}
 .bh-hrow{display:flex;gap:4px;margin-bottom:-6px}.bh-hrow.odd{margin-left:22px}
 .bh-h{width:40px;height:44px;flex-shrink:0;border:0;cursor:pointer;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);display:grid;place-items:center;font-size:10px;font-weight:600;color:#4B4F66;background:#fff;transition:transform .12s}
 .bh-h:hover{transform:scale(1.12)}
@@ -7271,6 +7271,7 @@ qsa('#rpTabs button').forEach(b => b.addEventListener('click', () => {
   qsa('[data-rp]').forEach(p => p.classList.toggle('hidden', p.dataset.rp !== RP.tab));
   rpRender();
 }));
+window.addEventListener('resize', () => { clearTimeout(bhRender.t); bhRender.t = setTimeout(() => { if (bdsPage() === 'bdsHome' && BDS.data) bhRender(); }, 250); });
 window.addEventListener('resize', () => { clearTimeout(rpRender.t); rpRender.t = setTimeout(() => { if (bdsPage() === 'bdsReport' && RP.data) rpRender(); }, 250); });
 
 /** Trạng thái thanh toán của 1 hợp đồng (cho bảng & màu). */
@@ -8099,7 +8100,7 @@ function bhRender() {
   const list = cur.slice().sort((a, b) => String(a.unitCode).localeCompare(String(b.unitCode), 'vi', {numeric: true}));
   const pct = c => c.value ? Math.min(100, Math.round(c.fin.paid / c.value * 100)) : 0;
   const lvl = p => p >= 95 ? 5 : p >= 75 ? 4 : p >= 50 ? 3 : p >= 25 ? 2 : p > 0 ? 1 : 0;
-  const per_row = 17, rows = [];
+  const per_row = Math.max(6, Math.min(24, Math.floor((($('bhHex').clientWidth || 700) - 26) / 44))), rows = [];
   for (let i = 0; i < Math.min(list.length, per_row * 6); i += per_row) rows.push(list.slice(i, i + per_row));
   $('bhHexSub').textContent = list.length ? num(list.length) + ' mã SP đã ký HĐMB · màu đậm = đã thanh toán nhiều' + (list.length > per_row * 6 ? ' · hiện ' + per_row * 6 + ' mã đầu' : '') : '';
   $('bhHex').innerHTML = list.length ? rows.map((r, i) => `<div class="bh-hrow${i % 2 ? ' odd' : ''}">${r.map(c => { const p = pct(c);
