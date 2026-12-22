@@ -12,7 +12,7 @@
   <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
   <link rel="preconnect" href="https://script.google.com">
   <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
-  <script>window.BV_EXEC_URL='https://script.google.com/macros/s/AKfycbxkliFqo-rP3ObzoeNWmCnrSbI-eLzrI92fAlZopMMToVdrRWXNNLZpdW3eZL0Y9qIHUg/exec';window.BV_BUILD='c71b5c22bb';window.BV_SW='../sw.js';window.BV_SW_SCOPE='../';</script>
+  <script>window.BV_EXEC_URL='https://script.google.com/macros/s/AKfycbxkliFqo-rP3ObzoeNWmCnrSbI-eLzrI92fAlZopMMToVdrRWXNNLZpdW3eZL0Y9qIHUg/exec';window.BV_BUILD='2ce36860c9';window.BV_SW='../sw.js';window.BV_SW_SCOPE='../';</script>
   <script>/* Bản tĩnh trên GitHub Pages: thay google.script.run bằng fetch tới cổng doPost của Apps Script.
    Gửi text/plain để trình duyệt không cần hỏi trước (CORS preflight). */
 (function () {
@@ -1161,6 +1161,88 @@ body.bm-solo .auth input:focus{border-color:#2563EB;box-shadow:0 0 0 3px rgba(37
 body.bm-solo .auth a{color:#2563EB}
 body.bm-solo .auth input{border-radius:12px;height:48px}
 @media(min-width:760px){body.bm-solo .auth{justify-content:center;padding:24px}body.bm-solo .auth::before{flex:0;padding:0 4px 22px;max-width:430px}body.bm-solo .auth-card{border-radius:28px;box-shadow:0 24px 60px rgba(15,23,42,.12)}}
+
+/* ===== Hệ thống Kinh doanh BĐS (sys-bds): khung theo mẫu dashboard Contracts — thanh menu xanh đậm chỉ biểu tượng, nội dung nền trắng bo góc, thẻ xám nhạt ===== */
+body.sys-bds{--bh-navy:#1D1B5C;--bh-ink:#1B1D29;--bh-soft:#F5F6FA;--bh-p:#5B4FE0;--brand:#5B4FE0;--brand-2:#4B3FD0;--slate:#5B4FE0;background:#E8EAF1}
+body.sys-bds .sidebar{background:var(--bh-navy);border:0;box-shadow:none}
+body.sys-bds .logo{color:#fff;border-bottom-color:rgba(255,255,255,.12)}
+body.sys-bds .logo small{color:rgba(255,255,255,.6)}
+body.sys-bds .nav-group{color:rgba(255,255,255,.4)}
+body.sys-bds .nav{color:rgba(255,255,255,.78)}
+body.sys-bds .nav:hover{background:rgba(255,255,255,.1);color:#fff}
+body.sys-bds .nav.active{background:var(--bh-p);color:#fff;box-shadow:0 6px 16px rgba(91,79,224,.45)}
+body.sys-bds .sidebar .ver,body.sys-bds #refreshDataBtn{color:rgba(255,255,255,.45)}
+body.sys-bds .nav-switch{margin-top:14px;border:1px dashed rgba(255,255,255,.25)}
+@media(min-width:1025px){
+  body.sys-bds .app{padding:28px;gap:0}
+  body.sys-bds .sidebar{width:92px;padding:24px 0;align-items:center;border-radius:30px 0 0 30px;top:28px;height:calc(100vh - 56px)}
+  body.sys-bds .logo{padding:0 0 22px;margin-bottom:14px;justify-content:center;border-bottom:0}
+  body.sys-bds .logo>div,body.sys-bds .nav-group,body.sys-bds .nav span,body.sys-bds .sidebar .ver,body.sys-bds #refreshDataBtn{display:none!important}
+  body.sys-bds #nav{display:flex;flex-direction:column;align-items:center;gap:8px}
+  body.sys-bds .nav{width:54px;height:54px;padding:0;justify-content:center;border-radius:16px}
+  body.sys-bds .nav svg{width:23px;height:23px}
+  body.sys-bds .main{background:#fff;border-radius:0 30px 30px 0;padding:26px 34px 34px;gap:26px;min-height:calc(100vh - 56px)}
+}
+body.sys-bds #globalSearchBox{display:none!important}
+body.sys-bds .topbar{background:transparent;box-shadow:none;padding:0;border:0}
+body.sys-bds .topbar h1{color:var(--bh-ink);font-size:27px;font-weight:800}
+body.sys-bds .card{background:var(--bh-soft);box-shadow:none;border:0;border-radius:24px}
+body.sys-bds .card .card{background:#fff}
+body.sys-bds .tabs{display:inline-flex;gap:4px;background:var(--bh-soft);border:0;border-radius:14px;padding:5px;margin-bottom:18px;max-width:100%}
+body.sys-bds .card .tabs{background:#fff}
+body.sys-bds .tab{border:0;border-radius:10px;margin:0;padding:9px 16px;color:var(--bh-ink);font-weight:600}
+body.sys-bds .tab.active{background:#fff;color:var(--bh-p);box-shadow:0 2px 8px rgba(16,24,40,.08)}
+body.sys-bds .card .tab.active{background:var(--bh-soft)}
+body.sys-bds .t tbody tr:hover td{background:rgba(91,79,224,.04)}
+body.sys-bds .btn:not(.ghost):not(.red):not(.yellow){background:var(--bh-p)}
+/* Màn đăng nhập khi chọn Kinh doanh BĐS */
+body.auth-bds .auth{background:radial-gradient(900px 500px at 0% 0%,#3B3796 0%,transparent 60%),linear-gradient(150deg,#1D1B5C 0%,#2B2780 100%)}
+#authTabs button{flex:1;padding:9px 8px;font-size:13.5px}
+
+/* Trang Tổng quan kinh doanh */
+.bh{display:grid;gap:24px;min-width:0}
+.bh-bar{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.bh-pills{display:inline-flex;gap:4px;background:#F5F6FA;border-radius:14px;padding:5px}
+.bh-pills button{border:0;background:transparent;padding:9px 16px;border-radius:10px;font-weight:600;color:#1B1D29;cursor:pointer}
+.bh-pills button.active{background:#fff;color:#5B4FE0;box-shadow:0 2px 8px rgba(16,24,40,.08)}
+.bh-ctl{margin-left:auto;display:flex;gap:10px;flex-wrap:wrap}.bh-ctl .select{min-width:170px}
+.bh-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px}
+.bh-kpi{background:#F5F6FA;border-radius:24px;padding:22px 24px 16px;min-width:0}
+.bh-kt{font-weight:700;color:#1B1D29;font-size:16px}
+.bh-kv{font-size:34px;font-weight:800;letter-spacing:-.5px;margin-top:12px;display:flex;align-items:center;gap:8px;white-space:nowrap}
+.bh-kv.c1{color:#5B4FE0}.bh-kv.c2{color:#E2408F}.bh-kv.c3{color:#3A3F55}.bh-kv.c4{color:#F08A1C}
+.bh-trend{font-size:13px;font-weight:700}.bh-trend.g{color:#1F9D6B}.bh-trend.r{color:#E0443E}
+.bh-kh{color:#7A8096;font-size:12.5px;margin-top:2px;min-height:18px}
+.bh-spark{width:100%;height:66px;display:block;margin-top:8px}
+.bh-row{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:22px}
+.bh-card{background:#F5F6FA;border-radius:24px;padding:22px 26px;min-width:0}
+.bh-head{display:flex;align-items:center;gap:10px;margin-bottom:6px}.bh-head h3{margin:0;font-size:17px;color:#1B1D29}
+.bh-link{margin-left:auto;border:0;background:#fff;color:#5B4FE0;font-weight:600;border-radius:12px;padding:8px 14px;cursor:pointer}
+.bh-sub{color:#7A8096;font-size:12.5px;margin-bottom:12px}
+.bh-hex{overflow-x:auto;padding:4px 0 2px}
+.bh-hrow{display:flex;gap:4px;margin-bottom:-6px}.bh-hrow.odd{margin-left:22px}
+.bh-h{width:40px;height:44px;flex-shrink:0;border:0;cursor:pointer;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);display:grid;place-items:center;font-size:10px;font-weight:600;color:#4B4F66;background:#fff;transition:transform .12s}
+.bh-h:hover{transform:scale(1.12)}
+.bh-h.l1{background:#ECEAFD}.bh-h.l2{background:#D9D5FB}.bh-h.l3{background:#B9B2F6;color:#2C2670}.bh-h.l4{background:#8D82EE;color:#fff}.bh-h.l5{background:#5B4FE0;color:#fff}
+.bh-h.od span{border-bottom:2px solid #E0443E}
+.bh-legend{display:flex;gap:14px;flex-wrap:wrap;font-size:11.5px;color:#7A8096;margin-top:18px}
+.bh-legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px;background:#fff}
+.bh-legend i.l1{background:#ECEAFD}.bh-legend i.l2{background:#D9D5FB}.bh-legend i.l3{background:#B9B2F6}.bh-legend i.l4{background:#8D82EE}.bh-legend i.l5{background:#5B4FE0}.bh-legend i.od{background:#fff;border-bottom:2px solid #E0443E;border-radius:0}
+.bh-act{display:grid;gap:16px;margin-top:10px}
+.bh-a{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:start}
+.bh-a .av{width:38px;height:38px;border-radius:12px}
+.bh-at small{display:block;color:#7A8096;font-size:12px}.bh-at div{color:#1B1D29;font-size:14px;line-height:1.4}
+.bh-a time{color:#7A8096;font-size:12px;white-space:nowrap}
+.bh-t{width:100%;border-collapse:separate;border-spacing:0 8px}
+.bh-t th{text-align:left;font-size:13px;color:#1B1D29;font-weight:600;padding:6px 14px}
+.bh-t td{background:#fff;padding:12px 14px;font-size:14px}
+.bh-t td:first-child{border-radius:14px 0 0 14px}.bh-t td:last-child{border-radius:0 14px 14px 0}
+.bh-t .num{text-align:right}
+.bh-p{display:flex;align-items:center;gap:10px}.bh-p .av{width:34px;height:34px;border-radius:11px}
+.bh-st{display:inline-block;padding:5px 12px;border-radius:10px;font-size:12.5px;font-weight:600;white-space:nowrap}
+.bh-st.g{background:#E4F6EE;color:#1F7A52}.bh-st.r{background:#FDECEC;color:#C2362F}.bh-st.p{background:#EEECFD;color:#4B3FD0}
+@media(max-width:1280px){.bh-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.bh-row{grid-template-columns:1fr}}
+@media(max-width:640px){.bh-kpis{grid-template-columns:1fr}.bh-ctl{margin-left:0;width:100%}.bh-ctl .select{flex:1;min-width:0}.bh-card{padding:18px}.bh-t{min-width:640px}.bh-top{overflow-x:auto}}
 </style>
 
   
@@ -1173,7 +1255,7 @@ body.bm-solo .auth input{border-radius:12px;height:48px}
   <div class="auth-card">
     <div class="auth-logo"><span class="brand-logo" role="img" aria-label="Logo BV HOME"></span><div><b>BV HOME</b><small>Quản lý vận hành chung cư · đa dự án</small></div></div>
     <div id="authLogin">
-      <div class="seg" id="authTabs" style="margin-bottom:20px"><button type="button" class="active" data-t="PARENT">Cư dân</button><button type="button" data-t="STAFF">Cán bộ nhân viên</button></div>
+      <div class="seg" id="authTabs" style="margin-bottom:20px"><button type="button" class="active" data-t="PARENT" data-s="OPS">Cư dân</button><button type="button" data-t="STAFF" data-s="OPS">Ban quản lý</button><button type="button" data-t="STAFF" data-s="BDS">Kinh doanh BĐS</button></div>
       <form id="loginForm" class="form-grid" style="grid-template-columns:1fr">
         <label class="field"><span id="loginUserLabel">Mã căn hộ</span><input name="username" id="loginUser" autocomplete="username" required></label>
         <label class="field">Mật khẩu<input name="password" type="password" autocomplete="current-password" required></label>
@@ -1651,6 +1733,23 @@ body.bm-solo .auth input{border-radius:12px;height:48px}
     </section>
 
     <!-- ===================== KINH DOANH BĐS: BÁO CÁO BIỂU ĐỒ ===================== -->
+    <!-- ===================== KINH DOANH BĐS: TỔNG QUAN (mẫu Contracts dashboard) ===================== -->
+    <section class="page hidden" id="page-bdsHome">
+      <div class="bh">
+        <div class="bh-bar no-print">
+          <div class="bh-pills" id="bhTabs"></div>
+          <div class="bh-ctl"><select id="bhSchool" class="select filter-school-req bds-school" aria-label="Dự án"></select>
+            <select id="bhPeriod" class="select" aria-label="Kỳ"><option value="30">30 ngày qua</option><option value="90">90 ngày qua</option><option value="365">12 tháng qua</option></select></div>
+        </div>
+        <div class="bh-kpis" id="bhKpis"></div>
+        <div class="bh-row">
+          <div class="bh-card"><div class="bh-head"><h3>Tiến độ thanh toán theo mã SP</h3><button class="bh-link" type="button" onclick="go('bdsFinance')">Xem tất cả</button></div><div class="bh-sub" id="bhHexSub"></div><div class="bh-hex" id="bhHex"></div></div>
+          <div class="bh-card"><div class="bh-head"><h3>Hoạt động gần đây</h3><button class="bh-link" type="button" onclick="go('bdsDeals')">Xem tất cả</button></div><div class="bh-act" id="bhAct"><div class="muted small">Đang tải…</div></div></div>
+        </div>
+        <div class="bh-card"><div class="bh-head"><h3>Nhân viên kinh doanh</h3><button class="bh-link" type="button" onclick="go('bdsContracts')">Xem tất cả</button></div><div class="bh-top" id="bhTop"></div></div>
+      </div>
+    </section>
+
     <section class="page hidden" id="page-bdsReport">
       <div class="rpd">
         <div class="rpd-head">
@@ -2337,6 +2436,7 @@ const I = {
   bdsContracts:'<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9l-6-6Z"/><path d="M14 3v6h6M8 13h8M8 17h5"/>',
   bdsFinance:'<path d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2V3Z"/><path d="M9 8h6M9 12h6M9 16h3"/>',
   bdsNotices:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/>',
+  bdsHome:'<rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/>',
   bdsDeals:'<path d="M7 7h11l-3-3M17 17H6l3 3"/><circle cx="12" cy="12" r="1.6"/>',
   bdsBooks:'<path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v17H6.5A2.5 2.5 0 0 0 4 21.5v-17Z"/><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M9 7h7M9 11h5"/>'
 };
@@ -2349,6 +2449,7 @@ const NAV = [
   {id:'students', label:'Cư dân – Căn hộ', cap:'viewStudents', hideFor:['PARENT']},
   {id:'reports', label:'Báo cáo', cap:'viewReports'},
   {g:'Kinh doanh BĐS'},
+  {id:'bdsHome', label:'Tổng quan kinh doanh', cap:'viewSaleUnits'},
   {id:'bdsReport', label:'Báo cáo BĐS', cap:'viewSaleUnits'},
   {id:'bdsApp', label:'App BĐS (di động)', cap:'viewSaleUnits'},
   {id:'bdsUnits', label:'Dự án & sản phẩm', cap:'viewSaleUnits'},
@@ -2376,13 +2477,42 @@ const NAV = [
   {id:'settings', label:'Cài đặt', cap:'notify'}
 ];
 const hasCap = c => Array.isArray(c) ? c.some(x => BOOT.caps[x]) : !!BOOT.caps[c];
-const navAllowed = n => hasCap(n.cap) && !(n.hideFor || []).includes(BOOT.user.role);
+/* Hai hệ thống dùng chung 1 cơ sở dữ liệu: OPS = Quản lý vận hành chung cư, BDS = Kinh doanh BĐS. Chọn ở màn đăng nhập; Danh mục / Người dùng dùng chung. */
+(() => { let g = ''; NAV.forEach(n => { if (n.g) { g = n.g; return; } n.sys = g === 'Kinh doanh BĐS' ? 'BDS' : ['master', 'users'].includes(n.id) ? 'BOTH' : 'OPS'; }); })();
+let SYS = (() => { try { return localStorage.getItem('bv-sys') === 'BDS' ? 'BDS' : 'OPS'; } catch (e) { return 'OPS'; } })();
+function setSys(v) { SYS = v === 'BDS' ? 'BDS' : 'OPS'; try { localStorage.setItem('bv-sys', SYS); } catch (e) {} applySysLook(); }
+const navAllowedAny = n => hasCap(n.cap) && !(n.hideFor || []).includes(BOOT.user.role);
+const navAllowed = n => navAllowedAny(n) && (BV_BDS || n.sys === 'BOTH' || n.sys === SYS);
+/** Hệ thống còn lại mà tài khoản có quyền (để hiện nút chuyển). */
+function sysOther() { const o = SYS === 'BDS' ? 'OPS' : 'BDS'; return BOOT && BOOT.user.role !== 'PARENT' && NAV.some(n => n.id && n.sys === o && navAllowedAny(n)) ? o : ''; }
+function sysHas(v) { return NAV.some(n => n.id && n.sys === v && navAllowedAny(n)); }
+/** Sau đăng nhập: cư dân luôn vào Vận hành; chọn nhầm hệ thống không có quyền thì tự chuyển sang hệ thống còn lại. Trả về false nếu không vào được hệ thống nào. */
+function sysEnsure() {
+  if (BOOT.user.role === 'PARENT' && SYS !== 'OPS') setSys('OPS');
+  if (!sysHas(SYS)) { const o = SYS === 'BDS' ? 'OPS' : 'BDS'; if (BOOT.user.role === 'PARENT' || !sysHas(o)) return false;
+    setSys(o); setTimeout(() => toast('Tài khoản chỉ có quyền ' + SYS_NAME[o] + ' — đã chuyển sang hệ thống này.'), 600); }
+  applySysLook(); renderNav(); return true;
+}
+const SYS_NAME = {OPS: 'Quản lý vận hành chung cư', BDS: 'Kinh doanh bất động sản'};
+function applySysLook() {
+  const bds = SYS === 'BDS' && !BV_BDS;
+  document.body.classList.toggle('sys-bds', bds);
+  const lg = document.querySelector('#sidebar .logo > div'); if (lg) lg.innerHTML = bds ? 'BV-HOME BĐS<small>Kinh doanh bất động sản · đa dự án</small>' : 'BV HOME<small>Quản lý vận hành chung cư · đa dự án</small>';
+  document.title = bds ? 'BV-HOME BĐS' : (document.title.replace(/ BĐS$/, '') || 'BV-HOME');
+}
+function switchSys() {
+  const o = sysOther(); if (!o) return;
+  setSys(o); renderNav(); applyCaps();
+  const first = NAV.find(n => n.id && navAllowed(n)); go(first.id);
+  toast('Đã chuyển sang hệ thống ' + SYS_NAME[o] + '.');
+}
 function renderNav() {
   const items = NAV.filter(n => n.g || navAllowed(n));
   $('nav').innerHTML = items.filter((n, i) => !n.g || (items[i + 1] && !items[i + 1].g)).map(n => n.g
     ? `<div class="nav-group">${esc(n.g)}</div>`
-    : `<button class="nav" data-page="${n.id}">${icon(n.id)}<span>${esc(n.label)}</span></button>`).join('');
-  qsa('.nav').forEach(b => b.addEventListener('click', () => go(b.dataset.page)));
+    : `<button class="nav" data-page="${n.id}" title="${esc(n.label)}">${icon(n.id)}<span>${esc(n.label)}</span></button>`).join('') +
+    (sysOther() ? `<button class="nav nav-switch" type="button" onclick="switchSys()" title="Chuyển sang ${esc(SYS_NAME[sysOther()])}">${icon(sysOther() === 'BDS' ? 'bdsHome' : 'dashboard')}<span>Sang ${sysOther() === 'BDS' ? 'Kinh doanh BĐS' : 'Vận hành chung cư'}</span></button>` : '');
+  qsa('.nav[data-page]').forEach(b => b.addEventListener('click', () => go(b.dataset.page)));
 }
 const LOADERS = {};
 /* App riêng Kinh doanh BĐS (link /bds/ trên GitHub hoặc ?app=bds): đăng nhập xong vào thẳng App BĐS, không có web app đầy đủ. */
@@ -2392,7 +2522,7 @@ function homePage() {
   const bm = NAV.find(n => n.id === 'bdsApp');
   if (BV_BDS) return navAllowed(bm) ? 'bdsApp' : '';
   const first = NAV.find(n => n.id && navAllowed(n));
-  return first ? first.id : 'students';
+  return first ? first.id : '';
 }
 /* Mở bản đầy đủ: trong app riêng mở web app ở cửa sổ mới (giữ app BĐS), còn lại chuyển trang. */
 function bmOpenFull(page) {
@@ -5241,6 +5371,7 @@ function openShell() {
     if (homePage()) { go('bdsApp'); return; }
     toast('Tài khoản này không có quyền xem Kinh doanh BĐS.', 'error'); setTimeout(doLogout, 1500); return;
   }
+  if (!sysEnsure()) { toast('Tài khoản này chưa được cấp quyền vào hệ thống nào.', 'error'); setTimeout(doLogout, 1800); return; }
   const hash = location.hash.replace('#', '');
   const first = NAV.find(n => n.id && navAllowed(n));
   // Tài khoản chỉ xem báo cáo BĐS mở trên điện thoại → vào thẳng App BĐS di động.
@@ -5250,20 +5381,22 @@ function openShell() {
 }
 
 /* =============================== ĐĂNG NHẬP =============================== */
-let AUTH_TYPE = 'PARENT', APP_STARTED = false;
+let AUTH_TYPE = 'PARENT', AUTH_SYS = 'OPS', APP_STARTED = false;
 function showAuth(view) {
   $('authScreen').classList.remove('hidden'); $('appShell').classList.add('hidden');
   ['login', 'forgot', 'change'].forEach(v => $('auth' + v[0].toUpperCase() + v.slice(1)).classList.toggle('hidden', v !== view));
 }
-function setAuthType(t) {
-  AUTH_TYPE = t;
-  qsa('#authTabs button').forEach(b => b.classList.toggle('active', b.dataset.t === t));
+function setAuthType(t, sys) {
+  AUTH_TYPE = t; if (sys) AUTH_SYS = sys; else if (t === 'PARENT') AUTH_SYS = 'OPS';
+  qsa('#authTabs button').forEach(b => b.classList.toggle('active', b.dataset.t === t && (b.dataset.s || 'OPS') === AUTH_SYS));
+  document.body.classList.toggle('auth-bds', AUTH_SYS === 'BDS' && !BV_BDS);
   $('loginUserLabel').textContent = t === 'PARENT' ? 'Mã căn hộ' : 'Email cán bộ';
   $('loginUser').type = t === 'PARENT' ? 'text' : 'email';
   $('authHint').innerHTML = t === 'PARENT' ? 'Cư dân đăng nhập bằng <b>mã căn hộ</b> và mật khẩu Ban quản lý đã gửi qua email / SMS / Zalo.'
-    : 'Cán bộ đăng nhập bằng <b>email</b> được cấp quyền. Lần đầu: bấm “Quên mật khẩu / Lần đầu đăng nhập” để nhận mật khẩu tạm qua email.';
+    : (AUTH_SYS === 'BDS' && !BV_BDS ? 'Vào hệ thống <b>Kinh doanh BĐS</b>: bảng hàng, hợp đồng, thu tiền, sổ, giao dịch. ' : !BV_BDS ? 'Vào hệ thống <b>Quản lý vận hành chung cư</b>: cư dân, phí dịch vụ, điện nước, kho. ' : '') +
+      'Cán bộ đăng nhập bằng <b>email</b> được cấp quyền. Lần đầu: bấm “Quên mật khẩu / Lần đầu đăng nhập” để nhận mật khẩu tạm qua email.';
 }
-qsa('#authTabs button').forEach(b => b.addEventListener('click', () => setAuthType(b.dataset.t)));
+qsa('#authTabs button').forEach(b => b.addEventListener('click', () => setAuthType(b.dataset.t, b.dataset.s || 'OPS')));
 $('forgotLink').addEventListener('click', e => {
   e.preventDefault(); showAuth('forgot');
   $('forgotLabel').textContent = AUTH_TYPE === 'PARENT' ? 'Mã căn hộ' : 'Email cán bộ';
@@ -5276,6 +5409,7 @@ $('loginForm').addEventListener('submit', async e => {
   try {
     const r = await rawCall('login', [{type: AUTH_TYPE, username: v.username, password: v.password}]);
     saveToken(r.token); e.target.elements.password.value = '';
+    if (!BV_BDS) setSys(AUTH_TYPE === 'PARENT' ? 'OPS' : AUTH_SYS);
     if (r.mustChange) { showAuth('change'); return; }
     startApp();
   } catch (err) { toast(errMsg(err), 'error'); }
@@ -5296,7 +5430,7 @@ async function doLogout() {
   clearInterval(window.__alertTimer); ONLINE = null; $('onlineBox').classList.add('hidden'); toggleChat(false); $('chatFab').classList.add('hidden'); CHAT.with = null;
   if (PUSH_TOKEN) { try { await run('unregisterPush', {token: PUSH_TOKEN}, {quiet: true}); } catch (e) {} }
   try { await run('logout', undefined, {quiet: true}); } catch (e) {}
-  PUSH = null; saveToken(''); BOOT = null; location.hash = ''; setParentBackdrop(''); document.body.classList.remove('ph-app', 'bm-app'); PH_TAB = 'home'; showAuth('login');
+  PUSH = null; saveToken(''); BOOT = null; location.hash = ''; setParentBackdrop(''); document.body.classList.remove('ph-app', 'bm-app', 'sys-bds'); PH_TAB = 'home'; showAuth('login');
 }
 function openAccountMenu() {
   if (!BOOT) return;
@@ -5317,7 +5451,9 @@ function applyUserMeta() {
 }
 async function startApp() {
   $('authScreen').classList.add('hidden'); $('appShell').classList.remove('hidden');
-  if (APP_STARTED) { BOOT = await run('getBootstrap'); applyUserMeta(); renderNav(); fillSelects(); applyCaps(); if (BV_BDS && !homePage()) { toast('Tài khoản này không có quyền xem Kinh doanh BĐS.', 'error'); setTimeout(doLogout, 1500); return; } go(homePage()); return; }
+  if (APP_STARTED) { BOOT = await run('getBootstrap'); applyUserMeta(); renderNav(); fillSelects(); applyCaps(); if (BV_BDS && !homePage()) { toast('Tài khoản này không có quyền xem Kinh doanh BĐS.', 'error'); setTimeout(doLogout, 1500); return; }
+    if (!BV_BDS && !sysEnsure()) { toast('Tài khoản này chưa được cấp quyền vào hệ thống nào.', 'error'); setTimeout(doLogout, 1500); return; }
+    go(homePage()); return; }
   APP_STARTED = true;
   await init();
 }
@@ -5327,7 +5463,7 @@ async function bootApp() {
   if (BV_BDS) {
     document.body.classList.add('bm-solo'); setAuthType('STAFF'); $('authTabs').classList.add('hidden');
     const lg = document.querySelector('.auth-logo div'); if (lg) lg.innerHTML = '<b>BV-HOME BĐS</b><small>Báo cáo kinh doanh bất động sản</small>';
-  } else setAuthType('PARENT');
+  } else if (SYS === 'BDS') setAuthType('STAFF', 'BDS'); else setAuthType('PARENT');
   if (!TOKEN) { showAuth('login'); return; }
   try { await startApp(); } catch (e) { APP_STARTED = false; }
 }
@@ -5429,6 +5565,7 @@ function bdsRenderCurrent() {
   else if (p === 'bdsNotices') bdsRenderNotices();
   else if (p === 'bdsBooks') bdsRenderBooks();
   else if (p === 'bdsDeals') bdsRenderDeals();
+  else if (p === 'bdsHome') bhRender();
 }
 function bdsFillCodes() {
   let dl = $('bdsCodes');
@@ -7901,6 +8038,111 @@ function bdsDealsExport() {
   bdCsv('giao-dich-bds-' + fold(bdProject().name || '').replace(/[^a-z0-9]+/g, '-'), ['Ngày ký', 'Mã SP', 'Nhóm giao dịch', 'Loại giao dịch', 'Số HĐ / văn bản', 'Bên giao', 'Bên nhận', 'CCCD / MST bên nhận', 'SĐT bên nhận', 'Từ ngày', 'Đến ngày', 'Giá trị', 'Ghi chú giá trị', 'Mục đích', 'Tình trạng', 'Ngày kết thúc', 'Ghi chú'],
     bdsDealFiltered().map(r => [fmtD(r.date), r.unitCode, G[r.group] || '', r.label, r.no || '', r.partyA || '', r.partyB || '', r.partyBId || '', r.partyBPhone || '', r.src === 'DEAL' ? fmtD(r.from) : '', fmtD(r.to),
       r.value || '', r.valueNote || '', r.purpose || '', BD_DEAL_ST[r.st][0], fmtD(r.endDate), [r.notes, r.endReason, r.voidReason].filter(Boolean).join(' · ')]));
+}
+</script>
+
+<script>
+/* =============================== TỔNG QUAN KINH DOANH BĐS =============================== */
+const BH = {act: null, actSid: ''};
+LOADERS.bdsHome = async () => { await bdsLoad(BDS.schoolId || $('bhSchool').value, true); bhRender(); };
+$('bhPeriod').addEventListener('change', () => bhRender());
+async function bhLoadAct(force) {
+  if (!BDS.data || bhLoadAct.busy === BDS.schoolId) return;
+  if (BH.act && BH.actSid === BDS.schoolId && !force) { bhRenderAct(); bhRenderTop(); return; }
+  const sid = BDS.schoolId; bhLoadAct.busy = sid;
+  try { BH.act = await run('getSaleActivity', {schoolId: sid}, {quiet: true}); } catch (e) { BH.act = {items: [], names: {}}; }
+  BH.actSid = sid; bhLoadAct.busy = '';
+  if (sid !== BDS.schoolId) return;
+  bhRenderAct(); bhRenderTop();
+}
+/** Đường cong mượt + cột nhỏ phía dưới (giống thẻ số liệu của mẫu). */
+function bhSpark(vals, color) {
+  const W = 240, H = 46, n = vals.length, max = Math.max(1, ...vals), x = i => n < 2 ? W / 2 : i * W / (n - 1), y = v => 6 + (H - 14) * (1 - v / max);
+  let d = `M${x(0)},${y(vals[0])}`;
+  for (let i = 0; i < n - 1; i++) { const x0 = x(i), x1 = x(i + 1), m = (x0 + x1) / 2; d += ` C${m},${y(vals[i])} ${m},${y(vals[i + 1])} ${x1},${y(vals[i + 1])}`; }
+  const bw = W / (n * 1.6);
+  const bars = vals.map((v, i) => { const h = 3 + 16 * v / max; return `<rect x="${(x(i) - bw / 2).toFixed(1)}" y="${(H + 22 - h).toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="${(bw / 2).toFixed(1)}" fill="${color}" opacity="${v ? .35 : .15}"/>`; }).join('');
+  return `<svg viewBox="-4 0 ${W + 8} ${H + 24}" preserveAspectRatio="none" class="bh-spark">${bars}<path d="${d}" fill="none" stroke="${color}" stroke-width="2.2" stroke-linecap="round"/></svg>`;
+}
+function bhTrend(cur, prev, goodUp) {
+  if (!prev && !cur) return '';
+  const pct = prev ? Math.round((cur - prev) / prev * 100) : 100, up = pct >= 0, good = goodUp ? up : !up;
+  return `<span class="bh-trend ${good ? 'g' : 'r'}">${up ? '↗' : '↘'} ${Math.abs(pct)}%</span>`;
+}
+function bhRender() {
+  const d = BDS.data; if (!d) return;
+  $('bhTabs').innerHTML = [['bdsHome', 'Tổng quan'], ['bdsUnits', 'Bảng hàng'], ['bdsContracts', 'Hợp đồng'], ['bdsFinance', 'Thu tiền'], ['bdsDeals', 'Giao dịch']]
+    .filter(([id]) => navAllowed(NAV.find(n => n.id === id) || {})).map(([id, l]) => `<button type="button" class="${id === 'bdsHome' ? 'active' : ''}" onclick="go('${id}')">${l}</button>`).join('');
+  const days = Number($('bhPeriod').value) || 30, today = d.today, ms = 864e5, t0 = new Date(today + 'T00:00:00').getTime();
+  const dayIdx = s => s ? Math.floor((t0 - new Date(String(s).slice(0, 10) + 'T00:00:00').getTime()) / ms) : -1; // 0 = hôm nay
+  const B = 14, bucket = k => B - 1 - Math.floor(k * B / days);
+  const series = (list, dateOf, valOf, offset) => { const a = Array(B).fill(0); let tot = 0;
+    list.forEach(x => { const k = dayIdx(dateOf(x)) - (offset || 0); if (k >= 0 && k < days) { const v = valOf(x); tot += v; if (!offset) a[bucket(k)] += v; } }); return {a, tot}; };
+  const newC = d.contracts.filter(c => c.contractDate && !c.prev && c.stage !== 'CANCELLED');
+  const rc = d.receipts.filter(r => !r.void && ['DEPOSIT', 'INSTALLMENT'].includes(r.kind));
+  const deps = d.contracts.filter(c => c.depositDate && !c.prev);
+  const k1 = series(newC, c => c.contractDate, () => 1), k1p = series(newC, c => c.contractDate, () => 1, days);
+  const k2 = series(rc, r => r.date, r => r.amount), k2p = series(rc, r => r.date, r => r.amount, days);
+  const cur = d.contracts.filter(c => c.current && c.fin && c.stage !== 'DEPOSIT');
+  const od = cur.reduce((t, c) => t + (c.fin.overdue || 0), 0), odN = cur.filter(c => c.fin.overdue > 0).length;
+  const dues = []; cur.forEach(c => (c.fin.plan || []).forEach(p => { if (p.due && p.remaining > 0 && p.due <= today) dues.push(p); }));
+  const k3 = series(dues, p => p.due, p => p.remaining);
+  const sold = d.units.filter(u => !['AVAILABLE', 'LOCKED'].includes(u.status)).length, k4 = series(deps, c => c.depositDate, () => 1), k4p = series(deps, c => c.depositDate, () => 1, days);
+  const per = days === 365 ? '12 tháng' : days + ' ngày';
+  const kpi = (title, val, cls, trend, spark, color, hint) => `<div class="bh-kpi"><div class="bh-kt">${title}</div><div class="bh-kv ${cls}">${val}${trend}</div><div class="bh-kh">${hint}</div>${bhSpark(spark, color)}</div>`;
+  $('bhKpis').innerHTML =
+    kpi('HĐMB mới ký', num(k1.tot), 'c1', bhTrend(k1.tot, k1p.tot, true), k1.a, '#5B4FE0', per + ' · ' + money(newC.filter(c => dayIdx(c.contractDate) >= 0 && dayIdx(c.contractDate) < days).reduce((t, c) => t + c.value, 0))) +
+    kpi('Tiền đã thu', compact(k2.tot), 'c2', bhTrend(k2.tot, k2p.tot, true), k2.a, '#E2408F', per + ' · ' + num(rc.filter(r => dayIdx(r.date) >= 0 && dayIdx(r.date) < days).length) + ' phiếu thu') +
+    kpi('Công nợ quá hạn', compact(od), 'c3', '', k3.a.length ? k3.a : [0], '#5E6478', num(odN) + ' khách hàng chậm thanh toán') +
+    kpi('Tỷ lệ đã bán', (d.units.length ? Math.round(sold / d.units.length * 100) : 0) + '%', 'c4', bhTrend(k4.tot, k4p.tot, true), k4.a, '#F08A1C', num(sold) + ' / ' + num(d.units.length) + ' SP · ' + num(k4.tot) + ' cọc mới ' + per);
+  // Lưới lục giác: % đã thanh toán của từng mã SP đã ký HĐMB.
+  const list = cur.slice().sort((a, b) => String(a.unitCode).localeCompare(String(b.unitCode), 'vi', {numeric: true}));
+  const pct = c => c.value ? Math.min(100, Math.round(c.fin.paid / c.value * 100)) : 0;
+  const lvl = p => p >= 95 ? 5 : p >= 75 ? 4 : p >= 50 ? 3 : p >= 25 ? 2 : p > 0 ? 1 : 0;
+  const per_row = 17, rows = [];
+  for (let i = 0; i < Math.min(list.length, per_row * 6); i += per_row) rows.push(list.slice(i, i + per_row));
+  $('bhHexSub').textContent = list.length ? num(list.length) + ' mã SP đã ký HĐMB · màu đậm = đã thanh toán nhiều' + (list.length > per_row * 6 ? ' · hiện ' + per_row * 6 + ' mã đầu' : '') : '';
+  $('bhHex').innerHTML = list.length ? rows.map((r, i) => `<div class="bh-hrow${i % 2 ? ' odd' : ''}">${r.map(c => { const p = pct(c);
+    return `<button type="button" class="bh-h l${lvl(p)}${c.fin.overdue > 0 ? ' od' : ''}" data-u="${esc(c.unitId)}" title="${esc(c.unitCode + ' · ' + custName(c) + ' · đã TT ' + p + '%' + (c.fin.overdue > 0 ? ' · quá hạn ' + money(c.fin.overdue) : ''))}"><span>${p}%</span></button>`; }).join('')}</div>`).join('') +
+    '<div class="bh-legend"><span><i class="l1"></i>&lt; 25%</span><span><i class="l2"></i>25–50%</span><span><i class="l3"></i>50–75%</span><span><i class="l4"></i>75–95%</span><span><i class="l5"></i>≥ 95%</span><span><i class="od"></i>Có quá hạn</span></div>'
+    : '<div class="empty">Chưa có mã SP đã ký HĐMB.</div>';
+  if (!BH.act || BH.actSid !== BDS.schoolId) bhLoadAct(); else { bhRenderAct(); bhRenderTop(); }
+}
+$('bhHex').addEventListener('click', e => { const b = e.target.closest('[data-u]'); if (b) bdsUnitModal(b.dataset.u); });
+const BH_ACT = {CREATE_DEPOSIT: 'Lập phiếu đặt cọc', UPDATE_DEPOSIT: 'Sửa phiếu đặt cọc', CREATE_SPA: 'Ký hợp đồng mua bán', DEPOSIT_TO_SPA: 'Chuyển cọc sang HĐMB', UPDATE_SPA: 'Sửa HĐMB',
+  RECEIPT: 'Thu tiền', EDIT: 'Sửa phiếu thu', TRANSFER: 'Chuyển nhượng HĐMB', HANDOVER: 'Bàn giao nhà', CANCEL: 'Hủy cọc / thanh lý HĐ', SPA_TO_DEPOSIT: 'Chuyển HĐMB về cọc',
+  RENAME_UNIT: 'Đổi mã SP', CHANGE_PAY_METHOD: 'Đổi hình thức thanh toán', INTEREST_WAIVER: 'Miễn / giảm lãi', ISSUE_INVOICE: 'Xuất hóa đơn', NOTICE: 'Lập thông báo',
+  SEND_NOTICE: 'Gửi thông báo', VOID: 'Hủy', UPLOAD: 'Gắn tệp', LINK_DOC: 'Gắn tờ trình', BOOK: 'Cập nhật sổ', BOOK_RECEIVE: 'Công ty nhận sổ', BOOK_HANDOVER: 'Bàn giao sổ cho KH',
+  BOOK_MORTGAGE: 'Thế chấp sổ', BOOK_LEND: 'Cho mượn sổ', BOOK_RETURN: 'Thu hồi sổ', CREATE: 'Giao dịch mới', UPDATE: 'Cập nhật', END: 'Kết thúc giao dịch', ACK: 'Kế toán nhận HĐ', GENERATE: 'Tạo sản phẩm', DELETE: 'Xóa sản phẩm'};
+const BH_ENT = {SaleReceipts: 'phiếu thu', SaleInvoices: 'hóa đơn', SaleNotices: 'thông báo', SaleInterestWaivers: 'miễn lãi', SaleDeals: 'giao dịch', SaleBookEvents: 'nghiệp vụ sổ', SaleUnits: 'sản phẩm', SaleContracts: 'hợp đồng', Handovers: 'bàn giao'};
+function bhName(email) { const n = BH.act && BH.act.names[String(email).toLowerCase()]; return n || String(email || '').split('@')[0]; }
+function bhRenderAct() {
+  if (!$('bhAct')) return;
+  const items = (BH.act && BH.actSid === BDS.schoolId ? BH.act.items : null);
+  if (!items) return;
+  const T = bdDealTypes(), K = bdC().receiptKinds || {};
+  $('bhAct').innerHTML = items.length ? items.slice(0, 7).map(x => {
+    let what = BH_ACT[x.action] || x.action;
+    if (['VOID', 'UPLOAD', 'UPDATE'].includes(x.action) && BH_ENT[x.entity]) what += ' ' + BH_ENT[x.entity];
+    if (x.entity === 'SaleDeals' && x.type && T[x.type]) what = (x.action === 'CREATE' ? '' : what + ': ') + T[x.type].label;
+    const extra = [x.unit ? '<b>' + esc(x.unit) + '</b>' : '', x.amount ? money(x.amount) : '', x.entity === 'SaleReceipts' && K[x.type] ? esc(K[x.type]) : '', x.customer ? esc(x.customer) : ''].filter(Boolean).join(' · ');
+    const [dd, tt] = x.at.split(' ');
+    return `<div class="bh-a">${av(bhName(x.email), x.email)}<div class="bh-at"><small>${esc(bhName(x.email))}</small><div>${esc(what)}${extra ? ' — ' + extra : ''}</div>${x.reason ? '<small class="muted">' + esc(x.reason) + '</small>' : ''}</div><time>${dd === BDS.data.today ? esc(tt || '') : fmtD(dd)}</time></div>`; }).join('')
+    : '<div class="muted small">Chưa có hoạt động nào được ghi nhận cho dự án này.</div>';
+}
+function bhRenderTop() {
+  const d = BDS.data; if (!d || !$('bhTop')) return;
+  const g = {};
+  d.contracts.filter(c => c.current && c.fin && c.stage !== 'DEPOSIT').forEach(c => { const k = String(c.sale || '').toLowerCase() || '—';
+    const o = g[k] = g[k] || {email: c.sale || '', n: 0, value: 0, paid: 0, od: 0, odN: 0, dep: 0};
+    o.n++; o.value += c.value; o.paid += c.fin.paid; o.od += c.fin.overdue || 0; if (c.fin.overdue > 0) o.odN++; });
+  d.contracts.filter(c => c.current && c.stage === 'DEPOSIT').forEach(c => { const k = String(c.sale || '').toLowerCase() || '—'; (g[k] = g[k] || {email: c.sale || '', n: 0, value: 0, paid: 0, od: 0, odN: 0, dep: 0}).dep++; });
+  const rows = Object.values(g).sort((a, b) => b.value - a.value);
+  $('bhTop').innerHTML = rows.length ? `<table class="bh-t"><thead><tr><th>Nhân viên</th><th class="num">Số HĐMB</th><th class="num">Đang cọc</th><th class="num">Giá trị HĐ</th><th class="num">Đã thu</th><th class="num">Quá hạn</th><th class="num">Tình trạng</th></tr></thead><tbody>${rows.slice(0, 8).map(o => {
+    const rate = o.value ? o.paid / o.value : 0, st = o.odN ? ['r', o.odN + ' KH quá hạn'] : rate >= .9 ? ['g', 'Thu tốt'] : ['p', 'Đúng tiến độ'];
+    return `<tr><td><div class="bh-p">${av(o.email ? bhName(o.email) : '?', o.email)}<b>${esc(o.email ? bhName(o.email) : 'Chưa gán nhân viên')}</b></div></td><td class="num">${num(o.n)}</td><td class="num">${num(o.dep)}</td><td class="num">${compact(o.value)}</td>
+      <td class="num">${compact(o.paid)} <span class="muted small">(${Math.round(rate * 100)}%)</span></td><td class="num">${o.od ? compact(o.od) : '—'}</td><td class="num"><span class="bh-st ${st[0]}">${st[1]}</span></td></tr>`; }).join('')}</tbody></table>`
+    : '<div class="empty">Chưa có hợp đồng.</div>';
 }
 </script>
 
