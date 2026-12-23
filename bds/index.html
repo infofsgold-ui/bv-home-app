@@ -12,7 +12,7 @@
   <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
   <link rel="preconnect" href="https://script.google.com">
   <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
-  <script>window.BV_EXEC_URL='https://script.google.com/macros/s/AKfycbxkliFqo-rP3ObzoeNWmCnrSbI-eLzrI92fAlZopMMToVdrRWXNNLZpdW3eZL0Y9qIHUg/exec';window.BV_BUILD='e6b90392e1';window.BV_SW='../sw.js';window.BV_SW_SCOPE='../';</script>
+  <script>window.BV_EXEC_URL='https://script.google.com/macros/s/AKfycbxkliFqo-rP3ObzoeNWmCnrSbI-eLzrI92fAlZopMMToVdrRWXNNLZpdW3eZL0Y9qIHUg/exec';window.BV_BUILD='d0e0d454dd';window.BV_SW='../sw.js';window.BV_SW_SCOPE='../';</script>
   <script>/* Bản tĩnh trên GitHub Pages: thay google.script.run bằng fetch tới cổng doPost của Apps Script.
    Gửi text/plain để trình duyệt không cần hỏi trước (CORS preflight). */
 (function () {
@@ -2195,6 +2195,13 @@ body.bm-solo .auth a{color:#1F1F1F}
           <label class="check" style="padding-bottom:12px"><input type="checkbox" id="bdbOverdue"> Chỉ quá hạn trả</label>
           <div class="actions" style="margin-left:auto"><button class="btn ghost" type="button" onclick="bdsReload()">Làm mới</button><button class="btn ghost" type="button" onclick="bdsBooksExport()">Tải Excel</button><button class="btn cap-manageSaleBooks" type="button" onclick="openImport('saleBooks')">Nhập sổ từ Excel</button></div>
         </div></div>
+        <div class="card no-print cap-manageSaleBooks" id="bkCard">
+          <div class="card-head" style="margin-bottom:10px"><div><h2>Đọc sổ từ file</h2><div class="sub">Chọn file XML, PDF, ảnh hoặc Excel. Hệ thống đọc số sổ, ngày cấp, chủ sở hữu, tìm đúng mã SP rồi lưu file lên Google Drive.</div></div></div>
+          <label class="iv-drop" id="bkDrop"><b>Kéo thả file sổ vào đây hoặc bấm để chọn</b><span>XML · PDF · JPG / PNG · XLSX — chọn được nhiều file, tối đa 10 MB mỗi file</span>
+            <input type="file" id="bkFiles" multiple accept=".xml,.pdf,.jpg,.jpeg,.png,.webp,.xlsx,.xls,.csv"></label>
+          <div id="bkStatus" class="small muted" role="status" style="margin-top:10px"></div>
+          <div id="bkList"></div>
+        </div>
         <div class="grid g-4" id="bdbStats"></div>
         <div class="card">
           <div class="card-head"><div><h2>Tình trạng sổ (Giấy chứng nhận)</h2><div class="sub" id="bdbSub">Bấm mã SP để bàn giao sổ, thế chấp, cho mượn, thu hồi và gắn tệp</div></div></div>
@@ -8007,7 +8014,7 @@ async function bdsBookSend(files, target) {
 function bdsBookUpload(unitId, eventId) {
   const u = BDS.data.units.find(x => x.id === unitId); if (!u) return;
   openModal((eventId ? 'Gắn biên bản' : 'Gắn file sổ') + ' — ' + u.code, `<form id="bdBookUp" class="form-grid" style="grid-template-columns:1fr">
-    <label class="field">${eventId ? 'File biên bản' : 'File scan / ảnh chụp sổ'} <span class="muted small">(tối đa 10 MB mỗi tệp)</span><input type="file" name="f" multiple required accept="application/pdf,image/*"></label>
+    <label class="field">${eventId ? 'File biên bản' : 'File scan / ảnh chụp sổ'} <span class="muted small">(tối đa 10 MB mỗi tệp)</span><input type="file" name="f" multiple required accept="application/pdf,image/*,.xml,.xlsx,.xls,.csv"></label>
     <div class="actions"><button class="btn" type="submit">Tải lên</button></div></form>`);
   $('bdBookUp').addEventListener('submit', async e => {
     e.preventDefault();
@@ -8034,7 +8041,8 @@ IMPORT_DEF.saleBooks = {
   tplNote: 'Có sẵn cột, hướng dẫn và sheet “Mã SP” liệt kê mọi mã SP của dự án đang xem kèm tình trạng sổ hiện tại',
   notice: 'Mỗi dòng = <b>tình trạng hiện tại của sổ 1 mã SP</b>. Hệ thống ghi nghiệp vụ “Công ty nhận sổ” (số sổ, ngày cấp), rồi nếu tình trạng là ' +
     '<b>Đã bàn giao KH / Đang thế chấp / Đang cho mượn</b> thì ghi thêm nghiệp vụ tương ứng. Chỉ nhận mã SP <b>chưa có sổ</b> hoặc sổ <b>đang do công ty quản lý</b>; ' +
-    'sổ đã giao / thế chấp / cho mượn trên hệ thống thì thao tác trong cửa sổ mã SP. Bàn giao KH chỉ dùng cho căn đã bàn giao nhà. File scan sổ, biên bản gắn sau trong cửa sổ mã SP.',
+    'sổ đã giao / thế chấp / cho mượn trên hệ thống thì thao tác trong cửa sổ mã SP. Bàn giao KH chỉ dùng cho căn đã bàn giao nhà. File scan sổ, biên bản gắn sau trong cửa sổ mã SP.' +
+    '<br><button class="btn ghost sm" type="button" style="margin-top:10px" onclick="closeModal();bkFocus()">Có file sổ XML / PDF / ảnh? Đọc sổ từ file</button>',
   cols: [['Dự án', 'Tên hoặc mã dự án. Để trống = dự án chọn khi nhập'], ['Mã SP *', 'VD: CH-1203'], ['Số sổ *', 'VD: DĐ 123456'], ['Ngày cấp', 'dd/mm/yyyy'],
     ['Ngày nhận sổ', 'Ngày công ty nhận sổ về, dd/mm/yyyy. Trống = ngày giao / thế chấp / mượn (hoặc hôm nay)'],
     ['Tình trạng', 'Công ty quản lý / Đã bàn giao KH / Đang thế chấp / Đang cho mượn. Trống = Công ty quản lý'],
@@ -8489,7 +8497,7 @@ async function ctDelete(id) { const t = CTYPES.find(x => x.id === id); if (!t ||
 /* =============================== NHẬP HÓA ĐƠN TỪ TỆP (XML / PDF / ẢNH / EXCEL) ===============================
  * Đọc ngay trên trình duyệt: XML & Excel đọc trực tiếp, PDF có chữ dùng pdf.js, ảnh / PDF scan dùng Tesseract (OCR tiếng Việt).
  * Người dùng đối chiếu rồi bấm lưu: ghi SaleInvoices trước, sau đó tải tệp lên Drive. */
-const IV = {rows: [], seq: 0, busy: false, worker: null};
+const IV = {rows: [], seq: 0, busy: false, worker: null, sink: 'ivStatus'};
 const IV_LIB = {pdf: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js', pdfWorker: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js',
   ocr: 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js'};
 const IV_EXT = ['xml', 'pdf', 'jpg', 'jpeg', 'png', 'webp', 'xlsx', 'xls', 'csv'], IV_MAX = 10 * 1024 * 1024;
@@ -8586,10 +8594,13 @@ function ivMatch(f) {
   // Mã SP ghi trong nội dung: "CH-512", "CH 512", "CH512"; bỏ mã ngắn nằm trong mã dài hơn.
   const codes = d.units.filter(u => /[A-Za-z]/.test(u.code) && /\d/.test(u.code)).map(u => { const parts = fold(u.code).toUpperCase().match(/[A-Z]+|\d+/g), m = up.match(new RegExp('(^|[^A-Z0-9])' + parts.join('[\\s\\-._/]*') + '(?![A-Z0-9]|[\\-.]\\d)')); return m ? {u, a: m.index + m[1].length, b: m.index + m[0].length} : null; }).filter(Boolean);
   codes.filter(x => !codes.some(y => y !== x && y.a <= x.a && y.b >= x.b && y.b - y.a > x.b - x.a)).forEach(x => add(x.u, 5, 'mã SP'));
-  const bid = key(f.buyerId), bn = fold(f.buyer).replace(/\s+/g, ' ').trim(), flat = fold(text).replace(/\s+/g, ' ');
+  const nk = v => fold(v).replace(/\s+/g, ' ').trim(), ids0 = (f.ids || [f.buyerId]).map(key).filter(Boolean), names0 = (f.names || [f.buyer]).map(nk).filter(Boolean);
+  // Giấy tờ chỉ ghi "Căn hộ số 1203": khớp phần số của mã SP nếu chỉ có đúng 1 mã.
+  (f.unitNos || []).forEach(n => { const h = d.units.filter(u => u.code.replace(/\D/g, '') === n); if (h.length === 1) add(h[0], 4, 'số căn'); });
+  const flat = fold(text).replace(/\s+/g, ' ');
   d.units.forEach(u => { const c = bdCurrentOf(u); if (!c || c.stage === 'DEPOSIT') return;
     if (String(c.contractNo).length > 4 && flat.includes(fold(c.contractNo).replace(/\s+/g, ' '))) add(u, 5, 'số hợp đồng');
-    [c.cust1, c.cust2].forEach(x => { if (!x || !x.name) return; const id = key(x.idNo); if (id.length >= 9 && id === bid) add(u, 3, 'CCCD'); if (bn && fold(x.name).replace(/\s+/g, ' ').trim() === bn) add(u, 2, 'tên khách hàng'); }); });
+    [c.cust1, c.cust2].forEach(x => { if (!x || !x.name) return; const id = key(x.idNo); if (id.length >= 9 && ids0.includes(id)) add(u, 3, 'CCCD'); if (names0.includes(nk(x.name))) add(u, 2, 'tên khách hàng'); }); });
   const ids = Object.keys(score).sort((a, b) => score[b] - score[a]);
   if (!ids.length) return {unit: null};
   if (ids[1] && score[ids[1]] === score[ids[0]]) return {unit: null, many: ids.filter(i => score[i] === score[ids[0]]).map(i => d.units.find(u => u.id === i).code)};
@@ -8609,7 +8620,8 @@ async function ivOcr(canvasOrFile, label) {
   const w = await IV.worker, r = await w.recognize(canvasOrFile);
   return {text: r.data.text, conf: r.data.confidence};
 }
-async function ivReadPdf(file) {
+/** Lấy chữ từ PDF (tự OCR trang scan). → {text, ocr, conf, pages, read} */
+async function ivPdfText(file) {
   await ivScript(IV_LIB.pdf, () => window.pdfjsLib); pdfjsLib.GlobalWorkerOptions.workerSrc = IV_LIB.pdfWorker;
   const pdf = await pdfjsLib.getDocument({data: await file.arrayBuffer(), isEvalSupported: false}).promise, n = Math.min(pdf.numPages, 5);
   let text = '', ocr = false, conf = 100;
@@ -8624,15 +8636,19 @@ async function ivReadPdf(file) {
     }
     text += s + '\n';
   }
-  const f = ivParseText(text); f.ocr = ocr; f.conf = conf;
-  if (pdf.numPages > n) f.warns.push('PDF có ' + pdf.numPages + ' trang, chỉ đọc ' + n + ' trang đầu.');
-  pdf.destroy(); return [f];
+  const pages = pdf.numPages; pdf.destroy(); return {text, ocr, conf, pages, read: n};
 }
-async function ivReadImage(file) {
+async function ivReadPdf(file) {
+  const r = await ivPdfText(file), f = ivParseText(r.text); f.ocr = r.ocr; f.conf = r.conf;
+  if (r.pages > r.read) f.warns.push('PDF có ' + r.pages + ' trang, chỉ đọc ' + r.read + ' trang đầu.');
+  return [f];
+}
+async function ivImageText(file) {
   let bmp; try { bmp = await createImageBitmap(file); } catch (e) { throw new Error('Không mở được ảnh này. Hãy dùng JPG hoặc PNG.'); }
   const k = Math.min(2.5, 2400 / Math.max(bmp.width, bmp.height)), cv = document.createElement('canvas'); cv.width = Math.round(bmp.width * k); cv.height = Math.round(bmp.height * k);
-  cv.getContext('2d').drawImage(bmp, 0, 0, cv.width, cv.height); const r = await ivOcr(cv, file.name), f = ivParseText(r.text); f.ocr = true; f.conf = r.conf; return [f];
+  cv.getContext('2d').drawImage(bmp, 0, 0, cv.width, cv.height); return ivOcr(cv, file.name);
 }
+async function ivReadImage(file) { const r = await ivImageText(file), f = ivParseText(r.text); f.ocr = true; f.conf = r.conf; return [f]; }
 async function ivRead(file) {
   const e = ivExt(file.name);
   if (e === 'xml') return ivParseXml(new TextDecoder('utf-8').decode(await file.arrayBuffer()).replace(/^\ufeff/, ''));
@@ -8641,7 +8657,7 @@ async function ivRead(file) {
   return ivReadImage(file);
 }
 /* ----- Hàng chờ đối chiếu ----- */
-const ivStatus = s => { $('ivStatus').textContent = s || ''; };
+const ivStatus = s => { $(IV.sink).textContent = s || ''; }; // sink: ô trạng thái của trang đang đọc tệp (hóa đơn / sổ)
 const ivNo = v => String(v || '').replace(/\s/g, '').toUpperCase().replace(/^0+(?=.)/, '');
 const IV_RANK = f => f.src === 'xml' ? 4 : /xls|csv/.test(f.src) ? 3 : f.ocr ? 1 : 2;
 function ivAddRow(file, f, shared) {
@@ -8694,12 +8710,12 @@ $('ivList').addEventListener('change', e => { const k = e.target.dataset.k, r = 
   // Vẽ lại sau khi con trỏ đã sang ô kế tiếp, rồi trả con trỏ về đúng ô đó.
   setTimeout(() => { const a = document.activeElement, i = a && a.dataset ? a.dataset.iv : '', n = a && a.dataset ? a.dataset.k : ''; ivRender(); const el = i && $('ivList').querySelector(`[data-iv="${i}"][data-k="${n}"]`); if (el) el.focus(); }, 0); });
 function ivRemove(id) { IV.rows = IV.rows.filter(r => r.id !== id); ivRender(); }
-function ivClear() { IV.rows = []; ivStatus(''); ivRender(); }
+function ivClear() { IV.sink = 'ivStatus'; IV.rows = []; ivStatus(''); ivRender(); }
 async function ivTake(files) {
   files = Array.from(files || []); if (!files.length) return;
   if (IV.busy) { toast('Đang xử lý, vui lòng chờ.', 'error'); return; }
   if (!BDS.data) return;
-  IV.rows = IV.rows.filter(r => !r.done && r.sid === BDS.schoolId); IV.busy = true; ivRender(); const bad = [], sid = BDS.schoolId;
+  IV.sink = 'ivStatus'; IV.rows = IV.rows.filter(r => !r.done && r.sid === BDS.schoolId); IV.busy = true; ivRender(); const bad = [], sid = BDS.schoolId;
   for (const [i, file] of files.entries()) {
     ivStatus(`Đang đọc ${i + 1}/${files.length}: ${file.name}`);
     if (!IV_EXT.includes(ivExt(file.name))) { bad.push(file.name + ': không hỗ trợ loại tệp này'); continue; }
@@ -8719,7 +8735,7 @@ async function ivSave() {
   if (IV.busy) return; const todo = IV.rows.filter(r => !r.done), bad = todo.filter(r => { const m = ivMissing(r); r.err = m.length ? 'Còn thiếu: ' + m.join(', ') + '.' : ''; return m.length; });
   if (todo.some(r => r.sid !== BDS.schoolId)) { toast('Bạn đã đổi dự án. Hãy chọn lại tệp cho dự án này.', 'error'); return; }
   if (bad.length === todo.length) { ivRender(); toast('Cần bổ sung thông tin trước khi lưu.', 'error'); return; }
-  IV.busy = true; ivRender(); let ok = 0; const go1 = todo.filter(r => !r.err);
+  IV.sink = 'ivStatus'; IV.busy = true; ivRender(); let ok = 0; const go1 = todo.filter(r => !r.err);
   for (const [i, r] of go1.entries()) {
     const f = r.f; ivStatus(`Đang lưu ${i + 1}/${go1.length}: ${f.unit} · ${f.symbol || ''} ${f.no}`);
     try {
@@ -8753,6 +8769,167 @@ function ivAttach(id) {
     try { for (const file of files) { await ivUpload(id, {file}, IV_CACHE); n++; } closeModal(); toast('Đã lưu ' + n + ' tệp lên Drive.'); } catch (err) { btn.disabled = false; }
     if (n) bdsReload(); });
 }
+</script>
+<script>
+/* =============================== NHẬP SỔ (GCN) TỪ TỆP: XML / PDF / ẢNH / EXCEL ===============================
+ * Dùng chung bộ đọc chữ với hóa đơn (ivPdfText, ivImageText). Lưu qua importSaleBooks (cùng quy tắc với nhập Excel), sau đó tải tệp lên Drive. */
+const BK = {rows: [], seq: 0};
+const BK_COLS = {unit: /^ma (sp|san pham|can|can ho|lo|bds)$|^(can ho|can|lo)( so)?$/, bookNo: /^so (so|gcn|giay chung nhan|phat hanh|seri|serial)\b|^(seri|serial|gcn)\b/, issue: /^ngay cap/, recv: /^ngay (cong ty |cty )?nhan/,
+  owner: /^(chu so huu|chu su dung|nguoi su dung|ten chu|khach hang|ten khach|ho ten|ho va ten)/, ownerId: /^(so )?(cccd|cmnd|dinh danh)/, state: /^tinh trang/, act: /^ngay (ban )?(giao|the chap|muon)/, party: /^(ben giu|ngan hang|ben muon|ben nhan)/,
+  purpose: /^muc dich/, doc: /^so (bien ban|bb)/, due: /^han /, notes: /^ghi chu/};
+const BK_EXTRA = {state: 'Tình trạng', act: 'Ngày giao / thế chấp / mượn', party: 'Bên giữ sổ', purpose: 'Mục đích', doc: 'Số biên bản', due: 'Hạn trả', notes: 'Ghi chú'};
+const bkCol = h => { const k = fold(h).replace(/[*()_]/g, ' ').replace(/\s+/g, ' ').trim(); return k.length > 45 ? '' : Object.keys(BK_COLS).find(n => BK_COLS[n].test(k)) || ''; };
+const bkNo = v => String(v || '').toUpperCase().replace(/[^0-9A-ZĐ]/g, '');
+/** Từ bản ghi có sẵn cột (Excel / XML) → trường sổ. */
+function bkFromCols(o, text) {
+  const f = {bookNo: String(o.bookNo || '').trim(), issue: ivAnyDate(o.issue), recv: ivAnyDate(o.recv), unit: String(o.unit || '').trim(), names: o.owner ? [String(o.owner).trim()] : [], ids: o.ownerId ? [String(o.ownerId).trim()] : [], unitNos: [], warns: [], text: text || '', extra: {}};
+  if (o.issue && !f.issue) f.warns.push('Ngày cấp "' + o.issue + '" không đọc được — hãy nhập lại.');
+  Object.keys(BK_EXTRA).forEach(k => { let v = o[k]; if (v === undefined || v === '') return; if (k === 'act' || k === 'due') v = ivAnyDate(v) || v; f.extra[BK_EXTRA[k]] = String(v).trim(); });
+  return f;
+}
+/** Chữ trên Giấy chứng nhận → số sổ, ngày cấp, chủ sở hữu, căn. Không chắc thì để trống. */
+function bkParseText(raw) {
+  const text = String(raw || '').normalize('NFC').replace(/[ \t\u00a0]+/g, ' '), t = ivFold(text), f = {bookNo: '', issue: '', recv: '', unit: '', names: [], ids: [], unitNos: [], warns: [], extra: {}};
+  // "Số vào sổ cấp GCN: CH 01203" không phải số phát hành của sổ, cũng không phải mã căn.
+  const lines = text.split('\n'), clean = lines.map(l => { const i = ivFold(l).search(/(?:so )?vao so/); return i < 0 ? l : l.slice(0, i); }).join('\n'), tc = ivFold(clean); f.text = clean;
+  const uniq = a => Array.from(new Set(a)), SER = '([A-ZĐ]{2})[ .\\-]?(\\d{8}|\\d{6})(?!\\d)';
+  const lab = clean.match(new RegExp('(?:[Ss]ố|SỐ) ?(?:phát hành|PHÁT HÀNH|[Ss]eri(?:al)?|SERI|sổ|SỔ|GCN|giấy chứng nhận)[^\\n\\dA-ZĐ]{0,20}' + SER));
+  const all = uniq(Array.from(clean.matchAll(new RegExp('(?:^|[^A-ZĐ0-9À-Ỹ])' + SER, 'gm')), m => m[1] + ' ' + m[2]).filter(x => !/^(QĐ|HĐ|TT|NĐ|BB|TP|SỐ|SO) /.test(x)));
+  f.bookNo = lab ? lab[1] + ' ' + lab[2] : all[0] || '';
+  if (!lab && all.length > 1) f.warns.push('Có nhiều số giống số sổ (' + all.slice(0, 4).join(', ') + '). Hãy đối chiếu với file.');
+  // Ngày cấp = ngày ở chỗ ký ("Hà Nội, ngày … tháng … năm …"), không lấy ngày cấp CCCD.
+  const D = 'ngay\\s*(\\d{1,2})\\s*thang\\s*(\\d{1,2})\\s*nam\\s*(\\d{4})', ds = re => uniq(Array.from(tc.matchAll(new RegExp('(cap\\s*:?\\s*)?' + re, 'g')), m => m[1] ? '' : ivDate(m[2], m[3], m[4])).filter(Boolean)); // "cấp ngày …" đi với CCCD
+  let dates = ds(',\\s*' + D); if (!dates.length) dates = ds(D);
+  f.issue = dates[0] || ''; if (dates.length > 1) f.warns.push('Sổ có nhiều ngày (' + dates.slice(0, 4).map(fmtD).join(', ') + ') — kiểm tra lại ngày cấp.');
+  f.names = uniq(Array.from(clean.matchAll(/(?:^|[^\p{L}])(?:[Ôô]ng|[Bb]à|ÔNG|BÀ|[Hh]ọ (?:và )?tên)\s*[:.]?\s*((?:\p{Lu}\p{L}*[ ]?){2,6})/gmu), m => m[1].trim()));
+  if (!f.names.length) { const c = clean.match(/(CÔNG TY[^\n,;]{4,90}|Công ty[^\n,;]{4,90})/); if (c) f.names = [c[1].trim()]; }
+  f.ids = uniq(Array.from(tc.matchAll(/(?:cccd|can cuoc(?: cong dan)?|cmnd|so dinh danh(?: ca nhan)?)[^\d\n]{0,25}(\d{12}|\d{9})(?!\d)/g), m => m[1]));
+  f.unitNos = uniq(Array.from(tc.matchAll(/can ho(?: chung cu)?(?: so)?\s*[:.]?\s*(?:so\s*[:.]?\s*)?(\d{3,5})(?![\d.,]*\d|\s*m)/g), m => m[1]));
+  return f;
+}
+function bkParseXml(text) {
+  const doc = new DOMParser().parseFromString(text, 'application/xml'); if (doc.getElementsByTagName('parsererror').length) throw new Error('Tệp XML bị lỗi, không đọc được.');
+  const col = e => bkCol(e.localName.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/([A-Z])([A-Z][a-z])/g, '$1 $2')), leaves = n => Array.from(n.getElementsByTagName('*')).filter(e => !e.children.length && e.textContent.trim());
+  const nos = leaves(doc).filter(e => col(e) === 'bookNo');
+  if (!nos.length) { const f = bkParseText(leaves(doc).map(e => e.textContent.trim()).join('\n')); if (!f.bookNo) throw new Error('XML không có thông tin số sổ (Giấy chứng nhận).'); return [f]; }
+  // Mỗi số sổ = 1 bản ghi: lấy thẻ cha lớn nhất chỉ chứa đúng một số sổ.
+  return nos.map(n => { let box = n; while (box.parentElement && nos.filter(x => box.parentElement.contains(x)).length === 1) box = box.parentElement;
+    const o = {}, ls = leaves(box); ls.concat(box === n ? [n] : []).forEach(e => { const k = col(e); if (k && o[k] === undefined) o[k] = e.textContent.trim(); }); return bkFromCols(o, ls.map(e => e.textContent.trim()).join('\n')); });
+}
+function bkParseSheets(wb) {
+  const texts = [];
+  for (const sn of wb.SheetNames) {
+    const rows = XLSX.utils.sheet_to_json(wb.Sheets[sn], {header: 1, raw: true, defval: ''}); let map = null, hi = -1;
+    rows.slice(0, 30).some((r, i) => { const mp = {}; r.forEach((c, j) => { const k = bkCol(c); if (k && mp[k] === undefined) mp[k] = j; }); if (mp.bookNo !== undefined && mp.unit !== undefined) { map = mp; hi = i; return true; } return false; });
+    // Chỉ lấy sheet đầu tiên có bảng: file mẫu có thêm sheet "Mã SP" chỉ để tra cứu.
+    if (map) { const out = rows.slice(hi + 1).filter(r => String(r[map.bookNo]).trim() && String(r[map.unit]).trim()).map(r => { const o = {}; Object.keys(map).forEach(k => o[k] = r[map[k]]); return bkFromCols(o, r.join(' ')); });
+      if (!out.length) throw new Error('Bảng không có dòng nào đủ mã SP và số sổ.'); return out; }
+    texts.push(rows.map(r => r.filter(x => x !== '').map(x => x instanceof Date ? 'ngày ' + x.getDate() + ' tháng ' + (x.getMonth() + 1) + ' năm ' + x.getFullYear() : x).join(' ')).join('\n'));
+  }
+  return [bkParseText(texts.join('\n'))];
+}
+async function bkRead(file) {
+  const e = ivExt(file.name);
+  if (e === 'xml') return bkParseXml(new TextDecoder('utf-8').decode(await file.arrayBuffer()).replace(/^\ufeff/, ''));
+  if (['xlsx', 'xls', 'csv'].includes(e)) { await loadXlsx(); return bkParseSheets(e === 'csv' ? XLSX.read(await file.text(), {type: 'string', raw: true}) : XLSX.read(await file.arrayBuffer(), {type: 'array', cellDates: true})); }
+  const r = e === 'pdf' ? await ivPdfText(file) : Object.assign(await ivImageText(file), {ocr: true}), f = bkParseText(r.text);
+  if (r.ocr) f.warns.push('Đọc bằng OCR (độ tin cậy ' + Math.round(r.conf) + '%): kiểm tra kỹ số sổ và ngày cấp với file gốc.');
+  if (r.pages > r.read) f.warns.push('PDF có ' + r.pages + ' trang, chỉ đọc ' + r.read + ' trang đầu.');
+  return [f];
+}
+/* ----- Hàng chờ đối chiếu ----- */
+function bkMatch(row) {
+  const f = row.f, byNo = f.bookNo ? BDS.data.units.filter(u => bkNo(bdBookState(u).bookNo) === bkNo(f.bookNo)) : [];
+  const m = !f.unit && byNo.length === 1 ? {unit: byNo[0], why: 'số sổ đã có trên hệ thống', sure: true} : ivMatch(Object.assign({}, f, {buyer: '', buyerId: ''}));
+  row.why = m.unit ? m.why : ''; if (m.unit) { if (!f.unit) f.auto = true; f.unit = m.unit.code; } row.warns = f.warns.slice();
+  if (!m.unit) row.warns.push(m.many ? 'Có nhiều mã SP phù hợp (' + m.many.slice(0, 5).join(', ') + '). Hãy chọn đúng mã.' : 'Chưa tìm được mã SP. Hãy nhập mã SP.');
+  else if (!m.sure) row.warns.push('Chỉ khớp theo tên khách hàng — hãy kiểm tra lại mã SP.');
+}
+/** Gộp file cùng một sổ (mặt trước / mặt sau, XML + PDF): chỉ điền ô còn trống. */
+function bkMerge(a, b) {
+  [a, b].forEach(r => { if (r.f.auto) { r.f.unit = ''; r.f.auto = false; } }); // mã tự suy ra: tìm lại từ thông tin của cả hai file
+  ['bookNo', 'issue', 'recv', 'unit'].forEach(k => { if (!a.f[k]) a.f[k] = b.f[k]; });
+  ['names', 'ids', 'unitNos'].forEach(k => a.f[k] = Array.from(new Set(a.f[k].concat(b.f[k])))); const ocr = w => w.startsWith('Đọc bằng OCR'); a.f.warns = Array.from(new Set(a.f.warns.concat(b.f.warns.filter(w => !ocr(w) || !a.f.warns.some(ocr)))));
+  a.f.text += '\n' + b.f.text; a.f.extra = Object.assign({}, b.f.extra, a.f.extra); a.files = a.files.concat(b.files); a.err = ''; bkMatch(a);
+}
+function bkAdd(file, f, shared) {
+  const row = {id: ++BK.seq, files: [{file, shared}], shared, f, sid: BDS.schoolId}; bkMatch(row);
+  const same = !shared && BK.rows.find(r => !r.done && !r.shared && (f.bookNo && r.f.bookNo ? bkNo(r.f.bookNo) === bkNo(f.bookNo) && (!f.unit || !r.f.unit || r.f.unit === f.unit) : f.unit && r.f.unit === f.unit));
+  if (same) bkMerge(same, row); else BK.rows.push(row);
+}
+/** Trạng thái theo ô đang nhập: {warns, stop, attach}. attach = sổ đã giao / thế chấp / cho mượn → chỉ gắn file, không đổi tình trạng. */
+function bkCheck(row) {
+  const f = row.f, u = bdUnitByCode(f.unit), warns = [], miss = []; let stop = '', attach = false;
+  if (!f.unit) miss.push('mã SP'); if (!f.bookNo) miss.push('số sổ');
+  if (miss.length) stop = 'Còn thiếu: ' + miss.join(', ') + '.'; else if (!u) stop = 'Mã SP ' + f.unit + ' không có trong dự án này.';
+  if (u) { const st = bdBookState(u), c = bdCurrentOf(u), same = bkNo(st.bookNo) === bkNo(f.bookNo), L = BD_BOOK_STATE[st.state][0];
+    if (['HANDED', 'MORTGAGED', 'LENT'].includes(st.state)) { attach = true; if (f.bookNo && st.bookNo && !same) stop = 'Sổ của ' + u.code + ' trên hệ thống là số ' + st.bookNo + ' (' + L + '), khác số trong file. Hãy xử lý ở cửa sổ mã SP.'; else warns.push('Sổ đang ở tình trạng "' + L + '" — khi lưu chỉ gắn thêm file, giữ nguyên tình trạng.'); }
+    else if (f.bookNo && st.bookNo && !same) warns.push('Số sổ trên hệ thống đang là ' + st.bookNo + ' — khi lưu sẽ đổi thành ' + f.bookNo + '.' + (!f.issue && st.issueDate ? ' Chưa có ngày cấp mới nên vẫn giữ ngày cấp cũ ' + fmtD(st.issueDate) + '.' : ''));
+    const nk = v => fold(v).replace(/\s+/g, ' ').trim();
+    if (c && f.names.length && ![c.cust1, c.cust2].some(x => x && x.name && f.names.some(n => nk(n) === nk(x.name)))) warns.push('Sổ đứng tên ' + f.names.slice(0, 2).join(', ') + ', khác khách hàng hiện tại: ' + custName(c) + '. Bình thường nếu sổ chưa sang tên.');
+    if (row.files.some(x => !x.up && st.files.some(y => y.name.endsWith(' - ' + x.file.name)))) warns.push('Mã SP này đã có file cùng tên trên Drive.'); }
+  const other = f.bookNo && BDS.data.units.find(x => (!u || x.id !== u.id) && bkNo(bdBookState(x).bookNo) === bkNo(f.bookNo));
+  if (other) stop = stop || 'Số sổ ' + f.bookNo + ' đã ghi cho mã SP ' + other.code + '.';
+  return {warns, stop, attach};
+}
+function bkRender() {
+  const left = BK.rows.filter(r => !r.done).length, dis = IV.busy ? 'disabled' : ''; let prev = null;
+  $('bkList').innerHTML = BK.rows.map(r => { const f = r.f, c = bdCurrentOf(bdUnitByCode(f.unit)), k = r.done ? {warns: [], stop: ''} : bkCheck(r), warns = r.done ? [] : r.warns.concat(k.warns), can = prev && !r.done && !r.shared; if (!r.done && !r.shared) prev = r;
+    const inp = (n, lb, ex) => `<label class="field">${lb}<input data-bk="${r.id}" data-k="${n}" value="${esc(f[n] || '')}" ${ex || ''} ${dis}></label>`, ex = Object.keys(f.extra).filter(n => f.extra[n]);
+    return `<div class="iv-card"><div class="iv-top"><div class="iv-names">${r.files.map(x => '📎 <b>' + esc(x.file.name) + '</b>').join('<br>')}${r.why ? `<div class="small muted">Khớp theo ${esc(r.why)}${c ? ' · ' + esc(custName(c)) : ''}</div>` : ''}</div>
+      ${r.done ? `<span class="chip green">${r.done}</span>` : ''}${can ? `<button class="btn ghost sm" type="button" onclick="bkJoin(${r.id})" title="File này là mặt khác của sổ ngay phía trên" ${dis}>Gộp vào sổ trên</button>` : ''}<button class="btn ghost sm" type="button" onclick="bkRemove(${r.id})" ${dis}>${r.done ? 'Ẩn' : 'Bỏ'}</button></div>
+      ${r.err || k.stop ? `<div class="notice warn" style="margin-bottom:12px">${esc(r.err || k.stop)}</div>` : ''}${warns.length ? `<ul class="iv-warn">${warns.map(w => '<li>' + esc(w) + '</li>').join('')}</ul>` : ''}
+      ${r.done ? `<div class="small"><b>${esc(f.unit)}</b> · số sổ ${esc(f.bookNo)}${f.issue ? ' · cấp ' + fmtD(f.issue) : ''}</div>` : `<div class="form-grid">${inp('unit', 'Mã SP *', 'list="bdsCodes" autocomplete="off"')}${inp('bookNo', 'Số sổ (GCN) *', 'placeholder="VD: DĐ 123456"')}${inp('issue', 'Ngày cấp', 'type="date"')}${inp('recv', 'Ngày công ty nhận sổ (trống = hôm nay)', `type="date" max="${BDS.data.today}"`)}</div>
+        ${ex.length ? '<div class="small muted" style="margin-top:10px">Theo file: ' + ex.map(n => esc(n) + ': <b>' + esc(/^\d{4}-\d\d-\d\d$/.test(f.extra[n]) ? fmtD(f.extra[n]) : f.extra[n]) + '</b>').join(' · ') + '</div>' : ''}`}</div>`; }).join('') +
+    (left ? `<div class="actions" style="margin-top:16px"><button class="btn" type="button" onclick="bkSave()" ${dis}>${IV.busy ? 'Đang xử lý…' : 'Lưu ' + left + ' sổ & tải file lên Drive'}</button><button class="btn ghost" type="button" onclick="bkClear()" ${dis}>Bỏ tất cả</button></div>` : '');
+}
+$('bkList').addEventListener('change', e => { const k = e.target.dataset.k, r = BK.rows.find(x => x.id === Number(e.target.dataset.bk)); if (!r || !k) return;
+  r.f[k] = e.target.value.trim(); r.err = ''; if (k === 'unit') { r.f.auto = false; r.why = ''; r.warns = r.warns.filter(w => !/mã SP/i.test(w)); }
+  setTimeout(() => { const a = document.activeElement, i = a && a.dataset ? a.dataset.bk : '', n = a && a.dataset ? a.dataset.k : ''; bkRender(); const el = i && $('bkList').querySelector(`[data-bk="${i}"][data-k="${n}"]`); if (el) el.focus(); }, 0); });
+function bkRemove(id) { BK.rows = BK.rows.filter(r => r.id !== id); bkRender(); }
+function bkClear() { IV.sink = 'bkStatus'; BK.rows = []; ivStatus(''); bkRender(); }
+function bkJoin(id) { const i = BK.rows.findIndex(r => r.id === id), up = BK.rows.slice(0, i).reverse().find(r => !r.done && !r.shared); if (!up) return; const r = BK.rows[i]; BK.rows.splice(i, 1); bkMerge(up, r); bkRender(); }
+function bkFocus() { $('bkCard').scrollIntoView({behavior: 'smooth', block: 'start'}); $('bkFiles').focus({preventScroll: true}); }
+async function bkTake(files) {
+  files = Array.from(files || []); if (!files.length || !BDS.data) return;
+  if (IV.busy) { toast('Đang xử lý, vui lòng chờ.', 'error'); return; }
+  IV.sink = 'bkStatus'; BK.rows = BK.rows.filter(r => !r.done && r.sid === BDS.schoolId); IV.busy = true; bkRender(); const bad = [], sid = BDS.schoolId;
+  for (const [i, file] of files.entries()) {
+    ivStatus(`Đang đọc ${i + 1}/${files.length}: ${file.name}`);
+    if (!IV_EXT.includes(ivExt(file.name))) { bad.push(file.name + ': không hỗ trợ loại file này'); continue; }
+    if (file.size > IV_MAX) { bad.push(file.name + ': vượt quá 10 MB'); continue; }
+    try { const list = await bkRead(file); if (sid !== BDS.schoolId) break; list.forEach(f => bkAdd(file, f, list.length > 1)); }
+    catch (e) { bad.push(file.name + ': ' + (e && e.name === 'PasswordException' ? 'PDF có mật khẩu' : errMsg(e))); }
+  }
+  IV.busy = false; ivStatus(bad.length ? 'Không đọc được — ' + bad.join(' · ') : 'Đã đọc xong. Đối chiếu số sổ, mã SP rồi bấm lưu.'); bkRender();
+}
+async function bkSave() {
+  if (IV.busy) return; const todo = BK.rows.filter(r => !r.done), sid = BDS.schoolId;
+  if (todo.some(r => r.sid !== sid)) { toast('Bạn đã đổi dự án. Hãy chọn lại file cho dự án này.', 'error'); return; }
+  const seen = {}; todo.forEach(r => { r.err = ''; const u = bdUnitByCode(r.f.unit), k = bkCheck(r); r.attach = k.attach; r.unitId = u ? u.id : ''; r.stop = !r.saved && k.stop; if (u && !r.stop) { if (seen[u.id]) { r.err = 'Trùng mã SP với một sổ khác trong danh sách.'; r.stop = r.err; } seen[u.id] = 1; } });
+  const list = todo.filter(r => !r.stop); if (!list.length) { bkRender(); toast('Cần bổ sung thông tin trước khi lưu.', 'error'); return; }
+  IV.sink = 'bkStatus'; IV.busy = true; bkRender(); let ok = 0; const cache = new Map();
+  for (const [i, r] of list.entries()) {
+    const f = r.f; ivStatus(`Đang lưu ${i + 1}/${list.length}: ${f.unit} · ${f.bookNo}`);
+    try {
+      if (!r.saved && !r.attach) {
+        const s = await run('importSaleBooks', {schoolId: sid, dryRun: false, rows: [Object.assign({}, f.extra, {'Mã SP': f.unit, 'Số sổ': f.bookNo, 'Ngày cấp': f.issue, 'Ngày nhận sổ': f.recv})]}), x = s.rows[0];
+        if (x.errors.length) throw new Error(x.errors.join('; ')); if (s.dup) throw new Error('Sổ vừa được người khác cập nhật. Bấm Làm mới rồi thử lại.');
+        r.saved = x.skip ? 'skip' : 'new';
+      }
+      for (const x of r.files) if (!x.up) {
+        const up = x.shared && cache.has(x.file) ? await run('uploadSaleBookFile', {UnitId: r.unitId, CopyFrom: cache.get(x.file)})
+          : await run('uploadSaleBookFile', {UnitId: r.unitId, Shared: !!x.shared, fileName: x.file.name, mimeType: x.file.type || (ivExt(x.file.name) === 'xml' ? 'application/xml' : 'application/octet-stream'), base64: await readBase64(x.file)});
+        if (x.shared && !cache.has(x.file)) cache.set(x.file, up.id); x.up = true; }
+      r.done = r.saved === 'new' ? 'Đã lưu' : 'Đã gắn thêm file'; ok++;
+    } catch (e) { r.err = (r.saved ? 'Đã ghi số sổ nhưng chưa tải hết file lên Drive: ' : '') + errMsg(e) + (r.saved ? ' — bấm lưu lại để tải tiếp.' : ''); }
+  }
+  const rest = BK.rows.filter(r => !r.done).length; ivStatus('Đã lưu ' + ok + ' sổ.' + (rest ? ' Còn ' + rest + ' sổ cần xử lý.' : ''));
+  try { await bdsReload(); } catch (e) {} IV.busy = false; bkRender();
+}
+$('bkFiles').addEventListener('change', e => { const l = Array.from(e.target.files); e.target.value = ''; bkTake(l); });
+['dragenter', 'dragover'].forEach(n => $('bkDrop').addEventListener(n, e => { e.preventDefault(); $('bkDrop').classList.add('on'); }));
+['dragleave', 'drop'].forEach(n => $('bkDrop').addEventListener(n, e => { e.preventDefault(); $('bkDrop').classList.remove('on'); if (n === 'drop') bkTake(e.dataTransfer.files); }));
 </script>
 <script>bootApp();</script>
 
