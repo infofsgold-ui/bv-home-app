@@ -12,7 +12,7 @@
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <link rel="preconnect" href="https://script.google.com">
   <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
-  <script>window.BV_EXEC_URL='https://script.google.com/macros/s/AKfycbxkliFqo-rP3ObzoeNWmCnrSbI-eLzrI92fAlZopMMToVdrRWXNNLZpdW3eZL0Y9qIHUg/exec';window.BV_BUILD='d7bb8ad63b';window.BV_SW='sw.js';window.BV_SW_SCOPE='./';</script>
+  <script>window.BV_EXEC_URL='https://script.google.com/macros/s/AKfycbxkliFqo-rP3ObzoeNWmCnrSbI-eLzrI92fAlZopMMToVdrRWXNNLZpdW3eZL0Y9qIHUg/exec';window.BV_BUILD='27ceda6b5b';window.BV_SW='sw.js';window.BV_SW_SCOPE='./';</script>
   <script>/* Bản tĩnh trên GitHub Pages: thay google.script.run bằng fetch tới cổng doPost của Apps Script.
    Gửi text/plain để trình duyệt không cần hỏi trước (CORS preflight). */
 (function () {
@@ -44,7 +44,7 @@
 </script>
   <meta charset="utf-8">
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..800&family=Playfair+Display:ital,wght@1,600;1,700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..800&family=Lexend:wght@300..700&family=Playfair+Display:ital,wght@1,600;1,700&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#EEF2F6;--card:#FFFFFF;--slate:#435467;--slate-2:#55697E;--slate-3:#6B7E93;--ink:#2D3A4A;--muted:#8A97A8;--line:#E8EDF3;
@@ -1162,87 +1162,275 @@ body.bm-solo .auth a{color:#2563EB}
 body.bm-solo .auth input{border-radius:12px;height:48px}
 @media(min-width:760px){body.bm-solo .auth{justify-content:center;padding:24px}body.bm-solo .auth::before{flex:0;padding:0 4px 22px;max-width:430px}body.bm-solo .auth-card{border-radius:28px;box-shadow:0 24px 60px rgba(15,23,42,.12)}}
 
-/* ===== Hệ thống Kinh doanh BĐS (sys-bds): khung theo mẫu dashboard Contracts — thanh menu xanh đậm chỉ biểu tượng, nội dung nền trắng bo góc, thẻ xám nhạt ===== */
-body.sys-bds{--bh-navy:#1D1B5C;--bh-ink:#1B1D29;--bh-soft:#F5F6FA;--bh-p:#5B4FE0;--brand:#5B4FE0;--brand-2:#4B3FD0;--slate:#5B4FE0;background:#E8EAF1}
-body.sys-bds .sidebar{background:var(--bh-navy);border:0;box-shadow:none}
-body.sys-bds .logo{color:#fff;border-bottom-color:rgba(255,255,255,.12)}
-body.sys-bds .logo small{color:rgba(255,255,255,.6)}
-body.sys-bds .nav-group{color:rgba(255,255,255,.4)}
-body.sys-bds .nav{color:rgba(255,255,255,.78)}
-body.sys-bds .nav:hover{background:rgba(255,255,255,.1);color:#fff}
-body.sys-bds .nav.active{background:var(--bh-p);color:#fff;box-shadow:0 6px 16px rgba(91,79,224,.45)}
-body.sys-bds .sidebar .ver,body.sys-bds #refreshDataBtn{color:rgba(255,255,255,.45)}
-body.sys-bds .nav-switch{margin-top:14px;border:1px dashed rgba(255,255,255,.25)}
+/* ===== Hệ thống Kinh doanh BĐS (sys-bds): nền chuyển tím nhạt → kem, thẻ kính mờ bo lớn, điểm nhấn vàng chanh + đen, thanh menu biểu tượng tròn, chữ Lexend ===== */
+body.sys-bds,.bh,.bm,.rpd,body.auth-bds .auth{--lime:#D9FF00;--coral:#FF6161;--dark:#1F1F1F;--lav:#DCD7F2;--glass:rgba(255,255,255,.36);--glass-2:rgba(255,255,255,.62);
+  --hatch:repeating-linear-gradient(135deg,rgba(31,31,31,.34) 0 1px,transparent 1px 6px)}
+body.sys-bds{--bg:#ECE8E4;--card:#F7F5F0;--brand:#1F1F1F;--brand-2:#000;--brand-soft:rgba(31,31,31,.08);--slate:#1F1F1F;--slate-2:#000;--slate-3:#8F8C95;
+  --ink:#1F1F1F;--ink-2:#45434A;--muted:#6B6972;--line:rgba(31,31,31,.1);--soft:rgba(255,255,255,.5);--yellow:#F2C230;--yellow-soft:#FFF0BF;--red:#D8393B;--red-soft:#FFDCD9;
+  --cyan:#8F86C9;--cyan-soft:#E6E2F6;--green:#9BB800;--green-soft:#EAFB9C;--radius:24px;--shadow:none;
+  font-family:'Lexend',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;font-size:13.5px;letter-spacing:-.01em;font-feature-settings:normal;
+  background:linear-gradient(115deg,#EDE8FB 0%,#ECE9E8 34%,#EDE8DA 68%,#F0E5B6 100%) fixed}
+body.sys-bds ::selection{background:var(--lime);color:var(--dark)}
+/* Thanh menu */
+body.sys-bds .sidebar{background:#F3F0EC;border:0;box-shadow:none}
+body.sys-bds .logo{border-bottom-color:var(--line)}
+body.sys-bds .nav:hover{background:var(--glass-2)}
+body.sys-bds .nav.active{background:var(--dark);color:#fff;border-color:transparent;box-shadow:none}
+body.sys-bds .nav.active svg{color:#fff}
+body.sys-bds .nav-switch{margin-top:10px;border:1px dashed rgba(31,31,31,.3)}
 @media(min-width:1025px){
-  body.sys-bds .app{padding:28px;gap:0}
-  body.sys-bds .sidebar{width:92px;padding:24px 0;align-items:center;border-radius:30px 0 0 30px;top:28px;height:calc(100vh - 56px)}
-  body.sys-bds .logo{padding:0 0 22px;margin-bottom:14px;justify-content:center;border-bottom:0}
+  body.sys-bds .app{padding:22px 24px 28px 14px;gap:14px}
+  body.sys-bds .sidebar{background:transparent;width:68px;padding:4px 0;align-items:center;border-radius:0;top:22px;height:calc(100vh - 44px);scrollbar-width:none}
+  body.sys-bds .logo{padding:0;margin:0 0 16px;justify-content:center;border-bottom:0}
+  body.sys-bds .logo .brand-logo{border-radius:50%}
   body.sys-bds .logo>div,body.sys-bds .nav-group,body.sys-bds .nav span,body.sys-bds .sidebar .ver,body.sys-bds #refreshDataBtn{display:none!important}
-  body.sys-bds #nav{display:flex;flex-direction:column;align-items:center;gap:8px}
-  body.sys-bds .nav{width:54px;height:54px;padding:0;justify-content:center;border-radius:16px}
-  body.sys-bds .nav svg{width:23px;height:23px}
-  body.sys-bds .main{background:#fff;border-radius:0 30px 30px 0;padding:26px 34px 34px;gap:26px;min-height:calc(100vh - 56px)}
+  body.sys-bds #nav{display:flex;flex-direction:column;align-items:center;gap:7px}
+  body.sys-bds .nav{width:44px;height:44px;padding:0;margin:0;justify-content:center;border-radius:50%;background:var(--glass)}
+  body.sys-bds .nav:hover{background:#fff}
+  body.sys-bds .nav.active{background:var(--dark)}
+  body.sys-bds .nav svg{width:19px;height:19px;color:var(--ink-2)}
+  body.sys-bds .main{gap:18px}
 }
+/* Thanh trên */
 body.sys-bds #globalSearchBox{display:none!important}
-body.sys-bds .topbar{background:transparent;box-shadow:none;padding:0;border:0}
-body.sys-bds .topbar h1{color:var(--bh-ink);font-size:27px;font-weight:800}
-body.sys-bds .card{background:var(--bh-soft);box-shadow:none;border:0;border-radius:24px}
-body.sys-bds .card .card{background:#fff}
-body.sys-bds .tabs{display:inline-flex;gap:4px;background:var(--bh-soft);border:0;border-radius:14px;padding:5px;margin-bottom:18px;max-width:100%}
-body.sys-bds .card .tabs{background:#fff}
-body.sys-bds .tab{border:0;border-radius:10px;margin:0;padding:9px 16px;color:var(--bh-ink);font-weight:600}
-body.sys-bds .tab.active{background:#fff;color:var(--bh-p);box-shadow:0 2px 8px rgba(16,24,40,.08)}
-body.sys-bds .card .tab.active{background:var(--bh-soft)}
-body.sys-bds .t tbody tr:hover td{background:rgba(91,79,224,.04)}
-body.sys-bds .btn:not(.ghost):not(.red):not(.yellow){background:var(--bh-p)}
+body.sys-bds .topbar{background:transparent;box-shadow:none;padding:2px 4px;border:0;gap:12px}
+body.sys-bds .topbar h1{font-size:25px;font-weight:400;letter-spacing:-.03em;margin-right:auto}
+body.sys-bds .topbar .icon-btn,body.sys-bds .menu-btn,body.sys-bds .online{background:var(--glass-2);border:0;border-radius:999px}
+body.sys-bds .avatar{background:var(--dark)!important;font-weight:500}
+body.sys-bds .av,body.sys-bds .on-av{filter:saturate(.45);font-weight:500}
+body.sys-bds .badge-dot{background:var(--coral);color:var(--dark);border-color:#F3F0EC}
+/* Thẻ */
+body.sys-bds .grid{gap:14px}
+body.sys-bds .card{background:var(--glass);box-shadow:none;border:0;border-radius:24px}
+body.sys-bds .card .card{background:var(--glass-2)}
+body.sys-bds .card-head h2,body.sys-bds .modal-h h3{font-weight:500;letter-spacing:-.02em}
+body.sys-bds .stat{flex-direction:row-reverse;justify-content:space-between;align-items:flex-start;gap:12px;padding:18px 18px 18px 22px;min-height:132px}
+body.sys-bds .stat .lbl{color:var(--ink);font-size:13px;font-weight:500}
+body.sys-bds .stat .val{font-size:29px;font-weight:300;letter-spacing:-.04em;margin-top:18px}
+body.sys-bds .stat .ic{width:42px;height:42px}body.sys-bds .stat .ic svg{width:19px;height:19px}
+body.sys-bds .ic.blue{background:#fff;color:var(--dark)}body.sys-bds .ic.yellow{background:var(--lav);color:var(--dark)}body.sys-bds .ic.slate{background:var(--dark);color:#fff}
+body.sys-bds .ic.green{background:var(--lime);color:var(--dark)}body.sys-bds .ic.red{background:var(--coral);color:var(--dark)}
+/* Bảng */
+body.sys-bds table.t{font-size:13px}
+body.sys-bds table.t th{background:#F0EDE9;font-weight:400;font-size:12px;border-bottom:0}
+body.sys-bds table.t th:first-child{border-radius:14px 0 0 14px}body.sys-bds table.t th:last-child{border-radius:0 14px 14px 0}
+body.sys-bds table.t td b{font-weight:500}
+body.sys-bds table.t tbody tr:hover,body.sys-bds .t tbody tr:hover td{background:rgba(255,255,255,.4)}
+body.sys-bds table.t tfoot td{background:#F0EDE9;border-top:0;font-weight:500}
+body.sys-bds .bar{background:rgba(31,31,31,.1)}
+/* Nhãn trạng thái */
+body.sys-bds .chip{font-weight:500;padding:5px 12px;color:var(--dark)}
+body.sys-bds .chip.green{background:var(--lime)}body.sys-bds .chip.yellow{background:#FFE48A}body.sys-bds .chip.cyan{background:var(--lav)}
+body.sys-bds .chip.slate{background:rgba(31,31,31,.09)}body.sys-bds .chip.dark{background:var(--dark);color:#fff}body.sys-bds .chip.white{background:#fff}body.sys-bds .bd-kv .chip{display:inline-flex;color:var(--dark);margin:2px 0 0}body.sys-bds .bd-kv .chip.dark{color:#fff}body.sys-bds .chip.red{background:#FFB3AE}
+body.sys-bds .green-t{color:#5B6E00}
+/* Nút, ô nhập, thẻ chuyển */
+body.sys-bds .btn{border-radius:999px;font-weight:500;padding:0 20px;box-shadow:none}
+body.sys-bds .btn.sm{padding:0 14px}
+body.sys-bds .btn.ghost,body.sys-bds .btn.white{background:var(--glass-2);border:0;color:var(--dark)}
+body.sys-bds .btn.ghost:hover,body.sys-bds .btn.white:hover{background:#fff}
+body.sys-bds .btn.yellow{background:var(--lime);color:var(--dark)}body.sys-bds .btn.yellow:hover{background:#CBEF00}
+body.sys-bds .btn.red{background:var(--coral);color:var(--dark)}body.sys-bds .btn.red:hover{background:#F55050}
+body.sys-bds .field{font-weight:400}
+body.sys-bds .field input:not([type=checkbox]),body.sys-bds .field select,body.sys-bds .select{border:1px solid transparent;background-color:var(--glass-2);border-radius:999px;height:42px;padding:0 16px;font-weight:400;font-size:13.5px}
+body.sys-bds .field textarea{border:1px solid transparent;background:var(--glass-2);border-radius:18px;padding:12px 16px;font-weight:400}
+body.sys-bds .field input:focus,body.sys-bds .field select:focus,body.sys-bds .field textarea:focus,body.sys-bds .select:focus{border-color:var(--dark);background-color:#fff;box-shadow:0 0 0 3px rgba(217,255,0,.45)}
+body.sys-bds .field input:disabled,body.sys-bds .field select:disabled,body.sys-bds input[readonly].bd-auto{background:rgba(31,31,31,.05);color:var(--muted)}
+body.sys-bds .bd-plan input,body.sys-bds .bd-plan select{background:var(--glass-2);border-color:transparent;border-radius:12px}
+body.sys-bds .bd-plan input.bad{border-color:var(--red)}
+body.sys-bds .check{font-weight:400}
+body.sys-bds .tabs{display:inline-flex;gap:4px;background:var(--glass-2);border:0;border-radius:999px;padding:4px;max-width:100%}
+body.sys-bds .tab{border:0;border-radius:999px;margin:0;padding:9px 18px;color:var(--ink-2);font-weight:400}
+body.sys-bds .tab.active{background:var(--dark);color:#fff}
+body.sys-bds .seg{background:var(--glass-2);border-radius:999px}
+body.sys-bds .seg button{border-radius:999px;font-weight:400}
+body.sys-bds .seg button.active{background:var(--dark);color:#fff;box-shadow:none}
+body.sys-bds select{appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231F1F1F' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 14px center!important;background-size:14px!important;padding-right:36px!important;text-overflow:ellipsis}
+/* Cửa sổ, thông báo, tin nhắn */
+body.sys-bds .modal{background:linear-gradient(135deg,#F3F0FA,#F7F4EC 60%,#F6F0D8);border:0;border-radius:28px}
+body.sys-bds .notice{background:var(--glass-2);color:var(--ink)}body.sys-bds .notice.warn{background:#FFF0BF}body.sys-bds .notice.red{background:#FFDCD9}
+body.sys-bds .bd-send{background:var(--glass-2);border-radius:18px}
+body.sys-bds .bd-nt-form{background:var(--glass-2);border-radius:20px}
+body.sys-bds .bd-sec{color:var(--ink);font-weight:500;letter-spacing:0;text-transform:none;font-size:14px}
+body.sys-bds .chat-fab,body.sys-bds .chat-head{background:var(--dark)}body.sys-bds .chat-fab{box-shadow:0 10px 24px rgba(31,31,31,.25)}
+body.sys-bds .toast.success,body.sys-bds .busy .box{background:var(--dark)}
+/* Bảng hàng */
+.bd-u{border-radius:14px;padding:8px 12px}
+.bd-u.s-AVAILABLE,.bd-legend .s-AVAILABLE{background:#fff;border-color:rgba(31,31,31,.16)}
+.bd-u.s-LOCKED,.bd-legend .s-LOCKED{background:#D8D5D3;border-color:#D8D5D3;color:#4B4950}
+.bd-u.s-DEPOSITED,.bd-legend .s-DEPOSITED{background:#DCD7F2;border-color:#DCD7F2}
+.bd-u.s-CONTRACTED,.bd-legend .s-CONTRACTED{background:#D9FF00;border-color:#D9FF00}
+.bd-u.s-HANDED_OVER,.bd-legend .s-HANDED_OVER{background:#1F1F1F;border-color:#1F1F1F}
+.bd-u.s-LOCKED small,.bd-u.s-DEPOSITED small,.bd-u.s-CONTRACTED small{color:#45434A}
+
 /* Màn đăng nhập khi chọn Kinh doanh BĐS */
-body.auth-bds .auth{background:radial-gradient(900px 500px at 0% 0%,#3B3796 0%,transparent 60%),linear-gradient(150deg,#1D1B5C 0%,#2B2780 100%)}
+body.auth-bds .auth{--brand:#1F1F1F;--brand-2:#000;--slate:#1F1F1F;--ink:#1F1F1F;--muted:#6B6972;font-family:'Lexend',system-ui,sans-serif;
+  background:radial-gradient(520px 420px at 92% 4%,rgba(217,255,0,.75),transparent 70%),linear-gradient(115deg,#E6DFFB 0%,#ECE9E8 40%,#EDE8DA 70%,#F0E5B6 100%)}
+body.auth-bds .auth-card{background:rgba(255,255,255,.72);border:0;border-radius:30px;box-shadow:none}
+body.auth-bds .auth .btn{border-radius:999px;font-weight:500}
+body.auth-bds .auth .field input{border-radius:999px;padding:0 18px;height:46px;border-color:transparent}
+body.auth-bds .auth .seg{border-radius:999px;background:rgba(255,255,255,.7);flex-wrap:nowrap}
+body.auth-bds .auth .seg button{border-radius:999px}
+body.auth-bds .auth .seg button.active{background:#1F1F1F;color:#fff}
 #authTabs button{flex:1;padding:9px 6px;font-size:13px;white-space:nowrap}
 
 /* Trang Tổng quan kinh doanh */
-.bh{display:grid;gap:24px;min-width:0}
-.bh-bar{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
-.bh-pills{display:inline-flex;gap:4px;background:#F5F6FA;border-radius:14px;padding:5px}
-.bh-pills button{border:0;background:transparent;padding:9px 16px;border-radius:10px;font-weight:600;color:#1B1D29;cursor:pointer}
-.bh-pills button.active{background:#fff;color:#5B4FE0;box-shadow:0 2px 8px rgba(16,24,40,.08)}
-.bh-ctl{margin-left:auto;display:flex;gap:10px;flex-wrap:wrap}.bh-ctl .select{min-width:170px}
-.bh-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px}
-.bh-kpi{background:#F5F6FA;border-radius:24px;padding:22px 24px 16px;min-width:0}
-.bh-kt{font-weight:700;color:#1B1D29;font-size:16px}
-.bh-kv{font-size:34px;font-weight:800;letter-spacing:-.5px;margin-top:12px;display:flex;align-items:center;gap:8px;white-space:nowrap}
-.bh-kv.c1{color:#5B4FE0}.bh-kv.c2{color:#E2408F}.bh-kv.c3{color:#3A3F55}.bh-kv.c4{color:#F08A1C}
-.bh-trend{font-size:13px;font-weight:700}.bh-trend.g{color:#1F9D6B}.bh-trend.r{color:#E0443E}
-.bh-kh{color:#7A8096;font-size:12.5px;margin-top:2px;min-height:18px}
-.bh-spark{width:100%;height:66px;display:block;margin-top:8px}
-.bh-row{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:22px}
-.bh-card{background:#F5F6FA;border-radius:24px;padding:22px 26px;min-width:0}
-.bh-head{display:flex;align-items:center;gap:10px;margin-bottom:6px}.bh-head h3{margin:0;font-size:17px;color:#1B1D29}
-.bh-link{margin-left:auto;border:0;background:#fff;color:#5B4FE0;font-weight:600;border-radius:12px;padding:8px 14px;cursor:pointer}
-.bh-sub{color:#7A8096;font-size:12.5px;margin-bottom:12px}
+.bh{display:grid;gap:14px;min-width:0;color:#1F1F1F}
+.bh-bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.bh-pills{display:inline-flex;gap:4px;background:var(--glass);border-radius:999px;padding:4px;max-width:100%;overflow-x:auto;scrollbar-width:none}
+.bh-pills button{border:0;background:transparent;padding:9px 18px;border-radius:999px;color:#45434A;cursor:pointer;white-space:nowrap}
+.bh-pills button.active{background:var(--dark);color:#fff}
+.bh-ctl{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}.bh-ctl .select{min-width:160px}
+.bh-card{background:var(--glass);border-radius:24px;padding:18px 22px 20px;min-width:0;position:relative}
+.bh-hero{display:grid;gap:14px;grid-template-columns:repeat(24,minmax(0,1fr))}
+.bh-goal,.bh-promo{grid-column:span 12}.bh-left{grid-column:span 6;display:grid;gap:14px}.bh-feat{grid-column:span 6}.bh-col{grid-column:span 12}
+.bh-head{display:flex;align-items:center;gap:10px;min-height:40px}.bh-head h3{margin:0 auto 0 0;font-size:13.5px;font-weight:500}
+.bh-go{width:40px;height:40px;border-radius:50%;border:0;background:var(--glass-2);color:#1F1F1F;display:grid;place-items:center;cursor:pointer;flex-shrink:0;transition:background .15s}
+.bh-go:hover{background:#fff}.bh-go svg{width:16px;height:16px}
+.bh-lbl{color:#6B6972;font-size:12.5px}
+.bh-num{font-size:27px;font-weight:300;letter-spacing:-.045em;white-space:nowrap;line-height:1.25}.bh-num i{font-style:normal;color:#77747D;margin-left:5px;font-size:.8em}
+.bh-note{color:#6B6972;font-size:12px}
+/* Mục tiêu thu tiền: thanh vàng chanh = đã thu, gạch chéo = còn phải thu */
+.bh-gn{display:flex;justify-content:space-between;gap:20px;margin-top:20px;padding:0 6px}
+.bh-gn>div:last-child{text-align:right}
+.bh-gb{display:flex;height:30px;margin-top:16px;position:relative}
+.bh-gb span{display:block;min-width:0;border-radius:999px}.bh-gb .p{background:var(--lime)}.bh-gb .r{background:var(--hatch);flex:1}
+.bh-gb b{position:absolute;top:-14px;bottom:0;width:1px;background:#1F1F1F}
+.bh-gb em{position:absolute;left:14px;top:0;line-height:30px;font-style:normal;font-size:12px}
+/* Thẻ nhắc khách hàng */
+.bh-promo{overflow:hidden;display:flex;flex-direction:column;align-items:flex-start}
+.bh-promo>*{position:relative}.bh-promo .bh-ray{position:absolute;right:0;top:0;width:46%;max-width:270px;height:100%;pointer-events:none;-webkit-mask-image:linear-gradient(90deg,transparent,#000 40%);mask-image:linear-gradient(90deg,transparent,#000 40%)}
+.bh-promo h2{font-size:21px;font-weight:300;letter-spacing:-.03em;margin:12px 0 6px;max-width:58%}
+.bh-promo p{margin:0 0 16px;max-width:52%;color:#6B6972;font-size:12.5px;line-height:1.5}
+.bh-promo .btn{margin-top:auto}
+.bh-face{position:absolute!important;border:3px solid #fff;padding:0;border-radius:50%;display:grid;place-items:center;background:#1F1F1F;color:#fff;font-weight:500;cursor:pointer;transition:transform .15s}
+.bh-face:hover{transform:scale(1.08)}
+.bh-face:nth-of-type(1){right:92px;top:44px;width:52px;height:52px;font-size:15px}
+.bh-face:nth-of-type(2){right:26px;top:96px;width:42px;height:42px;font-size:12px;background:#6B6972}
+.bh-face:nth-of-type(3){right:176px;top:24px;width:34px;height:34px;font-size:10px;background:#8F86C9}
+.bh-face:nth-of-type(4){right:180px;top:92px;width:32px;height:32px;font-size:10px;background:#45434A}
+.bh-face:nth-of-type(5){right:112px;top:128px;width:30px;height:30px;font-size:9.5px;background:#77747D}
+/* Thẻ nhỏ có đồng hồ nửa vòng */
+.bh-mini{display:flex;flex-direction:column;padding-bottom:16px}
+.bh-mb{display:flex;justify-content:space-between;align-items:flex-end;gap:8px;margin-top:auto;padding-top:12px}
+.bh-mb>div{min-width:0}.bh-mb .bh-num{font-size:24px}
+.bh-ga{width:112px;flex-shrink:0;display:block}.bh-ga text{font-size:12px;fill:#1F1F1F}
+/* Thẻ dự án nền vàng chanh */
+.bh-feat{background:var(--lime);overflow:hidden;min-height:280px}
+.bh-feat .bh-go{background:rgba(31,31,31,.12)}.bh-feat .bh-go:hover{background:rgba(31,31,31,.2)}
+.bh-feat h2{font-size:21px;font-weight:300;letter-spacing:-.03em;line-height:1.25;margin:14px 0 18px;position:relative;z-index:1;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.bh-feat .bh-lbl,.bh-feat .bh-note{color:#45491F;position:relative;z-index:1}.bh-feat .bh-num{font-size:23px;margin-bottom:10px;position:relative;z-index:1}
+.bh-bld{position:absolute;right:-14px;bottom:0;width:60%;max-width:200px;display:block}
+/* Cột viên nhộng: tiền thu theo kỳ */
+.bh-caps{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;margin-top:18px}
+.bh-cap{display:flex;flex-direction:column;align-items:center;gap:7px;min-width:0}
+.bh-cap>div{width:100%;max-width:30px;height:128px;border-radius:12px;border:1px solid rgba(31,31,31,.2);display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;transition:border-color .15s}
+.bh-cap:hover>div{border-color:#1F1F1F}
+.bh-cap i{display:block;border-radius:11px;background:#B9B6BF}.bh-cap i.m{background:#85828C}.bh-cap i.d{background:#1F1F1F}.bh-cap.now i{background:var(--lime)}
+.bh-cap i.h,.bh-cap.now i.h{background:var(--hatch);border-radius:11px 11px 0 0}
+.bh-cap small{font-size:10.5px;color:#6B6972;white-space:nowrap}
+.bh-key{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:#6B6972;margin-top:12px}
+.bh-key i{display:inline-block;width:18px;height:10px;border-radius:5px;margin-right:6px;vertical-align:-1px;background:#1F1F1F}.bh-key i.h{background:var(--hatch);box-shadow:inset 0 0 0 1px rgba(31,31,31,.2)}.bh-key i.l{background:var(--lime)}
+/* Bộ lọc + danh sách sản phẩm */
+.bh-fl{display:grid;grid-template-columns:minmax(0,1.6fr) repeat(3,minmax(0,1fr)) auto;gap:8px;align-items:center}
+.bh-fl .select{width:100%}
+.bh-t{width:100%;border-collapse:collapse}
+.bh-t th{text-align:left;font-size:12px;color:#6B6972;font-weight:400;padding:14px 12px 8px;white-space:nowrap}
+.bh-t td{padding:9px 12px;font-size:13.5px}.bh-t td b{font-weight:500}
+.bh-t tbody tr{cursor:default;transition:background .15s}.bh-t tbody tr:hover td{background:rgba(255,255,255,.4)}
+.bh-t td:first-child{border-radius:18px 0 0 18px}.bh-t td:last-child{border-radius:0 18px 18px 0}
+.bh-t .num{text-align:right;white-space:nowrap}
+.bh-p{display:flex;align-items:center;gap:14px}.bh-p small{display:block;color:#6B6972;font-size:11.5px;margin-top:3px}
+.bh-p .av{width:36px;height:36px}
+.bh-th{width:78px;height:50px;border-radius:12px;background:#fff;display:block;overflow:hidden;flex-shrink:0;position:relative}.bh-th svg{position:absolute;width:52px;left:14px;top:5px}
+.bh-st{display:inline-block;padding:7px 15px;border-radius:999px;font-size:12px;white-space:nowrap;color:#1F1F1F}
+.bh-st.g{background:var(--lime)}.bh-st.r{background:var(--coral)}.bh-st.p{background:var(--lav)}.bh-st.n{background:#fff}.bh-st.k{background:#1F1F1F;color:#fff}.bh-st.s{background:rgba(31,31,31,.1)}
+.bh-tw{overflow-x:auto;margin:0 -8px}
+/* Tiến độ theo mã SP + hoạt động */
+.bh-row{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:14px}
+.bh-sub{color:#6B6972;font-size:12.5px;margin-bottom:12px}
 .bh-hex{overflow:hidden;padding:4px 0 2px}
 .bh-hrow{display:flex;gap:4px;margin-bottom:-6px}.bh-hrow.odd{margin-left:22px}
-.bh-h{width:40px;height:44px;flex-shrink:0;border:0;cursor:pointer;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);display:grid;place-items:center;font-size:10px;font-weight:600;color:#4B4F66;background:#fff;transition:transform .12s}
+.bh-h{width:40px;height:44px;flex-shrink:0;border:0;cursor:pointer;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);display:grid;place-items:center;font-size:10px;color:#1F1F1F;background:#fff;transition:transform .12s}
 .bh-h:hover{transform:scale(1.12)}
-.bh-h.l1{background:#ECEAFD}.bh-h.l2{background:#D9D5FB}.bh-h.l3{background:#B9B2F6;color:#2C2670}.bh-h.l4{background:#8D82EE;color:#fff}.bh-h.l5{background:#5B4FE0;color:#fff}
-.bh-h.od span{border-bottom:2px solid #E0443E}
-.bh-legend{display:flex;gap:14px;flex-wrap:wrap;font-size:11.5px;color:#7A8096;margin-top:18px}
-.bh-legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px;background:#fff}
-.bh-legend i.l1{background:#ECEAFD}.bh-legend i.l2{background:#D9D5FB}.bh-legend i.l3{background:#B9B2F6}.bh-legend i.l4{background:#8D82EE}.bh-legend i.l5{background:#5B4FE0}.bh-legend i.od{background:#fff;border-bottom:2px solid #E0443E;border-radius:0}
-.bh-act{display:grid;gap:16px;margin-top:10px}
+.bh-h.l1,.bh-legend i.l1{background:#EAE7EE}.bh-h.l2,.bh-legend i.l2{background:#D3D0D9}.bh-h.l3,.bh-legend i.l3{background:#B0ADB8}.bh-h.l4,.bh-legend i.l4{background:#1F1F1F}.bh-h.l4{color:#fff}.bh-h.l5,.bh-legend i.l5{background:var(--lime)}
+.bh-h.od span{border-bottom:2px solid #FF6161}
+.bh-legend{display:flex;gap:14px;flex-wrap:wrap;font-size:11.5px;color:#6B6972;margin-top:18px}
+.bh-legend i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;vertical-align:-1px;background:#fff}
+.bh-legend i.od{background:none;border-bottom:2px solid #FF6161;border-radius:0}
+.bh-act{display:grid;gap:14px;margin-top:10px}
 .bh-a{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:start}
-.bh-a .av{width:38px;height:38px;border-radius:12px}
-.bh-at small{display:block;color:#7A8096;font-size:12px}.bh-at div{color:#1B1D29;font-size:14px;line-height:1.4}
-.bh-a time{color:#7A8096;font-size:12px;white-space:nowrap}
-.bh-t{width:100%;border-collapse:separate;border-spacing:0 8px}
-.bh-t th{text-align:left;font-size:13px;color:#1B1D29;font-weight:600;padding:6px 14px}
-.bh-t td{background:#fff;padding:12px 14px;font-size:14px}
-.bh-t td:first-child{border-radius:14px 0 0 14px}.bh-t td:last-child{border-radius:0 14px 14px 0}
-.bh-t .num{text-align:right}
-.bh-p{display:flex;align-items:center;gap:10px}.bh-p .av{width:34px;height:34px;border-radius:11px}
-.bh-st{display:inline-block;padding:5px 12px;border-radius:10px;font-size:12.5px;font-weight:600;white-space:nowrap}
-.bh-st.g{background:#E4F6EE;color:#1F7A52}.bh-st.r{background:#FDECEC;color:#C2362F}.bh-st.p{background:#EEECFD;color:#4B3FD0}
-@media(max-width:1280px){.bh-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.bh-row{grid-template-columns:1fr}}
-@media(max-width:640px){.bh-kpis{grid-template-columns:1fr}.bh-ctl{margin-left:0;width:100%}.bh-ctl .select{flex:1;min-width:0}.bh-card{padding:18px}.bh-t{min-width:640px}.bh-top{overflow-x:auto}}
+.bh-a .av{width:36px;height:36px}
+.bh-at small{display:block;color:#6B6972;font-size:12px}.bh-at div{font-size:13.5px;line-height:1.4}.bh-at b{font-weight:500}
+.bh-a time{color:#6B6972;font-size:12px;white-space:nowrap}
+@media(max-width:1280px){.bh-goal,.bh-promo,.bh-col{grid-column:1/-1}.bh-left,.bh-feat{grid-column:span 12}.bh-row{grid-template-columns:1fr}}
+@media(max-width:1024px){
+  body.sys-bds .page>.grid:not([class*="g-"]),body.sys-bds #page-bdsHome.page>.grid,.bh{grid-template-columns:minmax(0,1fr)}
+  body.sys-bds .page>.grid>*,body.sys-bds #page-bdsHome>*,.bh-bar>*,.bh-hero>*,.bh-row>*{min-width:0;max-width:100%}
+  body.sys-bds .tabs,.bh-pills{overflow-x:auto;scrollbar-width:none;max-width:100%}
+}
+@media(max-width:760px){
+  .bh-hero{grid-template-columns:minmax(0,1fr)}
+  body.sys-bds .topbar{flex-wrap:nowrap;gap:8px}body.sys-bds .topbar h1{font-size:20px;min-width:0;overflow:hidden;text-overflow:ellipsis}
+  body.sys-bds .topbar>button,body.sys-bds .topbar>div{flex:none}
+}@media(max-width:760px){.bh-left,.bh-feat{grid-column:1/-1}.bh-ctl{margin-left:0;width:100%}.bh-ctl .select{flex:1;min-width:0}.bh-card{padding:16px 16px 18px}
+  .bh-fl{grid-template-columns:1fr 1fr}.bh-fl>:first-child{grid-column:1/-1}.bh-fl .bh-go{display:none}.bh-t{min-width:720px}.bh-num{font-size:23px}
+  .bh-caps{gap:4px}.bh-cap:nth-child(even) small{visibility:hidden}.bh-promo h2{font-size:19px;max-width:62%}.bh-promo p{max-width:60%}.bh-promo .bh-ray{width:178px;height:132px;-webkit-mask-image:radial-gradient(circle at 70% 23%,#000 45%,transparent 78%);mask-image:radial-gradient(circle at 70% 23%,#000 45%,transparent 78%)}.bh-bld{width:46%}
+  .bh-face:nth-of-type(1){right:52px;top:28px}.bh-face:nth-of-type(2){right:16px;top:74px}.bh-face:nth-of-type(n+3){display:none}}
+
+/* Báo cáo BĐS: bỏ nền tối, theo cùng tông sáng */
+.rpd{--d-card:var(--glass);--d-card2:var(--glass-2);--d-line:rgba(31,31,31,.1);--d-tx:#1F1F1F;--d-mu:#6B6972;--d-blue:#1F1F1F;--d-green:#5B6E00;--d-orange:#C2541B;--d-red:#C9302F;background:transparent;padding:0;border-radius:0;box-shadow:none;gap:14px}
+.rpd-crumb span{color:#1F1F1F}.rpd-head h1{font-weight:300;letter-spacing:-.03em}
+.rpd-card,.rpd-kpi{border:0;border-radius:24px}.rpd-card{padding:18px 22px}.rpd-row,.rpd-kpis,.rpd-pane,.rpd-due{gap:14px}
+.rpd-kt{background:none;border:0;padding:18px 20px 8px}.rpd-kf{padding:6px 20px 16px}
+.rpd-kl{font-size:13px;font-weight:500}.rpd-kv{font-family:inherit;font-weight:300;font-size:28px;letter-spacing:-.045em}
+.rpd-t{font-size:13.5px;font-weight:500}.rpd-big{font-weight:300;letter-spacing:-.04em}
+.rpd select,.rpd-sel,.rpd-btn,.rpd-pill,.rpd-q{background-color:var(--glass-2);border:1px solid transparent;border-radius:999px;padding:9px 16px}
+.rpd-btn:hover,.rpd-pill:hover{background:#fff;border-color:transparent}.rpd-q:focus{border-color:#1F1F1F}
+.rpd-tabs{background:var(--glass);border-radius:999px;padding:4px;justify-self:start}.rpd-tabs button{border-radius:999px;padding:9px 18px;font-size:13.5px}
+.rpd-tabs button.on{background:#1F1F1F;color:#fff;font-weight:400}
+.rpd svg line{stroke:rgba(31,31,31,.12)}
+.rpd-tip{background:#1F1F1F;border-color:#1F1F1F;color:#fff;border-radius:14px;box-shadow:none}.rpd-tip .rpd-as{color:#C9C6CF}
+.rpd-ic{border-radius:50%}.rpd-ago:after{background:#B9D900}
+.rpd-t2 th{background:#F0EDE9;border:0;font-weight:400}.rpd-t2 td{border-bottom-color:rgba(31,31,31,.07)}.rpd-t2 b{font-weight:500}
+.rpd-t2 tr:hover td,.rpd-t2 tbody tr:hover td{background:rgba(255,255,255,.4)}.rpd-t2 tfoot td{background:#F0EDE9}
+.rpd-t2 th.sorted .rpd-sa{color:#1F1F1F}
+.rpd-co{border-left:0;background:var(--glass-2);border-radius:999px;padding:4px 12px}
+.rpd-st{border:0;border-radius:999px;padding:6px 13px;font-size:12px}
+.rpd-st.ok{background:var(--lime);color:#1F1F1F}.rpd-st.late{background:var(--coral);color:#1F1F1F}.rpd-st.soon{background:#FFE48A;color:#1F1F1F}.rpd-st.norm{background:var(--lav);color:#1F1F1F}
+.rpd-bar{background:rgba(31,31,31,.12)}.rpd-bar i{background:#1F1F1F}
+.rpd-dt{border:0;border-radius:24px;padding:20px 24px}.rpd-dt.soon{background:var(--lime)}.rpd-dt.late{background:var(--coral)}
+.rpd-dt .n{font-weight:300;letter-spacing:-.04em}.rpd-dt.soon .n,.rpd-dt.late .n,.rpd-dt .s{color:#1F1F1F}
+.rpd-o{color:#9A4A00}.rpd-r{color:#B92625}.rpd-chip{background:#1F1F1F;color:#fff;border-color:#1F1F1F}
+.rpd-sk{background:linear-gradient(90deg,rgba(255,255,255,.3) 25%,rgba(255,255,255,.65) 50%,rgba(255,255,255,.3) 75%);background-size:200% 100%}
+.rpd-live i{background:#9BB800}.rpd-kpi:hover{border-color:transparent}
+
+/* App BĐS di động: cùng bảng màu */
+body.bm-app,body.bm-solo{background:linear-gradient(115deg,#EDE8FB 0%,#ECE9E8 34%,#EDE8DA 68%,#F0E5B6 100%) fixed}
+.bm{--b:#1F1F1F;--b2:#000;--bs:#EDEAF3;--g:#5B6E00;--r:#C9302F;--a:#B97A00;--tx:#1F1F1F;--mu:#6B6972;--ln:rgba(31,31,31,.08);
+  background:linear-gradient(150deg,#EFEBFA 0%,#F0EDE8 45%,#F3ECD0 100%);font-family:'Lexend',system-ui,sans-serif;letter-spacing:-.01em;box-shadow:none}
+.bm-hero{background:var(--lime);color:#1F1F1F;box-shadow:none}
+.bm-hero>b,.bm-total>b,.bm-wal>b{font-weight:300;letter-spacing:-.05em}
+.bm-hero-t em{background:rgba(31,31,31,.1)}.bm-hero-bar{background:rgba(31,31,31,.16)}.bm-hero-bar i{background:#1F1F1F}
+.bm-hero-btns button,.bm-btn{border-radius:999px;font-weight:500}.bm-hero-btns .w{background:#1F1F1F;color:#fff}.bm-hero-btns .gl{background:rgba(31,31,31,.1);color:#1F1F1F;box-shadow:none}
+.bm-card,.bm-ins,.bm-wal{border:0;border-radius:24px;background:rgba(255,255,255,.62);box-shadow:none}
+.bm-sec h3{font-weight:500}.bm-qa span,.bm-acts button>span{border-radius:50%;border:0;box-shadow:none;background:rgba(255,255,255,.75)}
+.bm-ii.red{background:#FFB3AE;color:#1F1F1F}.bm-ii.green{background:var(--lime);color:#1F1F1F}.bm-ii.amber{background:#FFE48A;color:#1F1F1F}
+.bm-qa .violet{color:#1F1F1F}.bm-ib,.bm-proj{box-shadow:none}
+.bm-seg{background:rgba(255,255,255,.55);border-radius:999px}.bm-seg button{border-radius:999px}.bm-seg button.on{background:#1F1F1F;color:#fff;font-weight:500;box-shadow:none}
+.bm-bars .tr{background:none;box-shadow:inset 0 0 0 1px rgba(31,31,31,.18);border-radius:12px}.bm-bars .tr i{background:#8F8C95;border-radius:12px}.bm-bars button.on .tr i{background:var(--lime)}
+.bm-acts button.on>span{box-shadow:none}.bm-acts em{background:var(--coral);color:#1F1F1F;border-color:#F0EDE8}
+.bm-search{border:0;border-radius:999px;background:rgba(255,255,255,.7)}.bm-search:focus-within{box-shadow:0 0 0 2px #1F1F1F}
+.bm-nav{background:rgba(247,244,238,.94);border-top:0}.bm-nav button{color:#77747D}.bm-nav button.on svg{fill:var(--lime)}
+.bm-sbox{background:#F7F4EE}.bm-opt{background:#fff}.bm-prog,.bm-opt.on,.bm-tip{background:rgba(255,255,255,.7)}
+.bm-sk{background:linear-gradient(90deg,rgba(255,255,255,.35) 0%,rgba(255,255,255,.75) 40%,rgba(255,255,255,.35) 80%);background-size:200% 100%}
+body.bm-solo .auth{background:radial-gradient(380px 300px at 95% 0%,#D9FF00,transparent 72%),linear-gradient(150deg,#E6DFFB 0%,#ECE9E8 45%,#F0E5B6 100%)}
+body.bm-solo .auth::before{color:#1F1F1F;font:300 28px/1.25 Lexend,system-ui,sans-serif}
+body.bm-solo .auth-card{font-family:Lexend,system-ui,sans-serif}
+body.bm-solo .auth .btn{background:#1F1F1F;border-color:#1F1F1F;border-radius:999px;box-shadow:none}
+body.bm-solo .auth .btn.ghost{background:#EDEAF3;color:#1F1F1F}
+body.bm-solo .auth input:focus{border-color:#1F1F1F;box-shadow:0 0 0 3px rgba(217,255,0,.5)}
+body.bm-solo .auth a{color:#1F1F1F}
+@media print{body.sys-bds{background:#fff}body.sys-bds .card,.bh-card{background:#fff}}
 </style>
 
   
@@ -1733,7 +1921,7 @@ body.auth-bds .auth{background:radial-gradient(900px 500px at 0% 0%,#3B3796 0%,t
     </section>
 
     <!-- ===================== KINH DOANH BĐS: BÁO CÁO BIỂU ĐỒ ===================== -->
-    <!-- ===================== KINH DOANH BĐS: TỔNG QUAN (mẫu Contracts dashboard) ===================== -->
+    <!-- ===================== KINH DOANH BĐS: TỔNG QUAN ===================== -->
     <section class="page hidden" id="page-bdsHome">
       <div class="bh">
         <div class="bh-bar no-print">
@@ -1741,12 +1929,26 @@ body.auth-bds .auth{background:radial-gradient(900px 500px at 0% 0%,#3B3796 0%,t
           <div class="bh-ctl"><select id="bhSchool" class="select filter-school-req bds-school" aria-label="Dự án"></select>
             <select id="bhPeriod" class="select" aria-label="Kỳ"><option value="30">30 ngày qua</option><option value="90">90 ngày qua</option><option value="365">12 tháng qua</option></select></div>
         </div>
-        <div class="bh-kpis" id="bhKpis"></div>
-        <div class="bh-row">
-          <div class="bh-card"><div class="bh-head"><h3>Tiến độ thanh toán theo mã SP</h3><button class="bh-link" type="button" onclick="go('bdsFinance')">Xem tất cả</button></div><div class="bh-sub" id="bhHexSub"></div><div class="bh-hex" id="bhHex"></div></div>
-          <div class="bh-card"><div class="bh-head"><h3>Hoạt động gần đây</h3><button class="bh-link" type="button" onclick="go('bdsDeals')">Xem tất cả</button></div><div class="bh-act" id="bhAct"><div class="muted small">Đang tải…</div></div></div>
+        <div class="bh-hero">
+          <div class="bh-card bh-goal" id="bhGoal"><div class="muted small">Đang tải…</div></div>
+          <div class="bh-card bh-promo" id="bhPromo"></div>
+          <div class="bh-left"><div class="bh-card bh-mini" id="bhNew"></div><div class="bh-card bh-mini" id="bhDebt"></div></div>
+          <div class="bh-card bh-feat" id="bhFeat"></div>
+          <div class="bh-card bh-col" id="bhCash"></div>
         </div>
-        <div class="bh-card"><div class="bh-head"><h3>Nhân viên kinh doanh</h3><button class="bh-link" type="button" onclick="go('bdsContracts')">Xem tất cả</button></div><div class="bh-top" id="bhTop"></div></div>
+        <div class="bh-fl no-print">
+          <input id="bhQ" class="select" type="search" placeholder="Tìm mã SP, khách hàng, SĐT…" aria-label="Tìm sản phẩm" autocomplete="off">
+          <select id="bhBlk" class="select" aria-label="Tòa nhà"></select>
+          <select id="bhTyp" class="select" aria-label="Loại sản phẩm"></select>
+          <select id="bhSta" class="select" aria-label="Trạng thái"></select>
+          <button class="bh-go" type="button" title="Mở Dự án &amp; sản phẩm" aria-label="Mở Dự án &amp; sản phẩm" onclick="go('bdsUnits')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 18 18 6M8 6h10v10"/></svg></button>
+        </div>
+        <div class="bh-card" style="padding-top:6px"><div class="bh-tw" id="bhList"></div></div>
+        <div class="bh-row">
+          <div class="bh-card"><div class="bh-head"><h3>Tiến độ thanh toán theo mã SP</h3><button class="btn ghost sm" type="button" onclick="go('bdsFinance')">Xem tất cả</button></div><div class="bh-sub" id="bhHexSub"></div><div class="bh-hex" id="bhHex"></div></div>
+          <div class="bh-card"><div class="bh-head"><h3>Hoạt động gần đây</h3><button class="btn ghost sm" type="button" onclick="go('bdsDeals')">Xem tất cả</button></div><div class="bh-act" id="bhAct"><div class="muted small">Đang tải…</div></div></div>
+        </div>
+        <div class="bh-card"><div class="bh-head"><h3>Nhân viên kinh doanh</h3><button class="btn ghost sm" type="button" onclick="go('bdsContracts')">Xem tất cả</button></div><div class="bh-tw" id="bhTop"></div></div>
       </div>
     </section>
 
@@ -1774,7 +1976,7 @@ body.auth-bds .auth{background:radial-gradient(900px 500px at 0% 0%,#3B3796 0%,t
             <div class="rpd-card">
               <div class="rpd-ch"><div><div class="rpd-t">Doanh thu &amp; thu tiền <span class="rpd-i" title="Giá trị HĐMB ký trong kỳ, chia theo tình trạng thu tiền hiện tại">ⓘ</span></div><div class="rpd-big" id="rpOvTotal"></div></div>
                 <select id="rpRange" class="rpd-sel"><option value="12">12 tháng trong năm</option><option value="6">6 tháng gần nhất</option></select></div>
-              <div class="rpd-legend" id="rpLegend" title="Bấm để ẩn / hiện"><span data-s="paid"><i style="background:#22C55E"></i>Đã thu</span><span data-s="late"><i style="background:#F97316"></i>Quá hạn</span><span data-s="rest"><i style="background:#3B82F6"></i>Còn phải thu (chưa đến hạn)</span><span class="rpd-hint">Bấm cột để lọc theo tháng</span></div>
+              <div class="rpd-legend" id="rpLegend" title="Bấm để ẩn / hiện"><span data-s="paid"><i style="background:#D9FF00"></i>Đã thu</span><span data-s="late"><i style="background:#FF6161"></i>Quá hạn</span><span data-s="rest"><i style="background:#A6A3AE"></i>Còn phải thu (chưa đến hạn)</span><span class="rpd-hint">Bấm cột để lọc theo tháng</span></div>
               <div id="rpTrend" class="rpd-chart"></div>
             </div>
             <div class="rpd-card">
@@ -2462,10 +2664,10 @@ const NAV = [
   {g:'Kinh doanh BĐS'},
   {id:'bdsHome', label:'Tổng quan kinh doanh', cap:'viewSaleUnits'},
   {id:'bdsReport', label:'Báo cáo BĐS', cap:'viewSaleUnits'},
-  {id:'bdsApp', label:'App BĐS (di động)', cap:'viewSaleUnits'},
   {id:'bdsUnits', label:'Dự án & sản phẩm', cap:'viewSaleUnits'},
   {id:'bdsContracts', label:'Đặt cọc & Hợp đồng', cap:['manageSaleContracts', 'viewSaleUnits']},
   {id:'bdsFinance', label:'Kế toán dự án', cap:['manageSaleFinance', 'viewSaleUnits'], hideFor:['SALE_VIEWER']},
+  {id:'bdsApp', label:'App BĐS (di động)', cap:'viewSaleUnits'},
   {id:'bdsNotices', label:'Thông báo', cap:['manageSaleContracts', 'manageSaleFinance', 'viewSaleUnits'], hideFor:['SALE_VIEWER']},
   {id:'bdsDeals', label:'Giao dịch BĐS', cap:['manageSaleDeals', 'viewSaleUnits']},
   {id:'bdsBooks', label:'Quản lý sổ', cap:['manageSaleBooks', 'viewSaleUnits']},
@@ -5487,9 +5689,8 @@ async function bootApp() {
  * Dữ liệu một dự án tải 1 lần (getSaleData) và dùng chung cho cả 3 trang.
  * ===================================================================================== */
 const BDS = {schoolId: '', data: null, genMode: 'GRID', pending: null};
-const BD_STAGE_CHIP = {DEPOSIT: 'yellow', SPA: 'cyan', HANDED_OVER: 'green', TRANSFERRED: 'slate', CANCELLED: 'red'};
-const BD_UNIT_CHIP = {AVAILABLE: 'green', LOCKED: 'slate', DEPOSITED: 'yellow', CONTRACTED: 'cyan', HANDED_OVER: 'slate'};
-const BD_LEGEND = {AVAILABLE: '#F2FBF6', LOCKED: '#EBEFF4', DEPOSITED: '#FDF1D8', CONTRACTED: '#E2F5FA', HANDED_OVER: '#435467'};
+const BD_STAGE_CHIP = {DEPOSIT: 'cyan', SPA: 'green', HANDED_OVER: 'dark', TRANSFERRED: 'slate', CANCELLED: 'red'};
+const BD_UNIT_CHIP = {AVAILABLE: 'white', LOCKED: 'slate', DEPOSITED: 'cyan', CONTRACTED: 'green', HANDED_OVER: 'dark'};
 const fmtD = d => d ? String(d).slice(0, 10).split('-').reverse().join('/') : '';
 function bdC() { return (BDS.data && BDS.data.consts) || {stages: {}, unitStatus: {}, unitTypes: {}, payMethods: {}, receiptKinds: {}, vatRates: [0, 5, 8, 10]}; }
 function bdStageChip(st) { return `<span class="chip ${BD_STAGE_CHIP[st] || 'slate'}">${esc(bdC().stages[st] || st)}</span>`; }
@@ -5809,7 +6010,7 @@ $('bduQuery').addEventListener('input', () => { clearTimeout(bdsRenderGrid.t); b
 function bdsRenderGrid() {
   const d = BDS.data; if (!d) return;
   const C = bdC();
-  $('bduLegend').innerHTML = Object.keys(C.unitStatus).map(k => `<span><i style="background:${BD_LEGEND[k]}"></i>${esc(C.unitStatus[k])} (${num(d.units.filter(u => u.status === k).length)})</span>`).join('');
+  $('bduLegend').innerHTML = Object.keys(C.unitStatus).map(k => `<span><i class="s-${k}"></i>${esc(C.unitStatus[k])} (${num(d.units.filter(u => u.status === k).length)})</span>`).join('');
   if (!d.units.length) {
     $('bduGrid').innerHTML = `<div class="empty">Dự án chưa có sản phẩm.${BOOT.caps.manageSaleUnits ? ' Dùng ô “Tạo danh sách sản phẩm” ở trên để tạo theo tầng hoặc dán danh sách mã.' : ''}</div>`;
     return;
@@ -7225,7 +7426,7 @@ function bdsNtPrint(ids) {
 /* =====================================================================================
  * BÁO CÁO BIỂU ĐỒ KINH DOANH BĐS (getSaleReport): tải 1 lần cho mọi dự án được xem, lọc và vẽ ngay trên trình duyệt.
  * Doanh thu = giá trị HĐMB của khách hàng hiện tại đã ký / đã bàn giao, tính theo ngày ký HĐMB.
- * Công nợ = tiền HĐMB còn phải thu + KP bảo trì còn phải thu. Giao diện tối (.rpd) theo mẫu dashboard.
+ * Công nợ = tiền HĐMB còn phải thu + KP bảo trì còn phải thu. Giao diện .rpd cùng tông với Tổng quan BĐS.
  * ===================================================================================== */
 const RP = {data: null, tab: 'ov', month: '', hide: new Set(), sort: {k: 'risk', d: -1}, q: '', prev: {}};
 const RP_MOTION = !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -7247,7 +7448,7 @@ function rpSkeleton() {
   ['rpTrend', 'rpActivity', 'rpTop'].forEach(id => { if ($(id)) $(id).innerHTML = '<div class="rpd-sk" style="height:' + (id === 'rpTop' ? 220 : 260) + 'px"></div>'; });
 }
 let rpAllAct = false, rpAllTop = false;
-const RP_COLORS = ['#3B82F6', '#22C55E', '#8B5CF6', '#F97316', '#06B6D4', '#EF4444', '#94A3B8', '#EAB308'];
+const RP_COLORS = ['#1F1F1F', '#D9FF00', '#8F86C9', '#FF6161', '#85828C', '#F2C230', '#C5C2CB', '#5B6E00'];
 const RP_KIND = {PERSON: 'Cá nhân', JOINT: 'Đồng sở hữu', ORG: 'Doanh nghiệp'};
 const rpTy = v => new Intl.NumberFormat('vi-VN', {maximumFractionDigits: v && Math.abs(v) < 1e10 ? 2 : 1}).format(v / 1e9);
 const rpPct = (a, b) => b ? new Intl.NumberFormat('vi-VN', {maximumFractionDigits: 1}).format(a / b * 100) + '%' : '0%';
@@ -7324,10 +7525,10 @@ function rpRender() {
   const kpi = (lbl, val, unit, vals, color, foot, i) => `<div class="rpd-kpi" style="--i:${i}"><div class="rpd-kt"><div><div class="rpd-kl">${lbl}</div><div class="rpd-kv">${val}${unit ? '<small>' + unit + '</small>' : ''}</div></div>${spark(vals, color)}</div><div class="rpd-kf">${foot}</div></div>`;
   const paidYear = rcs.filter(r => r.date.slice(0, 4) === (year || r.date.slice(0, 4))), paidPrev = rcs.filter(r => year && r.date.slice(0, 4) === String(Number(year) - 1));
   $('rpKpis').innerHTML = [
-    kpi('Doanh thu BĐS (lũy kế)', cu(sum(upto, 'value'), 'ty', 'k1'), 'tỷ đồng', byM(all, c => c.value), '#3B82F6', dTxt(year ? delta(sum(inYear, 'value'), sum(prevYear, 'value')) : null, year ? '' : 'Mọi năm'), 0),
-    kpi('Sản phẩm đã ký HĐMB', cu(upto.length, 'num', 'k2'), '/ ' + num(units.length) + ' mã SP', byM(all, () => 1), '#8B5CF6', dTxt(year ? delta(inYear.length, prevYear.length) : null, year ? '' : num(projects.length) + ' dự án'), 1),
-    kpi('Tiền đã thu' + (year ? ' trong năm' : ''), cu(sum(paidYear, 'amount'), 'ty', 'k3'), 'tỷ đồng', byM(rcs, r => r.amount), '#F97316', dTxt(year ? delta(sum(paidYear, 'amount'), sum(paidPrev, 'amount')) : null, 'Lũy kế đã thu ' + rpTy(sum(all, 'paid')) + ' tỷ'), 2),
-    kpi('Tỷ lệ bán hàng', cu(units.length ? upto.length / units.length * 100 : 0, 'pct', 'k4'), '', byM(all, () => 1).map((_, i, a) => a.slice(0, i + 1).reduce((t, x) => t + x, 0)), '#22C55E', `<span>Còn trống <b style="color:var(--d-tx)">${num(units.filter(u => u.st === 'AVAILABLE').length)}</b> · đã cọc <b style="color:var(--d-tx)">${num(units.filter(u => u.st === 'DEPOSITED').length)}</b></span>`, 3)
+    kpi('Doanh thu BĐS (lũy kế)', cu(sum(upto, 'value'), 'ty', 'k1'), 'tỷ đồng', byM(all, c => c.value), '#1F1F1F', dTxt(year ? delta(sum(inYear, 'value'), sum(prevYear, 'value')) : null, year ? '' : 'Mọi năm'), 0),
+    kpi('Sản phẩm đã ký HĐMB', cu(upto.length, 'num', 'k2'), '/ ' + num(units.length) + ' mã SP', byM(all, () => 1), '#8F86C9', dTxt(year ? delta(inYear.length, prevYear.length) : null, year ? '' : num(projects.length) + ' dự án'), 1),
+    kpi('Tiền đã thu' + (year ? ' trong năm' : ''), cu(sum(paidYear, 'amount'), 'ty', 'k3'), 'tỷ đồng', byM(rcs, r => r.amount), '#C6EA00', dTxt(year ? delta(sum(paidYear, 'amount'), sum(paidPrev, 'amount')) : null, 'Lũy kế đã thu ' + rpTy(sum(all, 'paid')) + ' tỷ'), 2),
+    kpi('Tỷ lệ bán hàng', cu(units.length ? upto.length / units.length * 100 : 0, 'pct', 'k4'), '', byM(all, () => 1).map((_, i, a) => a.slice(0, i + 1).reduce((t, x) => t + x, 0)), '#85828C', `<span>Còn trống <b style="color:var(--d-tx)">${num(units.filter(u => u.st === 'AVAILABLE').length)}</b> · đã cọc <b style="color:var(--d-tx)">${num(units.filter(u => u.st === 'DEPOSITED').length)}</b></span>`, 3)
   ].join('');
   rpCount($('rpKpis'));
 
@@ -7342,14 +7543,14 @@ function rpRender() {
     const paid = grp.map(l => l.reduce((t, c) => t + Math.min(c.value, c.paid || 0), 0)), late = grp.map(l => sum(l, 'overdue')), rest = grp.map((l, i) => Math.max(0, sum(l, 'value') - paid[i] - late[i]));
     $('rpOvTotal').innerHTML = `<span data-to="${grp.flat().reduce((t, c) => t + c.value, 0)}" data-f="money" data-key="ovTotal"></span>`;
     rpStack($('rpTrend'), mList.map(m => 'T' + Number(m.slice(5)) + (year ? '' : '/' + m.slice(2, 4))), [
-      {k: 'paid', name: 'Đã thu', color: '#22C55E', values: paid}, {k: 'late', name: 'Quá hạn', color: '#F97316', values: late}, {k: 'rest', name: 'Còn phải thu', color: '#3B82F6', values: rest}].filter(x => !RP.hide.has(x.k)),
+      {k: 'paid', name: 'Đã thu', color: '#D9FF00', values: paid}, {k: 'late', name: 'Quá hạn', color: '#FF6161', values: late}, {k: 'rest', name: 'Còn phải thu', color: '#A6A3AE', values: rest}].filter(x => !RP.hide.has(x.k)),
       mList.map((m, i) => 'Tháng ' + Number(m.slice(5)) + '/' + m.slice(0, 4) + ' · ' + num(grp[i].length) + ' HĐMB'), mList);
     rpCount($('rpOvTotal'));
 
     /* ---- Hoạt động gần đây ---- */
     const rcM = RP.month ? rcs.filter(r => r.date.slice(0, 7) === RP.month) : rcs;
-    const acts = inM.filter(c => c.date).map(c => ({d: c.date, ic: '📝', bg: '#2E1F5E', t: 'Ký HĐMB · ' + c.code, s: c.name + ' · ' + rpTy(c.value) + ' tỷ'}))
-      .concat(rcM.map(r => ({d: r.date, ic: '💰', bg: '#0F3B24', t: (d.receiptKinds[r.kind] || 'Thu tiền') + ' · ' + r.code, s: money(r.amount) + ' · ' + rpSchoolName(r.s)})))
+    const acts = inM.filter(c => c.date).map(c => ({d: c.date, ic: '📝', bg: '#DCD7F2', t: 'Ký HĐMB · ' + c.code, s: c.name + ' · ' + rpTy(c.value) + ' tỷ'}))
+      .concat(rcM.map(r => ({d: r.date, ic: '💰', bg: '#D9FF00', t: (d.receiptKinds[r.kind] || 'Thu tiền') + ' · ' + r.code, s: money(r.amount) + ' · ' + rpSchoolName(r.s)})))
       .sort((a, b) => b.d.localeCompare(a.d));
     $('rpActBtn').textContent = rpAllAct ? 'Thu gọn' : 'Xem tất cả';
     $('rpActivity').innerHTML = acts.length ? (rpAllAct ? acts.slice(0, 60) : acts.slice(0, 6)).map((a, i) => `<div class="rpd-ai" style="--i:${i}"><div class="rpd-ic" style="background:${a.bg}">${a.ic}</div>
@@ -7446,7 +7647,7 @@ function rpStack(el, labels, series, tips, keys) {
       tip.classList.remove('hidden');
       tip.style.left = Math.min(Math.max(0, cx - tip.offsetWidth / 2), W - tip.offsetWidth) + 'px';
       tip.style.top = Math.max(0, H - B - (H - T - B) * tot[i] / max - tip.offsetHeight - 10) + 'px';
-      r.setAttribute('fill', 'rgba(255,255,255,.04)');
+      r.setAttribute('fill', 'rgba(31,31,31,.05)');
       el.classList.add('hov'); el.querySelectorAll('.rp-colg').forEach(g => g.classList.toggle('on', g.dataset.i === r.dataset.i));
     });
     r.addEventListener('mouseleave', () => { tip.classList.add('hidden'); r.setAttribute('fill', 'transparent'); el.classList.remove('hov'); });
@@ -7472,7 +7673,7 @@ function rpDonut(el, items, center, sub, fmt) {
   if (!total) { el.innerHTML = '<div class="empty">Chưa có dữ liệu.</div>'; return; }
   const r = 66, C = 2 * Math.PI * r; let off = 0;
   const segs = items.map((x, i) => { const len = C * x.v / total, s = `<circle cx="85" cy="85" r="${r}" fill="none" stroke="${RP_COLORS[i % RP_COLORS.length]}" stroke-width="22" stroke-dasharray="${Math.max(0, len - 2)} ${C - len + 2}" stroke-dashoffset="${-off}" transform="rotate(-90 85 85)" class="rp-seg" style="--i:${i}"><title>${esc(x.label)}: ${fmt(x.v)} (${rpPct(x.v, total)})</title></circle>`; off += len; return s; }).join('');
-  el.innerHTML = `<div class="rp-donut"><svg viewBox="0 0 170 170" width="170" height="170"><circle cx="85" cy="85" r="${r}" fill="none" stroke="#24262B" stroke-width="22"/>${segs}<text x="85" y="86" text-anchor="middle" class="rp-dc">${esc(center)}</text><text x="85" y="106" text-anchor="middle" class="rp-dsub">${esc(sub)}</text></svg>
+  el.innerHTML = `<div class="rp-donut"><svg viewBox="0 0 170 170" width="170" height="170"><circle cx="85" cy="85" r="${r}" fill="none" stroke="rgba(31,31,31,.08)" stroke-width="22"/>${segs}<text x="85" y="86" text-anchor="middle" class="rp-dc">${esc(center)}</text><text x="85" y="106" text-anchor="middle" class="rp-dsub">${esc(sub)}</text></svg>
     <ul class="rp-legend">${items.map((x, i) => `<li style="--i:${i}"><i style="background:${RP_COLORS[i % RP_COLORS.length]}"></i><span>${esc(x.label)}</span><b>${rpPct(x.v, total)}</b></li>`).join('')}</ul></div>`;
 }
 
@@ -7480,8 +7681,8 @@ function rpDonut(el, items, center, sub, fmt) {
    Giao diện kiểu ứng dụng điện thoại, chỉ đọc: Tổng quan · Phân tích · Hợp đồng · Cá nhân. Dữ liệu: getSaleReport. */
 LOADERS.bdsApp = () => bmLoad();
 const BM = {data: null, tab: 'home', s: '', per: 'month', f: 'all', sort: 'debt', q: '', show: 30, at: null, bar: -1, prev: {}};
-const BM_UNIT_ST = {AVAILABLE: ['Đang mở bán', '#22C55E'], DEPOSITED: ['Đã đặt cọc', '#F59E0B'], CONTRACTED: ['Đã ký HĐMB', '#2563EB'], HANDED_OVER: ['Đã bàn giao', '#7C3AED'], LOCKED: ['Khóa bán', '#94A3B8']};
-const BM_KIND_C = {DEPOSIT: '#F59E0B', INSTALLMENT: '#2563EB', MAINTENANCE: '#14B8A6', INTEREST: '#EF4444', OTHER: '#94A3B8'};
+const BM_UNIT_ST = {AVAILABLE: ['Đang mở bán', '#C5C2CB'], DEPOSITED: ['Đã đặt cọc', '#8F86C9'], CONTRACTED: ['Đã ký HĐMB', '#C6EA00'], HANDED_OVER: ['Đã bàn giao', '#1F1F1F'], LOCKED: ['Khóa bán', '#94A3B8']};
+const BM_KIND_C = {DEPOSIT: '#8F86C9', INSTALLMENT: '#1F1F1F', MAINTENANCE: '#B97A00', INTEREST: '#D8393B', OTHER: '#94A3B8'};
 const BM_I = {
   home: '<path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/>',
   chart: '<rect x="4" y="11" width="4" height="9" rx="1.2"/><rect x="10" y="5" width="4" height="15" rx="1.2"/><rect x="16" y="8" width="4" height="12" rx="1.2"/>',
@@ -7571,7 +7772,7 @@ function bmHome() {
     <div class="bm-qa">${[['alert', 'Quá hạn', "bmGo('contracts','late')", 'red'], ['clock', 'Sắp đến hạn', "bmGo('contracts','soon')", 'amber'], ['build', 'Dự án', 'bmPickProject()', 'green'], ['full', 'Bản đầy đủ', "bmOpenFull()", 'violet']]
       .map(([ic, l, fn, c]) => `<button type="button" onclick="${fn}"><span class="${c}">${bmIc(ic)}</span>${l}</button>`).join('')}</div>
     <div class="bm-sec"><h3>Tiền về gần đây</h3><button type="button" onclick="bmGo('analytics')">Phân tích</button></div>
-    <div class="bm-card bm-list">${recent.length ? recent.map((r, i) => { const c = byCode[r.s + '|' + r.code]; return `<div class="bm-tx" style="--i:${i}"><span class="bm-txi" style="color:${BM_KIND_C[r.kind] || '#2563EB'};background:${(BM_KIND_C[r.kind] || '#2563EB')}14">${bmIc('cash')}</span>
+    <div class="bm-card bm-list">${recent.length ? recent.map((r, i) => { const c = byCode[r.s + '|' + r.code]; return `<div class="bm-tx" style="--i:${i}"><span class="bm-txi" style="color:${BM_KIND_C[r.kind] || '#1F1F1F'};background:${(BM_KIND_C[r.kind] || '#1F1F1F')}14">${bmIc('cash')}</span>
       <div><b>${esc(c ? c.name : r.code)}</b><small>${esc(r.code)} · ${esc(BM.data.receiptKinds[r.kind] || r.kind)} · ${fmtD(r.date)}</small></div><em class="g">+${bmTy(r.amount)}</em></div>`; }).join('') : '<div class="bm-empty">Chưa có phiếu thu</div>'}</div>`;
 }
 /* ---------------- Tab 2: Phân tích ---------------- */
@@ -7621,7 +7822,7 @@ function bmAnalytics() {
     <div class="bm-sec"><h3>Tình trạng sản phẩm</h3><small>Đã bán ${num(sold)}/${num(units.length)} · ${bmPct(sold, units.length)}</small></div>
     <div class="bm-card">${units.length ? `<div class="bm-stack">${Object.keys(BM_UNIT_ST).filter(k => ust[k]).map(k => `<i style="flex:${ust[k]};background:${BM_UNIT_ST[k][1]}"></i>`).join('')}</div>` +
       Object.keys(BM_UNIT_ST).filter(k => ust[k]).map(k => `<div class="bm-row"><i style="background:${BM_UNIT_ST[k][1]}"></i><span>${BM_UNIT_ST[k][0]}</span><b>${num(ust[k])}</b><em>${bmPct(ust[k], units.length)}</em></div>`).join('') : '<div class="bm-empty">Chưa có sản phẩm</div>'}</div>
-    ${proj.length ? `<div class="bm-sec"><h3>Theo dự án</h3><small>Giá trị HĐMB · đã thu</small></div><div class="bm-card">${proj.map((p, i) => `<div class="bm-bk" style="--i:${i}"><div><i style="background:#2563EB"></i><span>${esc(p.n)}</span><b>${bmTy(p.v)} ₫</b><em>${bmPct(p.p, p.v)}</em></div><span class="pb"><i style="width:${(p.p / p.v * 100).toFixed(1)}%;background:#2563EB"></i></span></div>`).join('')}</div>` : ''}`;
+    ${proj.length ? `<div class="bm-sec"><h3>Theo dự án</h3><small>Giá trị HĐMB · đã thu</small></div><div class="bm-card">${proj.map((p, i) => `<div class="bm-bk" style="--i:${i}"><div><i style="background:#1F1F1F"></i><span>${esc(p.n)}</span><b>${bmTy(p.v)} ₫</b><em>${bmPct(p.p, p.v)}</em></div><span class="pb"><i style="width:${(p.p / p.v * 100).toFixed(1)}%;background:#1F1F1F"></i></span></div>`).join('')}</div>` : ''}`;
 }
 /* ---------------- Tab 3: Hợp đồng ---------------- */
 function bmFilter(C) {
@@ -8068,60 +8269,141 @@ async function bhLoadAct(force) {
   if (sid !== BDS.schoolId) return;
   bhRenderAct(); bhRenderTop();
 }
-/** Đường cong mượt + cột nhỏ phía dưới (giống thẻ số liệu của mẫu). */
-function bhSpark(vals, color) {
-  const W = 240, H = 46, n = vals.length, max = Math.max(1, ...vals), x = i => n < 2 ? W / 2 : i * W / (n - 1), y = v => 6 + (H - 14) * (1 - v / max);
-  let d = `M${x(0)},${y(vals[0])}`;
-  for (let i = 0; i < n - 1; i++) { const x0 = x(i), x1 = x(i + 1), m = (x0 + x1) / 2; d += ` C${m},${y(vals[i])} ${m},${y(vals[i + 1])} ${x1},${y(vals[i + 1])}`; }
-  const bw = W / (n * 1.6);
-  const bars = vals.map((v, i) => { const h = 3 + 16 * v / max; return `<rect x="${(x(i) - bw / 2).toFixed(1)}" y="${(H + 22 - h).toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="${(bw / 2).toFixed(1)}" fill="${color}" opacity="${v ? .35 : .15}"/>`; }).join('');
-  return `<svg viewBox="-4 0 ${W + 8} ${H + 24}" preserveAspectRatio="none" class="bh-spark">${bars}<path d="${d}" fill="none" stroke="${color}" stroke-width="2.2" stroke-linecap="round"/></svg>`;
+const BH_ARROW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 18 18 6M8 6h10v10"/></svg>';
+const bhCan = id => navAllowed(NAV.find(n => n.id === id) || {});
+const bhGo = (id, label) => bhCan(id) ? `<button class="bh-go" type="button" title="${label}" aria-label="${label}" onclick="go('${id}')">${BH_ARROW}</button>` : '';
+/** Đồng hồ nửa vòng: phần đậm = tỷ lệ r (0–1), phần còn lại là các vạch xám. */
+function bhGauge(r, color, text, tip) {
+  r = Math.max(0, Math.min(1, r || 0));
+  const cx = 60, cy = 60, at = (a, d) => (cx - d * Math.cos(a)).toFixed(1) + ' ' + (cy - d * Math.sin(a)).toFixed(1), end = Math.PI * r;
+  let s = '';
+  for (let i = 0; i <= 28; i++) { const a = Math.PI * i / 28; if (a > end + .02) s += `<path d="M${at(a, 36)}L${at(a, 55)}" stroke="#A6A3AB" stroke-width="1"/>`; }
+  if (r > 0) s += `<path d="M${at(0, 55)}A55 55 0 0 1 ${at(end, 55)}L${at(end, 34)}A34 34 0 0 0 ${at(0, 34)}Z" fill="${color}" stroke="${color}" stroke-width="3" stroke-linejoin="round"/>`;
+  return `<svg class="bh-ga" viewBox="2 2 116 62" role="img" aria-label="${esc(tip)}"><title>${esc(tip)}</title>${s}<text x="60" y="60" text-anchor="middle">${esc(text)}</text></svg>`;
 }
-function bhTrend(cur, prev, goodUp) {
-  if (!prev && !cur) return '';
-  const pct = prev ? Math.round((cur - prev) / prev * 100) : 100, up = pct >= 0, good = goodUp ? up : !up;
-  return `<span class="bh-trend ${good ? 'g' : 'r'}">${up ? '↗' : '↘'} ${Math.abs(pct)}%</span>`;
+/** Hình tòa nhà vẽ bằng SVG (không cần tải ảnh). */
+function bhBuilding(cls, floors) {
+  const F = floors || 9, faces = [[[14, 52], [92, 8], 5, .82], [[92, 8], [196, 46], 7, 1]], B = 230;
+  let s = '';
+  faces.forEach(([a, b, cols, k], fi) => {
+    const pt = (u, v) => { const x = a[0] + (b[0] - a[0]) * u, y = a[1] + (b[1] - a[1]) * u; return x.toFixed(1) + ',' + (y + (B - y) * v).toFixed(1); };
+    const q = (u0, u1, v0, v1, c) => `<polygon points="${pt(u0, v0)} ${pt(u1, v0)} ${pt(u1, v1)} ${pt(u0, v1)}" fill="${c}"/>`;
+    s += q(0, 1, 0, 1, fi ? '#33353B' : '#24262B');
+    for (let f = 0; f < F; f++) {
+      const v = f / F, h = 1 / F;
+      for (let c = 0; c < cols; c++) { const n = (f * 7 + c * 5 + fi * 3) % 11; s += q((c + .08) / cols, (c + .92) / cols, v + h * .3, v + h * .92, n === 0 || n === 4 ? '#FFD88A' : n % 3 ? '#4C5058' : '#6F747E'); }
+      s += q(0, 1, v, v + h * .2, fi ? '#E9E6E1' : '#BDBAB6');
+    }
+  });
+  return `<svg class="${cls || ''}" viewBox="0 0 200 230" aria-hidden="true">${s}</svg>`;
+}
+function bhRays() {
+  let s = ''; const cx = 190, cy = 46;
+  for (let i = 0; i < 56; i++) { const a = i * Math.PI / 28, w = .021, r = 235, p = (t, d) => (cx + d * Math.cos(t)).toFixed(1) + ',' + (cy + d * Math.sin(t)).toFixed(1); s += `<polygon points="${p(a - w, 40)} ${p(a, r)} ${p(a + w, 40)}"/>`; }
+  return `<svg class="bh-ray" viewBox="0 0 270 200" preserveAspectRatio="xMaxYMin slice" fill="#D9FF00" aria-hidden="true"><circle cx="${cx}" cy="${cy}" r="66"/>${s}</svg>`;
 }
 function bhRender() {
   const d = BDS.data; if (!d) return;
   $('bhTabs').innerHTML = [['bdsHome', 'Tổng quan'], ['bdsUnits', 'Bảng hàng'], ['bdsContracts', 'Hợp đồng'], ['bdsFinance', 'Thu tiền'], ['bdsDeals', 'Giao dịch']]
-    .filter(([id]) => navAllowed(NAV.find(n => n.id === id) || {})).map(([id, l]) => `<button type="button" class="${id === 'bdsHome' ? 'active' : ''}" onclick="go('${id}')">${l}</button>`).join('');
-  const days = Number($('bhPeriod').value) || 30, today = d.today, ms = 864e5, t0 = new Date(today + 'T00:00:00').getTime();
-  const dayIdx = s => s ? Math.floor((t0 - new Date(String(s).slice(0, 10) + 'T00:00:00').getTime()) / ms) : -1; // 0 = hôm nay
-  const B = 14, bucket = k => B - 1 - Math.floor(k * B / days);
-  const series = (list, dateOf, valOf, offset) => { const a = Array(B).fill(0); let tot = 0;
-    list.forEach(x => { const k = dayIdx(dateOf(x)) - (offset || 0); if (k >= 0 && k < days) { const v = valOf(x); tot += v; if (!offset) a[bucket(k)] += v; } }); return {a, tot}; };
-  const newC = d.contracts.filter(c => c.contractDate && !c.prev && c.stage !== 'CANCELLED');
-  const rc = d.receipts.filter(r => !r.void && ['DEPOSIT', 'INSTALLMENT'].includes(r.kind));
-  const deps = d.contracts.filter(c => c.depositDate && !c.prev);
-  const k1 = series(newC, c => c.contractDate, () => 1), k1p = series(newC, c => c.contractDate, () => 1, days);
-  const k2 = series(rc, r => r.date, r => r.amount), k2p = series(rc, r => r.date, r => r.amount, days);
-  const cur = d.contracts.filter(c => c.current && c.fin && c.stage !== 'DEPOSIT');
-  const od = cur.reduce((t, c) => t + (c.fin.overdue || 0), 0), odN = cur.filter(c => c.fin.overdue > 0).length;
-  const dues = []; cur.forEach(c => (c.fin.plan || []).forEach(p => { if (p.due && p.remaining > 0 && p.due <= today) dues.push(p); }));
-  const k3 = series(dues, p => p.due, p => p.remaining);
-  const sold = d.units.filter(u => !['AVAILABLE', 'LOCKED'].includes(u.status)).length, k4 = series(deps, c => c.depositDate, () => 1), k4p = series(deps, c => c.depositDate, () => 1, days);
+    .filter(([id]) => bhCan(id)).map(([id, l]) => `<button type="button" class="${id === 'bdsHome' ? 'active' : ''}" onclick="go('${id}')">${l}</button>`).join('');
+  const days = Number($('bhPeriod').value) || 30, today = d.today, ms = 864e5, utc = s => Date.parse(String(s).slice(0, 10) + 'T00:00:00Z'), t0 = utc(today);
+  const dayIdx = s => s ? Math.round((t0 - utc(s)) / ms) : -1; // 0 = hôm nay
+  const B = days === 30 ? 15 : days === 90 ? 15 : 12, bucket = k => B - 1 - Math.floor(k * B / days);
+  const series = (list, dateOf, valOf, offset) => { const a = Array(B).fill(0); let tot = 0, n = 0;
+    list.forEach(x => { const k = dayIdx(dateOf(x)) - (offset || 0); if (k >= 0 && k < days) { const v = valOf(x); tot += v; n++; a[bucket(k)] += v; } }); return {a, tot, n}; };
   const per = days === 365 ? '12 tháng' : days + ' ngày';
-  const kpi = (title, val, cls, trend, spark, color, hint) => `<div class="bh-kpi"><div class="bh-kt">${title}</div><div class="bh-kv ${cls}">${val}${trend}</div><div class="bh-kh">${hint}</div>${bhSpark(spark, color)}</div>`;
-  $('bhKpis').innerHTML =
-    kpi('HĐMB mới ký', num(k1.tot), 'c1', bhTrend(k1.tot, k1p.tot, true), k1.a, '#5B4FE0', per + ' · ' + money(newC.filter(c => dayIdx(c.contractDate) >= 0 && dayIdx(c.contractDate) < days).reduce((t, c) => t + c.value, 0))) +
-    kpi('Tiền đã thu', compact(k2.tot), 'c2', bhTrend(k2.tot, k2p.tot, true), k2.a, '#E2408F', per + ' · ' + num(rc.filter(r => dayIdx(r.date) >= 0 && dayIdx(r.date) < days).length) + ' phiếu thu') +
-    kpi('Công nợ quá hạn', compact(od), 'c3', '', k3.a.length ? k3.a : [0], '#5E6478', num(odN) + ' khách hàng chậm thanh toán') +
-    kpi('Tỷ lệ đã bán', (d.units.length ? Math.round(sold / d.units.length * 100) : 0) + '%', 'c4', bhTrend(k4.tot, k4p.tot, true), k4.a, '#F08A1C', num(sold) + ' / ' + num(d.units.length) + ' SP · ' + num(k4.tot) + ' cọc mới ' + per);
+  const big = v => compact(v) + '<i>₫</i>';
+  const cur = d.contracts.filter(c => c.current && c.fin && c.stage !== 'DEPOSIT');
+
+  /* Mục tiêu thu tiền: đã thu / còn phải thu của các HĐMB đang hiệu lực */
+  const value = cur.reduce((t, c) => t + c.value, 0), paid = cur.reduce((t, c) => t + Math.min(c.value, c.fin.paid), 0), rest = Math.max(0, value - paid), pr = value ? paid / value : 0;
+  $('bhGoal').innerHTML = `<div class="bh-head"><h3>Mục tiêu thu tiền</h3><span class="bh-note">Giá trị HĐMB ${compact(value)} ₫</span>${bhGo('bdsFinance', 'Mở Kế toán dự án')}</div>
+    <div class="bh-gn"><div><div class="bh-lbl">Đã thu</div><div class="bh-num" title="${money(paid)}">${big(paid)}</div></div><div><div class="bh-lbl">Còn phải thu</div><div class="bh-num" title="${money(rest)}">${big(rest)}</div></div></div>
+    <div class="bh-gb" role="img" aria-label="Đã thu ${pct(pr)}"><span class="p" style="width:${(pr * 100).toFixed(2)}%"></span><span class="r"></span><b style="left:0"></b><b style="left:${Math.min(99.8, pr * 100).toFixed(2)}%"></b><em>${pct(pr)}</em></div>`;
+
+  /* Khách hàng cần nhắc: quá hạn hoặc đến hạn trong 15 ngày tới */
+  const lim = new Date(t0 + 15 * ms).toISOString().slice(0, 10);
+  const need = cur.map(c => ({c, od: c.fin.overdue || 0, soon: (c.fin.plan || []).filter(p => p.due && p.remaining > 0 && p.due > today && p.due <= lim).reduce((t, p) => t + p.remaining, 0)}))
+    .filter(x => x.od > 0 || x.soon > 0).sort((a, b) => b.od - a.od || b.soon - a.soon);
+  const nOd = need.filter(x => x.od > 0).length, nSoon = need.filter(x => x.soon > 0).length;
+  const act = bhCan('bdsNotices') ? ['bdsNotices', 'Lập thông báo'] : ['bdsReport', 'Xem công nợ'];
+  $('bhPromo').innerHTML = bhRays() + `<div class="bh-head"><h3>Nhắc thanh toán</h3></div>
+    <h2>${need.length ? num(need.length) + ' khách hàng cần nhắc thanh toán' : 'Không có khách hàng cần nhắc'}</h2>
+    <p>${need.length ? num(nOd) + ' khách đã quá hạn, ' + num(nSoon) + ' khách có đợt đến hạn trong 15 ngày tới.' : 'Không có đợt nào quá hạn hoặc đến hạn trong 15 ngày tới.'}</p>
+    ${need.slice(0, 5).map(x => `<button type="button" class="bh-face" data-u="${esc(x.c.unitId)}" title="${esc(x.c.unitCode + ' · ' + custName(x.c) + (x.od ? ' · quá hạn ' + money(x.od) : ' · sắp đến hạn ' + money(x.soon)))}">${esc(initials(x.c.cust1.name))}</button>`).join('')}
+    ${bhCan(act[0]) ? `<button class="btn" type="button" onclick="go('${act[0]}')">${act[1]}</button>` : ''}`;
+
+  /* Hợp đồng mới + công nợ quá hạn */
+  const newC = d.contracts.filter(c => c.contractDate && !c.prev && c.stage !== 'CANCELLED');
+  const k1 = series(newC, c => c.contractDate, () => 1), k1p = series(newC, c => c.contractDate, () => 1, days);
+  const chg = k1p.tot ? (k1.tot - k1p.tot) / k1p.tot : null;
+  const newVal = series(newC, c => c.contractDate, c => c.value).tot;
+  $('bhNew').innerHTML = `<div class="bh-head"><h3>HĐMB mới ký</h3>${bhGo('bdsContracts', 'Mở Hợp đồng')}</div>
+    <div class="bh-mb"><div><div class="bh-lbl">${per} qua</div><div class="bh-num">${num(k1.tot)}</div><div class="bh-note">${compact(newVal)} ₫</div></div>
+    ${bhGauge(chg === null ? 0 : Math.abs(chg), chg < 0 ? '#FF6161' : '#D9FF00', chg === null ? '—' : (chg < 0 ? '−' : '+') + Math.round(Math.abs(chg) * 100) + '%', chg === null ? 'Chưa có số liệu kỳ trước để so sánh' : 'So với ' + per + ' trước đó (' + num(k1p.tot) + ' HĐMB)')}</div>`;
+  const od = cur.reduce((t, c) => t + (c.fin.overdue || 0), 0), odN = cur.filter(c => c.fin.overdue > 0).length;
+  $('bhDebt').innerHTML = `<div class="bh-head"><h3>Công nợ quá hạn</h3>${bhGo('bdsReport', 'Mở Báo cáo BĐS')}</div>
+    <div class="bh-mb"><div><div class="bh-lbl">${num(odN)} khách hàng</div><div class="bh-num" title="${money(od)}">${big(od)}</div><div class="bh-note">trên số còn phải thu</div></div>${bhGauge(rest ? od / rest : 0, '#FF6161', rest ? Math.round(od / rest * 100) + '%' : '0%', 'Quá hạn ' + money(od) + ' / còn phải thu ' + money(rest))}</div>`;
+
+  /* Thẻ dự án */
+  const cnt = s => d.units.filter(u => u.status === s).length, sold = d.units.length - cnt('AVAILABLE') - cnt('LOCKED');
+  $('bhFeat').innerHTML = `${bhBuilding('bh-bld')}<div class="bh-head"><h3>Dự án đang bán</h3>${bhGo('bdsUnits', 'Mở Dự án & sản phẩm')}</div><h2>${esc(bdProject().name || '')}</h2>
+    <div class="bh-lbl">Đã bán</div><div class="bh-num">${num(sold)} <i style="color:#45491F">/ ${num(d.units.length)}</i></div>
+    <div class="bh-lbl">Tỷ lệ</div><div class="bh-num">${d.units.length ? Math.round(sold / d.units.length * 100) : 0}%</div>
+    <div class="bh-lbl">Còn trống</div><div class="bh-num" style="margin:0">${num(cnt('AVAILABLE'))}</div>`;
+
+  /* Tiền thu theo kỳ: phần đặc = đã thu, gạch chéo = đến hạn trong khoảng đó mà chưa thu */
+  const rc = d.receipts.filter(r => !r.void && ['DEPOSIT', 'INSTALLMENT'].includes(r.kind)), dues = [];
+  cur.forEach(c => (c.fin.plan || []).forEach(p => { if (p.due && p.remaining > 0 && p.due <= today) dues.push(p); }));
+  const k2 = series(rc, r => r.date, r => r.amount), k2p = series(rc, r => r.date, r => r.amount, days), k3 = series(dues, p => p.due, p => p.remaining);
+  const max = Math.max(1, ...k2.a.map((v, i) => v + k3.a[i])), top = Math.max(1, ...k2.a), diff = k2.tot - k2p.tot;
+  const day = k => { const s = new Date(t0 - k * ms).toISOString(); return s.slice(8, 10) + '/' + s.slice(5, 7); };
+  const range = i => { const j = B - 1 - i, near = Math.ceil(j * days / B), far = Math.ceil((j + 1) * days / B) - 1; return [day(far), day(near)]; };
+  $('bhCash').innerHTML = `<div class="bh-head"><h3>Tiền đã thu</h3><span class="bh-note">${num(k2.n)} phiếu thu</span>${bhGo('bdsFinance', 'Mở Sổ thu tiền')}</div>
+    <div class="bh-lbl">${per} qua</div><div style="display:flex;align-items:baseline;gap:12px;flex-wrap:wrap"><div class="bh-num" title="${money(k2.tot)}">${big(k2.tot)}</div>${k2p.tot ? `<span class="bh-note">${diff < 0 ? 'ít hơn' : 'nhiều hơn'} ${compact(Math.abs(diff))} ₫ so với ${per} trước đó</span>` : ''}</div>
+    <div class="bh-caps">${k2.a.map((v, i) => { const [a, b] = range(i), h = k3.a[i], c = v > top * .66 ? 'd' : v > top * .33 ? 'm' : '';
+      return `<div class="bh-cap${i === B - 1 ? ' now' : ''}" title="${a === b ? a : a + ' – ' + b}: đã thu ${money(v)}${h ? ' · đến hạn chưa thu ' + money(h) : ''}"><div>${h ? `<i class="h" style="height:${(h / max * 100).toFixed(1)}%"></i>` : ''}${v ? `<i class="${c}" style="height:${Math.max(4, v / max * 100).toFixed(1)}%"></i>` : ''}</div><small>${b}</small></div>`; }).join('')}</div>
+    <div class="bh-key"><span><i></i>Đã thu</span><span><i class="l"></i>Đã thu, gần nhất</span><span><i class="h"></i>Đến hạn chưa thu</span></div>`;
+
+  /* Bộ lọc + danh sách sản phẩm */
+  const C = bdC();
+  setOptions($('bhBlk'), opt('', 'Mọi tòa nhà') + BOOT.classes.filter(c => String(c.SchoolId) === BDS.schoolId).map(c => opt(c.ClassId, c.ClassName)).join(''));
+  setOptions($('bhTyp'), opt('', 'Mọi loại sản phẩm') + Object.keys(C.unitTypes).map(k => opt(k, C.unitTypes[k])).join(''));
+  setOptions($('bhSta'), opt('', 'Mọi trạng thái') + Object.keys(C.unitStatus).map(k => opt(k, C.unitStatus[k])).join('') + opt('OD', 'Quá hạn thanh toán'));
+  bhRenderList();
+
   // Lưới lục giác: % đã thanh toán của từng mã SP đã ký HĐMB.
   const list = cur.slice().sort((a, b) => String(a.unitCode).localeCompare(String(b.unitCode), 'vi', {numeric: true}));
-  const pct = c => c.value ? Math.min(100, Math.round(c.fin.paid / c.value * 100)) : 0;
+  const pc = c => c.value ? Math.min(100, Math.round(c.fin.paid / c.value * 100)) : 0;
   const lvl = p => p >= 95 ? 5 : p >= 75 ? 4 : p >= 50 ? 3 : p >= 25 ? 2 : p > 0 ? 1 : 0;
   const per_row = Math.max(6, Math.min(24, Math.floor((($('bhHex').clientWidth || 700) - 26) / 44))), rows = [];
   for (let i = 0; i < Math.min(list.length, per_row * 6); i += per_row) rows.push(list.slice(i, i + per_row));
-  $('bhHexSub').textContent = list.length ? num(list.length) + ' mã SP đã ký HĐMB · màu đậm = đã thanh toán nhiều' + (list.length > per_row * 6 ? ' · hiện ' + per_row * 6 + ' mã đầu' : '') : '';
-  $('bhHex').innerHTML = list.length ? rows.map((r, i) => `<div class="bh-hrow${i % 2 ? ' odd' : ''}">${r.map(c => { const p = pct(c);
+  $('bhHexSub').textContent = list.length ? num(list.length) + ' mã SP đã ký HĐMB · màu càng đậm càng trả nhiều, vàng chanh = trả gần đủ' + (list.length > per_row * 6 ? ' · hiện ' + per_row * 6 + ' mã đầu' : '') : '';
+  $('bhHex').innerHTML = list.length ? rows.map((r, i) => `<div class="bh-hrow${i % 2 ? ' odd' : ''}">${r.map(c => { const p = pc(c);
     return `<button type="button" class="bh-h l${lvl(p)}${c.fin.overdue > 0 ? ' od' : ''}" data-u="${esc(c.unitId)}" title="${esc(c.unitCode + ' · ' + custName(c) + ' · đã TT ' + p + '%' + (c.fin.overdue > 0 ? ' · quá hạn ' + money(c.fin.overdue) : ''))}"><span>${p}%</span></button>`; }).join('')}</div>`).join('') +
     '<div class="bh-legend"><span><i class="l1"></i>&lt; 25%</span><span><i class="l2"></i>25–50%</span><span><i class="l3"></i>50–75%</span><span><i class="l4"></i>75–95%</span><span><i class="l5"></i>≥ 95%</span><span><i class="od"></i>Có quá hạn</span></div>'
     : '<div class="empty">Chưa có mã SP đã ký HĐMB.</div>';
   if (!BH.act || BH.actSid !== BDS.schoolId) bhLoadAct(); else { bhRenderAct(); bhRenderTop(); }
 }
-$('bhHex').addEventListener('click', e => { const b = e.target.closest('[data-u]'); if (b) bdsUnitModal(b.dataset.u); });
+const BH_UST = {AVAILABLE: 'n', LOCKED: 's', DEPOSITED: 'p', CONTRACTED: 'g', HANDED_OVER: 'k'};
+function bhRenderList() {
+  const d = BDS.data; if (!d) return;
+  const C = bdC(), q = fold($('bhQ').value).trim(), blk = $('bhBlk').value, typ = $('bhTyp').value, sta = $('bhSta').value, thumb = bhBuilding('', 6);
+  const rows = d.units.map(u => ({u, c: bdCurrentOf(u)})).filter(({u, c}) => (!blk || u.classId === blk) && (!typ || u.type === typ) &&
+    (!sta || (sta === 'OD' ? c && c.fin && c.fin.overdue > 0 : u.status === sta)) && (!q || fold(u.code + ' ' + (c ? custName(c) + ' ' + c.cust1.phone + ' ' + (c.contractNo || '') : '')).includes(q)))
+    .sort((a, b) => String((b.c && (b.c.contractDate || b.c.depositDate)) || '').localeCompare(String((a.c && (a.c.contractDate || a.c.depositDate)) || '')));
+  $('bhList').innerHTML = rows.length ? `<table class="bh-t"><thead><tr><th>Sản phẩm</th><th>Loại</th><th>Khách hàng</th><th class="num">Giá trị</th><th class="num">Đã thu</th><th>Trạng thái</th><th class="num">Thao tác</th></tr></thead><tbody>${rows.slice(0, 8).map(({u, c}) => {
+    const late = c && c.fin && c.fin.overdue > 0, v = c && c.value ? c.value : u.price;
+    return `<tr><td><div class="bh-p"><span class="bh-th">${thumb}</span><div><b>${esc(u.code)}</b><small>${esc([bdClassName(u.classId), u.floor ? 'Tầng ' + u.floor : '', u.area ? num(u.area) + ' m²' : ''].filter(Boolean).join(' · '))}</small></div></div></td>
+      <td>${esc(C.unitTypes[u.type] || u.type)}</td><td>${c ? esc(custName(c)) : '—'}</td><td class="num">${v ? compact(v) + ' ₫' : '—'}</td>
+      <td class="num">${c && c.fin && c.value ? compact(c.fin.paid) + ' ₫ <span class="bh-note">(' + Math.round(c.fin.paid / c.value * 100) + '%)</span>' : '—'}</td>
+      <td><span class="bh-st ${late ? 'r' : BH_UST[u.status] || 's'}"${late ? ` title="Quá hạn ${money(c.fin.overdue)}"` : ''}>${late ? 'Quá hạn' : esc(C.unitStatus[u.status] || u.status)}</span></td>
+      <td><button class="bh-go" style="margin-left:auto" type="button" data-u="${esc(u.id)}" title="Xem ${esc(u.code)}" aria-label="Xem ${esc(u.code)}">${BH_ARROW}</button></td></tr>`; }).join('')}</tbody></table>
+    <div class="bh-note" style="padding:12px 12px 0">Hiện ${num(Math.min(8, rows.length))}/${num(rows.length)} sản phẩm, giao dịch mới nhất trước</div>` : '<div class="empty">Không có sản phẩm khớp bộ lọc.</div>';
+}
+['bhBlk', 'bhTyp', 'bhSta'].forEach(id => $(id).addEventListener('change', bhRenderList));
+$('bhQ').addEventListener('input', () => { clearTimeout(bhRenderList.t); bhRenderList.t = setTimeout(bhRenderList, 150); });
+['bhHex', 'bhPromo', 'bhList'].forEach(id => $(id).addEventListener('click', e => { const b = e.target.closest('[data-u]'); if (b) bdsUnitModal(b.dataset.u); }));
 const BH_ACT = {CREATE_DEPOSIT: 'Lập phiếu đặt cọc', UPDATE_DEPOSIT: 'Sửa phiếu đặt cọc', CREATE_SPA: 'Ký hợp đồng mua bán', DEPOSIT_TO_SPA: 'Chuyển cọc sang HĐMB', UPDATE_SPA: 'Sửa HĐMB',
   RECEIPT: 'Thu tiền', EDIT: 'Sửa phiếu thu', TRANSFER: 'Chuyển nhượng HĐMB', HANDOVER: 'Bàn giao nhà', CANCEL: 'Hủy cọc / thanh lý HĐ', SPA_TO_DEPOSIT: 'Chuyển HĐMB về cọc',
   RENAME_UNIT: 'Đổi mã SP', CHANGE_PAY_METHOD: 'Đổi hình thức thanh toán', INTEREST_WAIVER: 'Miễn / giảm lãi', ISSUE_INVOICE: 'Xuất hóa đơn', NOTICE: 'Lập thông báo',
@@ -8185,7 +8467,6 @@ async function ctToggle(id) { const t = CTYPES.find(x => x.id === id); if (!t) r
 async function ctDelete(id) { const t = CTYPES.find(x => x.id === id); if (!t || !confirm('Xóa loại hình "' + t.name + '"?')) return;
   await run('deleteSaleContractType', {TypeId: id}); ctAfterSave('Đã xóa loại hình.'); }
 </script>
-
 
 </body>
 </html>
