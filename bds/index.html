@@ -12,7 +12,7 @@
   <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
   <link rel="preconnect" href="https://script.google.com">
   <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
-  <script>window.BV_EXEC_URL='https://script.google.com/macros/s/AKfycbxkliFqo-rP3ObzoeNWmCnrSbI-eLzrI92fAlZopMMToVdrRWXNNLZpdW3eZL0Y9qIHUg/exec';window.BV_BUILD='27ceda6b5b';window.BV_SW='../sw.js';window.BV_SW_SCOPE='../';</script>
+  <script>window.BV_EXEC_URL='https://script.google.com/macros/s/AKfycbxkliFqo-rP3ObzoeNWmCnrSbI-eLzrI92fAlZopMMToVdrRWXNNLZpdW3eZL0Y9qIHUg/exec';window.BV_BUILD='ef7e4c1074';window.BV_SW='../sw.js';window.BV_SW_SCOPE='../';</script>
   <script>/* Bản tĩnh trên GitHub Pages: thay google.script.run bằng fetch tới cổng doPost của Apps Script.
    Gửi text/plain để trình duyệt không cần hỏi trước (CORS preflight). */
 (function () {
@@ -1494,6 +1494,7 @@ body.bm-solo .auth a{color:#1F1F1F}
         <input id="globalSearch" placeholder="Tìm căn hộ theo tên, mã, số điện thoại cư dân…" autocomplete="off"></label>
       <button type="button" class="online hidden" id="onlineBox" onclick="showOnline()" title="Người dùng đang trực tuyến"></button>
       <button class="icon-btn" id="bellBtn" title="Cảnh báo" onclick="showAlerts()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span class="badge-dot hidden" id="bellCount">0</span></button>
+      <button type="button" class="icon-btn hidden" id="bdsAppBtn" title="App BĐS (di động)" aria-label="App BĐS (di động)" onclick="go('bdsApp')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M10.5 18.5h3"/></svg></button>
       <div class="user-meta"><b id="userName">Đang xác thực…</b><span id="userRole"></span></div>
       <div class="avatar" id="userAvatar" title="Tài khoản" style="cursor:pointer" onclick="openAccountMenu()">·</div>
     </header>
@@ -2667,7 +2668,7 @@ const NAV = [
   {id:'bdsUnits', label:'Dự án & sản phẩm', cap:'viewSaleUnits'},
   {id:'bdsContracts', label:'Đặt cọc & Hợp đồng', cap:['manageSaleContracts', 'viewSaleUnits']},
   {id:'bdsFinance', label:'Kế toán dự án', cap:['manageSaleFinance', 'viewSaleUnits'], hideFor:['SALE_VIEWER']},
-  {id:'bdsApp', label:'App BĐS (di động)', cap:'viewSaleUnits'},
+  {id:'bdsApp', label:'App BĐS (di động)', cap:'viewSaleUnits', top:true},
   {id:'bdsNotices', label:'Thông báo', cap:['manageSaleContracts', 'manageSaleFinance', 'viewSaleUnits'], hideFor:['SALE_VIEWER']},
   {id:'bdsDeals', label:'Giao dịch BĐS', cap:['manageSaleDeals', 'viewSaleUnits']},
   {id:'bdsBooks', label:'Quản lý sổ', cap:['manageSaleBooks', 'viewSaleUnits']},
@@ -2720,7 +2721,8 @@ function switchSys() {
   toast('Đã chuyển sang hệ thống ' + SYS_NAME[o] + '.');
 }
 function renderNav() {
-  const items = NAV.filter(n => n.g || navAllowed(n));
+  const items = NAV.filter(n => n.g || (!n.top && navAllowed(n))); // top: nút ở thanh trên, không nằm trong menu trái
+  $('bdsAppBtn').classList.toggle('hidden', !navAllowed(NAV.find(n => n.id === 'bdsApp')));
   $('nav').innerHTML = items.filter((n, i) => !n.g || (items[i + 1] && !items[i + 1].g)).map(n => n.g
     ? `<div class="nav-group">${esc(n.g)}</div>`
     : `<button class="nav" data-page="${n.id}" title="${esc(n.label)}">${icon(n.id)}<span>${esc(n.label)}</span></button>`).join('') +
