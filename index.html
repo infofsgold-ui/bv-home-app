@@ -12,7 +12,7 @@
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <link rel="preconnect" href="https://script.google.com">
   <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
-  <script>window.BV_EXEC_URL='https://script.google.com/macros/s/AKfycbxkliFqo-rP3ObzoeNWmCnrSbI-eLzrI92fAlZopMMToVdrRWXNNLZpdW3eZL0Y9qIHUg/exec';window.BV_BUILD='ef7e4c1074';window.BV_SW='sw.js';window.BV_SW_SCOPE='./';</script>
+  <script>window.BV_EXEC_URL='https://script.google.com/macros/s/AKfycbxkliFqo-rP3ObzoeNWmCnrSbI-eLzrI92fAlZopMMToVdrRWXNNLZpdW3eZL0Y9qIHUg/exec';window.BV_BUILD='e6b90392e1';window.BV_SW='sw.js';window.BV_SW_SCOPE='./';</script>
   <script>/* Bản tĩnh trên GitHub Pages: thay google.script.run bằng fetch tới cổng doPost của Apps Script.
    Gửi text/plain để trình duyệt không cần hỏi trước (CORS preflight). */
 (function () {
@@ -1431,6 +1431,14 @@ body.bm-solo .auth .btn.ghost{background:#EDEAF3;color:#1F1F1F}
 body.bm-solo .auth input:focus{border-color:#1F1F1F;box-shadow:0 0 0 3px rgba(217,255,0,.5)}
 body.bm-solo .auth a{color:#1F1F1F}
 @media print{body.sys-bds{background:#fff}body.sys-bds .card,.bh-card{background:#fff}}
+
+/* Nhập hóa đơn từ tệp */
+.iv-drop{display:flex;flex-direction:column;align-items:center;gap:6px;padding:28px 18px;border:2px dashed var(--line);border-radius:18px;text-align:center;cursor:pointer;background:var(--card)}
+.iv-drop span{color:var(--muted);font-size:13px}.iv-drop input{position:absolute;width:1px;height:1px;opacity:0}
+.iv-drop:hover,.iv-drop.on,.iv-drop:focus-within{border-color:var(--brand);background:var(--brand-soft)}
+.iv-card{border:1px solid var(--line);border-radius:18px;padding:18px;margin-top:14px;background:var(--card)}
+.iv-top{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}.iv-top .iv-names{flex:1;min-width:180px;overflow-wrap:anywhere}
+.iv-warn{margin:0 0 12px;padding-left:18px;color:#9A5B00;font-size:13px;line-height:1.55}
 </style>
 
   
@@ -2123,6 +2131,12 @@ body.bm-solo .auth a{color:#1F1F1F}
             <div id="bdRcInfo" style="margin-top:18px"></div>
           </div>
           <div data-pane="invoice" class="hidden">
+            <div class="card-head" style="margin-bottom:10px"><div><h2>Nhập hóa đơn từ tệp</h2><div class="sub">Chọn tệp XML, PDF, ảnh hoặc Excel. Hệ thống đọc số hóa đơn, số tiền, người mua, tìm đúng mã SP rồi lưu tệp lên Google Drive.</div></div></div>
+            <label class="iv-drop" id="ivDrop" tabindex="0"><b>Kéo thả tệp vào đây hoặc bấm để chọn</b><span>XML · PDF · JPG / PNG · XLSX — chọn được nhiều tệp, tối đa 10 MB mỗi tệp</span>
+              <input type="file" id="ivFiles" multiple accept=".xml,.pdf,.jpg,.jpeg,.png,.webp,.xlsx,.xls,.csv"></label>
+            <div id="ivStatus" class="small muted" role="status" style="margin-top:10px"></div>
+            <div id="ivList"></div>
+            <hr style="border:0;border-top:1px solid var(--line);margin:26px 0">
             <div class="card-head" style="margin-bottom:10px"><div><h2>Ghi nhận hóa đơn đã xuất</h2><div class="sub">Nhập số hóa đơn điện tử đã phát hành cho khách hàng (theo đợt thanh toán). Tổng tiền đã gồm thuế GTGT.</div></div></div>
             <form id="bdInvForm" class="form-grid"></form>
             <div id="bdInvInfo" style="margin-top:18px"></div>
@@ -6088,6 +6102,7 @@ function bdsUnitModal(id) {
     <div class="actions" style="margin-bottom:18px">${c ? `<button class="btn ghost sm" type="button" onclick="bdsContractModal('${esc(c.id)}')">Xem hợp đồng</button>` : ''}${bdsUnitActions(u, c)}</div>
     ${bdsBookSection(u)}
     ${bdsDealSection(u)}
+    ${ivSection(d.invoices.filter(i => { const x = bdContract(i.contractId); return x && x.unitId === u.id; }), c && c.stage !== 'DEPOSIT' ? u : null)}
     <h3 style="margin:0 0 10px;font-size:15px">Lịch sử giao dịch của mã SP (lưu vết chủ sở hữu)</h3><div class="table-wrap">${bdsHistoryTable(u.id)}</div>`, true);
 }
 function bdsUnitEdit(id) {
@@ -6166,7 +6181,7 @@ function bdsContractModal(id) {
     <h3 style="margin:0 0 10px;font-size:15px">Phiếu thu (${rc.length})</h3><div class="table-wrap" style="margin-bottom:18px">${rc.length ? `<table class="t"><thead><tr><th>Ngày</th><th>Loại</th><th>Đợt</th><th class="num">Số tiền</th><th>Chứng từ</th><th>Ghi chú</th></tr></thead><tbody>${rc.map(r => `<tr${r.void ? ' style="opacity:.5;text-decoration:line-through"' : ''}><td>${fmtD(r.date)}</td><td>${esc(r.kindLabel)}</td><td>${r.no || ''}</td><td class="num">${money(r.amount)}</td><td>${esc(r.reference)}</td><td class="small">${esc(r.notes)}${r.void ? ' (hủy: ' + esc(r.voidReason) + ')' : ''}</td></tr>`).join('')}</tbody></table>` : '<div class="muted small">Chưa có phiếu thu.</div>'}</div>
     ${wv.length ? `<h3 style="margin:0 0 10px;font-size:15px">Miễn / giảm lãi chậm thanh toán (${wv.length})</h3><div class="table-wrap" style="margin-bottom:18px"><table class="t"><thead><tr><th>Ngày duyệt</th><th>Tờ trình</th><th class="num">Số tiền miễn</th><th>Lý do</th><th>Người lập</th><th></th></tr></thead><tbody>${wv.map(w => `<tr${w.void ? ' style="opacity:.5;text-decoration:line-through"' : ''}><td>${fmtD(w.date)}</td><td><b>${esc(w.docNo)}</b>${(w.files || []).map(f => `<div class="small"><a href="${esc(f.url)}" target="_blank" rel="noopener">📎 ${esc(f.name.split(' - ').pop())}</a>${f.shared ? ' <span class="muted">(dùng chung)</span>' : ''}</div>`).join('')}${BOOT.caps.manageSaleFinance && !w.void ? `<div><button class="btn ghost sm" type="button" style="margin-top:4px" onclick="bdsWaiverAttach('${esc(w.id)}','${esc(id)}')">${(w.files || []).length ? '+ Thêm tệp' : '📎 Gắn tờ trình'}</button></div>` : (w.files || []).length ? '' : '<div class="muted small">Chưa có file</div>'}</td><td class="num">${money(w.amount)}</td><td class="small">${esc(w.reason)}${w.void ? ' (hủy: ' + esc(w.voidReason) + ')' : ''}</td><td class="small">${esc(w.by)}</td><td>${BOOT.caps.manageSaleFinance && !w.void ? `<button class="btn ghost sm" type="button" onclick="bdsVoid('waiver','${esc(w.id)}')">Hủy</button>` : ''}</td></tr>`).join('')}</tbody></table></div>` : ''}
     ${pc.length ? `<h3 style="margin:0 0 10px;font-size:15px">Lịch sử đổi hình thức thanh toán (${pc.length})</h3><div class="table-wrap" style="margin-bottom:18px"><table class="t"><thead><tr><th>Ngày</th><th>Hình thức</th><th>Căn cứ / lý do</th><th>Tiến độ cũ</th><th>Tiến độ mới</th><th>Người lập</th></tr></thead><tbody>${pc.map(x => `<tr><td>${fmtD(x.date)}</td><td>${esc(x.fromLabel || '—')} → <b>${esc(x.toLabel)}</b></td><td class="small">${esc(x.reason)}</td><td class="small">${esc(x.oldSchedule).replace(/ \| /g, '<br>')}</td><td class="small">${esc(x.newSchedule).replace(/ \| /g, '<br>')}</td><td class="small">${esc(x.by)}</td></tr>`).join('')}</tbody></table></div>` : ''}
-    ${inv.length ? `<h3 style="margin:0 0 10px;font-size:15px">Hóa đơn (${inv.length})</h3><div class="table-wrap" style="margin-bottom:18px"><table class="t"><thead><tr><th>Ngày</th><th>Số HĐ</th><th>Đợt</th><th class="num">Tổng tiền</th><th>Trạng thái</th></tr></thead><tbody>${inv.map(i => `<tr><td>${fmtD(i.date)}</td><td>${esc(i.symbol)} ${esc(i.no)}</td><td>${i.installment || ''}</td><td class="num">${money(i.total)}</td><td>${i.void ? '<span class="chip red">Đã hủy</span>' : '<span class="chip green">Đã xuất</span>'}</td></tr>`).join('')}</tbody></table></div>` : ''}
+    ${c.stage !== 'DEPOSIT' || inv.length ? ivSection(inv, c.current && c.stage !== 'DEPOSIT' ? u : null) : ''}
     <h3 style="margin:0 0 10px;font-size:15px">Lịch sử mã SP ${esc(c.unitCode)}</h3><div class="table-wrap">${bdsHistoryTable(c.unitId)}</div>`, true);
 }
 /* ----- Sửa lỗi nhập liệu: đổi mã SP / chuyển HĐMB về cọc (ghi chú lỗi bắt buộc) ----- */
@@ -6879,11 +6894,12 @@ function bdsExportBook() {
 }
 function bdsRenderInvoices() {
   const rows = BDS.data.invoices, can = BOOT.caps.manageSaleFinance;
-  $('bdfInvoices').innerHTML = rows.length ? `<table class="t"><thead><tr><th>Ngày</th><th>Ký hiệu – số</th><th>Mã SP</th><th>Người mua</th><th>Đợt</th><th class="num">Chưa thuế</th><th class="num">Thuế GTGT</th><th class="num">Tổng tiền</th><th>Trạng thái</th><th></th></tr></thead><tbody>` +
+  $('bdfInvoices').innerHTML = rows.length ? `<table class="t"><thead><tr><th>Ngày</th><th>Ký hiệu – số</th><th>Mã SP</th><th>Người mua</th><th>Đợt</th><th class="num">Chưa thuế</th><th class="num">Thuế GTGT</th><th class="num">Tổng tiền</th><th>Trạng thái</th><th>Tệp</th><th></th></tr></thead><tbody>` +
     rows.map(i => `<tr${i.void ? ' style="opacity:.5"' : ''}><td>${fmtD(i.date)}</td><td><b>${esc(i.symbol)} ${esc(i.no)}</b></td><td>${esc(i.unitCode)}</td><td>${esc(i.buyer)}<div class="muted small">${esc(i.buyerId)}</div></td><td>${i.installment || ''}</td>
       <td class="num">${money(i.before)}</td><td class="num">${money(i.vat)} <span class="muted small">(${i.rate}%)</span></td><td class="num strong">${money(i.total)}</td>
       <td>${i.void ? '<span class="chip red">Đã hủy</span><div class="small muted">' + esc(i.voidReason) + '</div>' : '<span class="chip green">Đã xuất</span>'}</td>
-      <td>${can && !i.void ? `<button class="btn ghost sm" type="button" onclick="bdsVoid('invoice','${esc(i.id)}')">Hủy</button>` : ''}</td></tr>`).join('') + '</tbody></table>'
+      <td class="small">${ivLinks(i)}</td>
+      <td style="white-space:nowrap">${can && !i.void ? `<button class="btn ghost sm" type="button" onclick="ivAttach('${esc(i.id)}')">Gắn tệp</button> <button class="btn ghost sm" type="button" onclick="bdsVoid('invoice','${esc(i.id)}')">Hủy</button>` : ''}</td></tr>`).join('') + '</tbody></table>'
     : '<div class="empty">Chưa ghi nhận hóa đơn nào.</div>';
 }
 /* Sửa phiếu thu — chỉ Quản trị hệ thống (quyền editSaleReceipt). Máy chủ kiểm tra lại vượt giá trị HĐ / KP bảo trì và ghi nhật ký. */
@@ -7897,7 +7913,6 @@ function bmProfile() {
 }
 
 /* Mọi khối script đã nạp xong → khởi động ứng dụng (Scripts.html). */
-bootApp();
 </script>
 
 <script>
@@ -8469,6 +8484,278 @@ async function ctToggle(id) { const t = CTYPES.find(x => x.id === id); if (!t) r
 async function ctDelete(id) { const t = CTYPES.find(x => x.id === id); if (!t || !confirm('Xóa loại hình "' + t.name + '"?')) return;
   await run('deleteSaleContractType', {TypeId: id}); ctAfterSave('Đã xóa loại hình.'); }
 </script>
+
+<script>
+/* =============================== NHẬP HÓA ĐƠN TỪ TỆP (XML / PDF / ẢNH / EXCEL) ===============================
+ * Đọc ngay trên trình duyệt: XML & Excel đọc trực tiếp, PDF có chữ dùng pdf.js, ảnh / PDF scan dùng Tesseract (OCR tiếng Việt).
+ * Người dùng đối chiếu rồi bấm lưu: ghi SaleInvoices trước, sau đó tải tệp lên Drive. */
+const IV = {rows: [], seq: 0, busy: false, worker: null};
+const IV_LIB = {pdf: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js', pdfWorker: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js',
+  ocr: 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js'};
+const IV_EXT = ['xml', 'pdf', 'jpg', 'jpeg', 'png', 'webp', 'xlsx', 'xls', 'csv'], IV_MAX = 10 * 1024 * 1024;
+const ivExt = n => (String(n).split('.').pop() || '').toLowerCase();
+function ivScript(src, ready) {
+  if (ready()) return Promise.resolve();
+  return new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => rej(new Error('Không tải được thư viện đọc tệp. Kiểm tra kết nối mạng.')); document.head.appendChild(s); });
+}
+/* ----- Bóc tách dữ liệu ----- */
+/** Bỏ dấu + viết thường nhưng GIỮ NGUYÊN độ dài để lấy lại chữ gốc theo vị trí. */
+function ivFold(s) { return Array.from(s, ch => { const x = fold(ch); return x.length === ch.length ? x : ch; }).join(''); }
+function ivMoney(s) { return parseNum(String(s).replace(/[.,]\d{1,2}(?!\d)\s*$/, '')); }
+function ivDate(d, m, y) {
+  d = Number(d); m = Number(m); y = Number(y); const t = new Date(Date.UTC(y, m - 1, d));
+  return y > 1999 && y < 2100 && t.getUTCMonth() === m - 1 && t.getUTCDate() === d ? t.toISOString().slice(0, 10) : '';
+}
+function ivAnyDate(v) {
+  if (v instanceof Date) return ivDate(v.getDate(), v.getMonth() + 1, v.getFullYear());
+  const s = String(v || '').trim(); let m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/); if (m) return ivDate(m[3], m[2], m[1]);
+  m = s.match(/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{4})/); return m ? ivDate(m[1], m[2], m[3]) : '';
+}
+function ivRate(v) { const s = String(v == null ? '' : v).trim(); if (!s) return ''; if (/kct|kkknt|khong/i.test(fold(s))) return 0; let n = parseFloat(s.replace(',', '.')); if (!isFinite(n)) return ''; if (n > 0 && n < 1) n *= 100; return Math.round(n * 100) / 100; }
+function ivParseXml(text) {
+  const doc = new DOMParser().parseFromString(text, 'application/xml');
+  if (doc.getElementsByTagName('parsererror').length) throw new Error('Tệp XML bị lỗi, không đọc được.');
+  const all = (n, t) => n ? Array.from(n.getElementsByTagNameNS('*', t)) : [], one = (n, t) => { const e = all(n, t)[0]; return e ? e.textContent.trim() : ''; };
+  const list = all(doc, 'HDon'), roots = list.length ? list : all(doc, 'DLHDon');
+  if (!roots.length) throw new Error('XML không đúng mẫu hóa đơn điện tử của cơ quan thuế.');
+  return roots.map(h => {
+    const tt = all(h, 'TTChung')[0], nm = all(h, 'NMua')[0], pay = all(h, 'TToan')[0], rel = all(tt, 'TTHDLQuan')[0];
+    const rates = Array.from(new Set((all(pay, 'LTSuat').length ? all(pay, 'LTSuat') : all(h, 'HHDVu')).map(x => ivRate(one(x, 'TSuat'))).filter(x => x !== '')));
+    const amt = t => { const v = one(pay, t); return v === '' ? '' : Math.round(Number(v.replace(',', '.'))) || 0; };
+    const items = all(h, 'HHDVu').map(x => one(x, 'THHDVu')).join('\n'), f = {no: one(tt, 'SHDon'), symbol: one(tt, 'KHMSHDon') + one(tt, 'KHHDon'), date: ivAnyDate(one(tt, 'NLap')),
+      total: amt('TgTTTBSo'), vat: amt('TgTThue'), rate: rates.length ? Math.max(...rates) : '', buyer: one(nm, 'HVTNMHang') || one(nm, 'Ten'), buyerId: one(nm, 'CCCDan') || one(nm, 'MST'), warns: []};
+    if (rates.length > 1) f.warns.push('Hóa đơn có nhiều mức thuế suất (' + rates.join('%, ') + '%); tiền thuế lấy đúng theo tệp.');
+    if (rel) f.warns.push('Đây là hóa đơn thay thế / điều chỉnh cho hóa đơn số ' + (one(rel, 'SHDCLQuan') || '?') + '. Hãy hủy hóa đơn cũ nếu cần.');
+    f.text = [f.buyer, one(nm, 'Ten'), one(nm, 'DChi'), items, one(h, 'GChu'), ...all(h, 'TTin').map(x => x.textContent)].join('\n');
+    return f;
+  });
+}
+/** Chữ lấy từ PDF / OCR / phiếu Excel → các trường hóa đơn. Không chắc thì để trống cho người dùng nhập. */
+function ivParseText(raw) {
+  const text = String(raw || '').normalize('NFC').replace(/\([^()\n]{0,60}\)/g, m => ' '.repeat(m.length)).replace(/[ \t\u00a0]+/g, ' '), t = ivFold(text), f = {warns: [], text: String(raw || '').normalize('NFC')};
+  const MONEY = /\d{1,3}(?:[.,]\d{3})+(?:[.,]\d{1,2}(?!\d))?|\d{4,}/g;
+  const sm = text.match(/(?:^|[^A-Z0-9])([1-6]\s?[CK]\s?\d{2}\s?[TDLMNBGHX]\s?[A-Z]{2})(?![A-Z0-9])/);
+  f.symbol = sm ? sm[1].replace(/\s/g, '') : '';
+  const nos = []; const rn = /(?:^|[^a-z])so(?: hoa don| hd)?\s*[:.]?\s*(\d{1,8})(?![\d.,]*\d|\s*[\/\-][a-z\d])/g; let m;
+  while ((m = rn.exec(t))) { if (!/(ma|hop dong|tai khoan|dien thoai|thue|can|dot|lo)\s*$/.test(t.slice(Math.max(0, m.index - 14), m.index + 1)) && (/^0|\d{5}/.test(m[1]) || /^\s*(\n|$)/.test(t.slice(rn.lastIndex)))) nos.push({i: m.index, v: m[1]}); } // "Số 12 phố…" là địa chỉ, không phải số hóa đơn
+  const after = sm ? nos.find(x => x.i > sm.index && x.i < sm.index + 250) : null;
+  m = f.text.match(/\bNo\.?\s*\)?\s*[:.]?\s*(\d{3,8})(?!\d)/); // nhãn tiếng Việt bị OCR đọc sai, còn "(No.): 00000124"
+  f.no = after ? after.v : m ? m[1] : (nos[0] || {v: ''}).v;
+  m = t.match(/ngay\s*[:.]?\s*(\d{1,2})\s*thang\s*[:.]?\s*(\d{1,2})\s*nam\s*[:.]?\s*(\d{4})/) || t.match(/ngay[^\d\n]{0,25}(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{4})/);
+  f.date = m ? ivDate(m[1], m[2], m[3]) : '';
+  // Số tiền nằm sau nhãn: cùng dòng, nếu không có thì dòng kế tiếp. Tổng tiền lấy lần xuất hiện cuối.
+  const pick = (re, last) => { const hits = Array.from(t.matchAll(re)); if (last) hits.reverse();
+    for (const h of hits) { const ls = t.slice(h.index + h[0].length).split('\n'); for (const l of ls.slice(0, 2)) { const a = l.replace(/\d{1,2}\s*%/g, ' ').match(MONEY); if (a) return ivMoney(a[a.length - 1]); if (/bang chu/.test(l)) break; } } return ''; };
+  f.total = pick(/tong (?:cong )?(?:so )?(?:tien )?thanh toan/g, true);
+  if (f.total === '') f.total = pick(/tong cong(?: tien)?(?! tien hang| tien thue)/g, true);
+  const before = pick(/cong tien hang|tong tien (?:chua|truoc) thue|tien (?:chua|truoc) thue/g, true);
+  f.vat = pick(/(?:cong )?tien thue(?: gtgt| gia tri gia tang)?(?! suat)/g, true);
+  m = t.match(/thue suat[^\d\n]{0,30}(\d{1,2})\s*%/) || t.match(/(?:^|\D)(5|8|10)\s*%/); f.rate = m ? Number(m[1]) : /khong chiu thue/.test(t) ? 0 : '';
+  if (f.total === '' && before !== '' && f.vat !== '') f.total = before + f.vat;
+  if (f.total !== '' && f.vat !== '' && f.vat >= f.total) f.vat = '';
+  if (f.total !== '' && before !== '' && f.vat !== '' && Math.abs(before + f.vat - f.total) > 2) f.warns.push('Tiền hàng + thuế không khớp tổng thanh toán — hãy đối chiếu với tệp gốc.');
+  const bi = t.search(/nguoi mua|khach hang/), from = bi < 0 ? 0 : bi, lineAfter = re => { const x = t.slice(from).match(re); if (!x) return ''; const st = from + x.index + x[0].length;
+    return text.slice(st).split('\n')[0].replace(/^[\s:.\-]+/, '').split(/\s{2,}|(?:\s|^)(?:Mã số thuế|MST|CCCD|Địa chỉ|Số điện thoại)\b/i)[0].trim(); };
+  f.buyer = lineAfter(/(?:ho (?:va )?ten )?nguoi mua(?: hang)?|ten khach hang|khach hang/); if (!/[a-zà-ỹ]{2}/i.test(f.buyer)) f.buyer = '';
+  if (!f.buyer) f.buyer = lineAfter(/ten (?:don vi|nguoi mua)/);
+  if (bi >= 0) { m = t.slice(from).match(/(?:cccd|can cuoc(?: cong dan)?|cmnd|so dinh danh(?: ca nhan)?|ma so thue|mst)[^\d\n]{0,25}((?:\d ?){9,14})/); f.buyerId = m ? m[1].replace(/\D/g, '') : ''; } else f.buyerId = '';
+  return f;
+}
+const IV_COLS = {unit: /^(ma (sp|can|san pham|can ho|bds)|can ho|san pham)\b/, symbol: /^(ky hieu|mau so ky hieu)/, no: /^so (hoa don|hd)\b|^so hdon/, date: /^ngay/, buyer: /^(ten )?(nguoi mua|khach hang)|^ten khach/,
+  buyerId: /^(cccd|cmnd|mst|ma so thue)/, vat: /^(tien )?thue( gtgt)?$|^tien thue/, rate: /^thue suat/, total: /^tong|^thanh toan/, inst: /^dot/};
+function ivParseSheets(wb) {
+  const out = [], texts = [];
+  wb.SheetNames.forEach(sn => {
+    const rows = XLSX.utils.sheet_to_json(wb.Sheets[sn], {header: 1, raw: true, defval: ''});
+    let map = null, hi = -1;
+    rows.slice(0, 30).some((r, i) => { const mp = {}; r.forEach((c, j) => { const k = fold(c).replace(/\s+/g, ' ').trim(); if (k && k.length < 45) Object.keys(IV_COLS).forEach(n => { if (IV_COLS[n].test(k) && (n === 'total' || mp[n] === undefined)) mp[n] = j; }); });
+      if (mp.no !== undefined && mp.total !== undefined && mp.no !== mp.total) { map = mp; hi = i; return true; } return false; });
+    if (map) rows.slice(hi + 1).forEach(r => { const g = n => map[n] === undefined ? '' : r[map[n]], amt = v => typeof v === 'number' ? Math.round(v) : v === '' ? '' : ivMoney(v), no = String(g('no')).trim();
+      if (!/^\d{1,8}$/.test(no)) return;
+      out.push({no, symbol: String(g('symbol')).replace(/\s/g, ''), date: ivAnyDate(g('date')), total: amt(g('total')), vat: amt(g('vat')), rate: ivRate(g('rate')), buyer: String(g('buyer')).trim(), buyerId: String(g('buyerId')).trim(),
+        inst: Number(g('inst')) || '', unit: String(g('unit')).trim(), warns: [], text: r.join(' ')}); });
+    else texts.push(rows.map(r => r.filter(x => x !== '').map(x => x instanceof Date ? 'ngày ' + x.getDate() + '/' + (x.getMonth() + 1) + '/' + x.getFullYear() : x).join(' ')).join('\n'));
+  });
+  return out.length ? out : [ivParseText(texts.join('\n'))];
+}
+/* ----- Tìm mã SP ----- */
+function ivMatch(f) {
+  const d = BDS.data, text = String(f.text || ''), up = fold(text).toUpperCase(), key = v => String(v || '').replace(/[^0-9A-Za-z]/g, '').toUpperCase();
+  if (f.unit) { const want = key(f.unit), hit = d.units.filter(u => key(u.code) === want); if (hit.length === 1) return {unit: hit[0], why: 'mã SP trong tệp', sure: true}; }
+  const score = {}, why = {}, add = (u, n, w) => { score[u.id] = (score[u.id] || 0) + n; (why[u.id] = why[u.id] || []).push(w); };
+  // Mã SP ghi trong nội dung: "CH-512", "CH 512", "CH512"; bỏ mã ngắn nằm trong mã dài hơn.
+  const codes = d.units.filter(u => /[A-Za-z]/.test(u.code) && /\d/.test(u.code)).map(u => { const parts = fold(u.code).toUpperCase().match(/[A-Z]+|\d+/g), m = up.match(new RegExp('(^|[^A-Z0-9])' + parts.join('[\\s\\-._/]*') + '(?![A-Z0-9]|[\\-.]\\d)')); return m ? {u, a: m.index + m[1].length, b: m.index + m[0].length} : null; }).filter(Boolean);
+  codes.filter(x => !codes.some(y => y !== x && y.a <= x.a && y.b >= x.b && y.b - y.a > x.b - x.a)).forEach(x => add(x.u, 5, 'mã SP'));
+  const bid = key(f.buyerId), bn = fold(f.buyer).replace(/\s+/g, ' ').trim(), flat = fold(text).replace(/\s+/g, ' ');
+  d.units.forEach(u => { const c = bdCurrentOf(u); if (!c || c.stage === 'DEPOSIT') return;
+    if (String(c.contractNo).length > 4 && flat.includes(fold(c.contractNo).replace(/\s+/g, ' '))) add(u, 5, 'số hợp đồng');
+    [c.cust1, c.cust2].forEach(x => { if (!x || !x.name) return; const id = key(x.idNo); if (id.length >= 9 && id === bid) add(u, 3, 'CCCD'); if (bn && fold(x.name).replace(/\s+/g, ' ').trim() === bn) add(u, 2, 'tên khách hàng'); }); });
+  const ids = Object.keys(score).sort((a, b) => score[b] - score[a]);
+  if (!ids.length) return {unit: null};
+  if (ids[1] && score[ids[1]] === score[ids[0]]) return {unit: null, many: ids.filter(i => score[i] === score[ids[0]]).map(i => d.units.find(u => u.id === i).code)};
+  return {unit: d.units.find(u => u.id === ids[0]), why: why[ids[0]].join(', '), sure: score[ids[0]] >= 3};
+}
+function ivInst(f, c) {
+  const plan = (c && c.fin && c.fin.plan) || []; if (f.inst && plan.some(p => p.no === Number(f.inst))) return Number(f.inst);
+  const ds = Array.from(new Set(Array.from(fold(f.text).matchAll(/(?:^|[^a-z])dot\s*(?:thu\s*|so\s*)?(\d{1,2})(?!\d)/g), x => Number(x[1])))).filter(n => plan.some(p => p.no === n));
+  if (ds.length === 1) return ds[0];
+  const eq = plan.filter(p => p.amount === f.total); return eq.length === 1 ? eq[0].no : '';
+}
+/* ----- Đọc tệp ----- */
+async function ivOcr(canvasOrFile, label) {
+  await ivScript(IV_LIB.ocr, () => window.Tesseract);
+  if (!IV.worker) IV.worker = Tesseract.createWorker('vie', 1, {logger: m => { if (m.status === 'recognizing text') ivStatus(IV.label + ' — nhận dạng chữ ' + Math.round(m.progress * 100) + '%'); }}).catch(e => { IV.worker = null; throw e instanceof Error ? e : new Error('Không khởi động được bộ nhận dạng chữ (OCR).'); });
+  IV.label = label; ivStatus(label + ' — đang chuẩn bị nhận dạng chữ…');
+  const w = await IV.worker, r = await w.recognize(canvasOrFile);
+  return {text: r.data.text, conf: r.data.confidence};
+}
+async function ivReadPdf(file) {
+  await ivScript(IV_LIB.pdf, () => window.pdfjsLib); pdfjsLib.GlobalWorkerOptions.workerSrc = IV_LIB.pdfWorker;
+  const pdf = await pdfjsLib.getDocument({data: await file.arrayBuffer(), isEvalSupported: false}).promise, n = Math.min(pdf.numPages, 5);
+  let text = '', ocr = false, conf = 100;
+  for (let p = 1; p <= n; p++) {
+    const page = await pdf.getPage(p), items = (await page.getTextContent()).items.filter(i => i.str && i.str.trim()), lines = [];
+    // Ghép chữ thành dòng theo toạ độ (trên → dưới, trái → phải).
+    items.forEach(i => { const y = i.transform[5], l = lines.find(x => Math.abs(x.y - y) < 3); (l || (lines.push({y, a: []}), lines[lines.length - 1])).a.push(i); });
+    let s = lines.sort((a, b) => b.y - a.y).map(l => { let o = '', end = null; l.a.sort((a, b) => a.transform[4] - b.transform[4]).forEach(i => { const x = i.transform[4]; o += (end !== null && x - end > 1 ? ' ' : '') + i.str; end = x + i.width; }); return o; }).join('\n');
+    if (s.replace(/\s/g, '').length < 60) {
+      const v0 = page.getViewport({scale: 1}), vp = page.getViewport({scale: Math.min(3, 2400 / Math.max(v0.width, v0.height))}), cv = document.createElement('canvas'); cv.width = vp.width; cv.height = vp.height;
+      await page.render({canvasContext: cv.getContext('2d'), viewport: vp}).promise; const r = await ivOcr(cv, file.name + (n > 1 ? ' (trang ' + p + '/' + n + ')' : '')); s = r.text; ocr = true; conf = Math.min(conf, r.conf);
+    }
+    text += s + '\n';
+  }
+  const f = ivParseText(text); f.ocr = ocr; f.conf = conf;
+  if (pdf.numPages > n) f.warns.push('PDF có ' + pdf.numPages + ' trang, chỉ đọc ' + n + ' trang đầu.');
+  pdf.destroy(); return [f];
+}
+async function ivReadImage(file) {
+  let bmp; try { bmp = await createImageBitmap(file); } catch (e) { throw new Error('Không mở được ảnh này. Hãy dùng JPG hoặc PNG.'); }
+  const k = Math.min(2.5, 2400 / Math.max(bmp.width, bmp.height)), cv = document.createElement('canvas'); cv.width = Math.round(bmp.width * k); cv.height = Math.round(bmp.height * k);
+  cv.getContext('2d').drawImage(bmp, 0, 0, cv.width, cv.height); const r = await ivOcr(cv, file.name), f = ivParseText(r.text); f.ocr = true; f.conf = r.conf; return [f];
+}
+async function ivRead(file) {
+  const e = ivExt(file.name);
+  if (e === 'xml') return ivParseXml(new TextDecoder('utf-8').decode(await file.arrayBuffer()).replace(/^\ufeff/, ''));
+  if (e === 'pdf') return ivReadPdf(file);
+  if (['xlsx', 'xls', 'csv'].includes(e)) { await loadXlsx(); return ivParseSheets(e === 'csv' ? XLSX.read(await file.text(), {type: 'string', raw: true}) : XLSX.read(await file.arrayBuffer(), {type: 'array', cellDates: true})); }
+  return ivReadImage(file);
+}
+/* ----- Hàng chờ đối chiếu ----- */
+const ivStatus = s => { $('ivStatus').textContent = s || ''; };
+const ivNo = v => String(v || '').replace(/\s/g, '').toUpperCase().replace(/^0+(?=.)/, '');
+const IV_RANK = f => f.src === 'xml' ? 4 : /xls|csv/.test(f.src) ? 3 : f.ocr ? 1 : 2;
+function ivAddRow(file, f, shared) {
+  f.src = ivExt(file.name); f.total = f.total === undefined ? '' : f.total; f.vat = f.vat === undefined ? '' : f.vat;
+  if (f.ocr) f.warns.push('Đọc bằng OCR (độ tin cậy ' + Math.round(f.conf) + '%): kiểm tra kỹ số hóa đơn và số tiền với tệp gốc.');
+  const stem = n => fold(n).replace(/\.[^.]+$/, '');
+  // XML + PDF của cùng một hóa đơn → gộp một dòng, giữ dữ liệu của tệp đáng tin hơn.
+  const same = IV.rows.find(r => !r.done && !r.shared && !shared && (f.no && r.f.no ? ivNo(r.f.no) === ivNo(f.no) && (!f.symbol || !r.f.symbol || ivNo(r.f.symbol) === ivNo(f.symbol)) && (f.total === '' || r.f.total === '' || f.total === r.f.total) : r.files.some(x => stem(x.file.name) === stem(file.name))));
+  if (same) { same.files.push({file}); if (IV_RANK(f) > IV_RANK(same.f)) { same.f = f; ivPrepare(same); } return; }
+  const row = {id: ++IV.seq, files: [{file, shared: !!shared}], shared: !!shared, f, sid: BDS.schoolId}; ivPrepare(row); IV.rows.push(row);
+}
+function ivPrepare(row) {
+  const f = row.f, m = ivMatch(f), c = bdCurrentOf(m.unit); row.why = m.unit ? m.why : ''; f.unit = m.unit ? m.unit.code : (f.unit || ''); f.inst = ivInst(f, c);
+  row.warns = f.warns.slice();
+  if (!m.unit) row.warns.push(m.many ? 'Có nhiều mã SP phù hợp (' + m.many.slice(0, 5).join(', ') + '). Hãy chọn đúng mã.' : 'Chưa tìm được mã SP. Hãy nhập mã SP.');
+  else if (!m.sure) row.warns.push('Chỉ khớp theo tên khách hàng — hãy kiểm tra lại mã SP.');
+  if (f.total !== '' && f.total <= 0) row.warns.push('Tổng tiền không dương (hóa đơn điều chỉnh giảm?) — hệ thống không ghi nhận loại này.');
+  const rates = bdC().vatRates || [0, 5, 8, 10]; if (f.rate !== '' && !rates.includes(f.rate)) { row.warns.push('Thuế suất ' + f.rate + '% không có trong danh sách — hãy chọn lại.'); f.rate = ''; }
+  if (f.rate === '') { if (f.vat === 0) f.rate = 0; else row.warns.push('Chưa đọc được thuế suất — hãy chọn.'); }
+}
+/** Lỗi phụ thuộc vào ô đang nhập, tính lại mỗi lần vẽ. */
+function ivCheck(row) {
+  const f = row.f, u = bdUnitByCode(f.unit), c = bdCurrentOf(u), out = [];
+  if (f.unit && !u) out.push('Mã SP ' + f.unit + ' không có trong dự án này.');
+  else if (u && (!c || c.stage === 'DEPOSIT')) out.push('Mã SP ' + u.code + ' chưa có khách hàng ký HĐMB nên chưa ghi được hóa đơn.');
+  else if (c && f.buyer) { const names = [c.cust1, c.cust2].filter(x => x && x.name).map(x => fold(x.name).replace(/\s+/g, ' ').trim()), b = fold(f.buyer).replace(/\s+/g, ' ').trim(); if (!names.some(n => b.includes(n) || n.includes(b))) out.push('Người mua "' + f.buyer + '" khác khách hàng hiện tại: ' + custName(c) + '.'); }
+  const old = f.no && BDS.data.invoices.find(i => !i.void && ivNo(i.no) === ivNo(f.no) && ivNo(i.symbol) === ivNo(f.symbol));
+  if (old) out.push(c && old.contractId === c.id && old.total === f.total ? 'Hóa đơn này đã được ghi nhận — khi lưu chỉ gắn thêm tệp.' : 'Số hóa đơn này đã ghi cho mã SP ' + old.unitCode + ' (' + money(old.total) + ').');
+  return out;
+}
+const ivMissing = r => [['unit', 'mã SP'], ['no', 'số hóa đơn'], ['date', 'ngày hóa đơn'], ['total', 'tổng tiền'], ['rate', 'thuế suất']].filter(([k]) => r.f[k] === '' || r.f[k] === undefined || r.f[k] === null || (k === 'total' && r.f[k] <= 0)).map(x => x[1]);
+function ivRender() {
+  const rates = (bdC().vatRates || [0, 5, 8, 10]), left = IV.rows.filter(r => !r.done).length, dis = IV.busy ? 'disabled' : '';
+  $('ivList').innerHTML = IV.rows.map(r => { const f = r.f, c = bdCurrentOf(bdUnitByCode(f.unit)), plan = (c && c.fin && c.fin.plan) || [], warns = r.done ? [] : r.warns.concat(ivCheck(r));
+    const inp = (k, lb, ex) => `<label class="field">${lb}<input data-iv="${r.id}" data-k="${k}" value="${esc(k === 'total' || k === 'vat' ? fmtNum(f[k]) : f[k] === undefined ? '' : f[k])}" ${ex || ''} ${dis}></label>`;
+    return `<div class="iv-card"><div class="iv-top"><div class="iv-names">${r.files.map(x => '📎 <b>' + esc(x.file.name) + '</b>').join('<br>')}${r.why ? `<div class="small muted">Khớp theo ${esc(r.why)}${c ? ' · ' + esc(custName(c)) : ''}</div>` : ''}</div>
+      ${r.done ? `<span class="chip green">${r.done}</span>` : r.err ? '<span class="chip red">Chưa lưu xong</span>' : ''}<button class="btn ghost sm" type="button" onclick="ivRemove(${r.id})" ${dis}>${r.done ? 'Ẩn' : 'Bỏ'}</button></div>
+      ${r.err ? `<div class="notice warn" style="margin-bottom:12px">${esc(r.err)}</div>` : ''}${warns.length ? `<ul class="iv-warn">${warns.map(w => '<li>' + esc(w) + '</li>').join('')}</ul>` : ''}
+      ${r.done ? `<div class="small"><b>${esc(f.unit)}</b> · ${esc(f.symbol)} ${esc(f.no)} · ${fmtD(f.date)} · ${money(f.total)}</div>` : `<div class="form-grid">${inp('unit', 'Mã SP *', 'list="bdsCodes" autocomplete="off"')}${inp('symbol', 'Ký hiệu')}${inp('no', 'Số hóa đơn *')}${inp('date', 'Ngày hóa đơn *', 'type="date"')}
+        ${inp('total', 'Tổng tiền gồm thuế *', 'class="num-input" inputmode="numeric"')}${inp('vat', 'Tiền thuế (trống = tự tính)', 'class="num-input" inputmode="numeric"')}
+        <label class="field">Thuế suất *<select data-iv="${r.id}" data-k="rate" ${dis}>${opt('', '— Chọn —', f.rate === '')}${rates.map(x => opt(x, x + '%', f.rate === x)).join('')}</select></label>
+        <label class="field">Đợt thanh toán<select data-iv="${r.id}" data-k="inst" ${dis}>${opt('', '— Không gắn đợt —')}${plan.map(p => opt(p.no, (p.title || 'Đợt ' + p.no) + ' — ' + money(p.amount), Number(f.inst) === p.no)).join('')}</select></label>
+        ${inp('buyer', 'Người mua')}${inp('buyerId', 'CCCD / MST')}</div>`}</div>`; }).join('') +
+    (left ? `<div class="actions" style="margin-top:16px"><button class="btn" type="button" onclick="ivSave()" ${dis}>${IV.busy ? 'Đang xử lý…' : 'Lưu ' + left + ' hóa đơn & tải tệp lên Drive'}</button><button class="btn ghost" type="button" onclick="ivClear()" ${dis}>Bỏ tất cả</button></div>` : '');
+}
+$('ivList').addEventListener('change', e => { const k = e.target.dataset.k, r = IV.rows.find(x => x.id === Number(e.target.dataset.iv)); if (!r || !k) return; const v = e.target.value.trim();
+  r.f[k] = ['total', 'vat'].includes(k) ? (v === '' ? '' : parseNum(v)) : ['rate', 'inst'].includes(k) ? (v === '' ? '' : Number(v)) : v;
+  if (k === 'unit') { r.why = ''; r.warns = r.warns.filter(w => !/mã SP/i.test(w)); r.f.inst = ivInst(Object.assign({}, r.f, {inst: ''}), bdCurrentOf(bdUnitByCode(v))); }
+  if (k === 'rate') r.warns = r.warns.filter(w => !/thuế suất/i.test(w) || /nhiều mức/.test(w));
+  // Vẽ lại sau khi con trỏ đã sang ô kế tiếp, rồi trả con trỏ về đúng ô đó.
+  setTimeout(() => { const a = document.activeElement, i = a && a.dataset ? a.dataset.iv : '', n = a && a.dataset ? a.dataset.k : ''; ivRender(); const el = i && $('ivList').querySelector(`[data-iv="${i}"][data-k="${n}"]`); if (el) el.focus(); }, 0); });
+function ivRemove(id) { IV.rows = IV.rows.filter(r => r.id !== id); ivRender(); }
+function ivClear() { IV.rows = []; ivStatus(''); ivRender(); }
+async function ivTake(files) {
+  files = Array.from(files || []); if (!files.length) return;
+  if (IV.busy) { toast('Đang xử lý, vui lòng chờ.', 'error'); return; }
+  if (!BDS.data) return;
+  IV.rows = IV.rows.filter(r => !r.done && r.sid === BDS.schoolId); IV.busy = true; ivRender(); const bad = [], sid = BDS.schoolId;
+  for (const [i, file] of files.entries()) {
+    ivStatus(`Đang đọc ${i + 1}/${files.length}: ${file.name}`);
+    if (!IV_EXT.includes(ivExt(file.name))) { bad.push(file.name + ': không hỗ trợ loại tệp này'); continue; }
+    if (file.size > IV_MAX) { bad.push(file.name + ': vượt quá 10 MB'); continue; }
+    try { const list = await ivRead(file); if (sid !== BDS.schoolId) break; list.forEach(f => ivAddRow(file, f, list.length > 1)); }
+    catch (e) { bad.push(file.name + ': ' + (e && e.name === 'PasswordException' ? 'PDF có mật khẩu' : errMsg(e))); }
+  }
+  IV.busy = false; ivStatus(bad.length ? 'Không đọc được — ' + bad.join(' · ') : 'Đã đọc xong. Đối chiếu thông tin rồi bấm lưu.'); ivRender();
+}
+async function ivUpload(id, x, cache) {
+  if (x.shared && cache.has(x.file)) return run('uploadSaleInvoiceFile', {SaleInvoiceId: id, CopyFrom: cache.get(x.file)});
+  const r = await run('uploadSaleInvoiceFile', {SaleInvoiceId: id, Shared: !!x.shared, fileName: x.file.name, mimeType: x.file.type || (ivExt(x.file.name) === 'xml' ? 'application/xml' : 'application/octet-stream'), base64: await readBase64(x.file)});
+  if (x.shared) cache.set(x.file, r.id); return r;
+}
+const IV_CACHE = new Map();
+async function ivSave() {
+  if (IV.busy) return; const todo = IV.rows.filter(r => !r.done), bad = todo.filter(r => { const m = ivMissing(r); r.err = m.length ? 'Còn thiếu: ' + m.join(', ') + '.' : ''; return m.length; });
+  if (todo.some(r => r.sid !== BDS.schoolId)) { toast('Bạn đã đổi dự án. Hãy chọn lại tệp cho dự án này.', 'error'); return; }
+  if (bad.length === todo.length) { ivRender(); toast('Cần bổ sung thông tin trước khi lưu.', 'error'); return; }
+  IV.busy = true; ivRender(); let ok = 0; const go1 = todo.filter(r => !r.err);
+  for (const [i, r] of go1.entries()) {
+    const f = r.f; ivStatus(`Đang lưu ${i + 1}/${go1.length}: ${f.unit} · ${f.symbol || ''} ${f.no}`);
+    try {
+      if (!r.invId) { const s = await run('issueSaleInvoice', {SchoolId: r.sid, UnitCode: f.unit, InvoiceNo: f.no, InvoiceSymbol: f.symbol, InvoiceDate: f.date, InstallmentNo: f.inst, TotalAmount: f.total, VatRate: f.rate, VatAmount: f.vat, BuyerName: f.buyer, BuyerIdNo: f.buyerId,
+        Notes: 'Nhập từ tệp ' + r.files.map(x => x.file.name).join(', '), AttachExisting: true}); r.invId = s.id; r.existed = s.existed; }
+      for (const x of r.files) if (!x.up) { await ivUpload(r.invId, x, IV_CACHE); x.up = true; }
+      r.done = r.existed ? 'Đã gắn thêm tệp' : 'Đã lưu'; ok++;
+    } catch (e) { r.err = (r.invId ? 'Hóa đơn đã ghi nhận nhưng chưa tải hết tệp lên Drive: ' : '') + errMsg(e) + (r.invId ? ' Bấm lưu lại để tải tiếp.' : ''); }
+  }
+  IV.busy = false; const rest = IV.rows.filter(r => !r.done).length; if (!rest) IV_CACHE.clear();
+  ivStatus('Đã lưu ' + ok + ' hóa đơn.' + (rest ? ' Còn ' + rest + ' hóa đơn cần xử lý.' : '')); ivRender();
+  try { await bdsReload(); } catch (e) {} ivRender();
+}
+$('ivFiles').addEventListener('change', e => { const l = Array.from(e.target.files); e.target.value = ''; ivTake(l); });
+['dragenter', 'dragover'].forEach(n => $('ivDrop').addEventListener(n, e => { e.preventDefault(); $('ivDrop').classList.add('on'); }));
+['dragleave', 'drop'].forEach(n => $('ivDrop').addEventListener(n, e => { e.preventDefault(); $('ivDrop').classList.remove('on'); if (n === 'drop') ivTake(e.dataTransfer.files); }));
+/* ----- Hiển thị tệp trong sản phẩm / hợp đồng / danh sách ----- */
+function ivLinks(i) { return (i.files || []).map(f => `<div><a href="${esc(f.url)}" target="_blank" rel="noopener">📎 ${esc(f.name.split(' - ').pop())}</a></div>`).join(''); }
+function ivSection(list, u) {
+  const can = u && BOOT.caps.manageSaleFinance; if (!list.length && !can) return '';
+  return `<div style="display:flex;align-items:center;gap:10px;margin:0 0 10px"><h3 style="margin:0;font-size:15px">Hóa đơn (${list.length})</h3>${can ? `<button class="btn ghost sm" type="button" style="margin-left:auto" onclick="bdsAct('invoice','${esc(u.id)}')">+ Nhập hóa đơn / tệp</button>` : ''}</div>
+    <div class="table-wrap" style="margin-bottom:18px">${list.length ? `<table class="t"><thead><tr><th>Ngày</th><th>Số HĐ</th><th>Đợt</th><th class="num">Tổng tiền</th><th>Trạng thái</th><th>Tệp</th></tr></thead><tbody>${list.map(i => `<tr${i.void ? ' style="opacity:.5"' : ''}><td>${fmtD(i.date)}</td><td>${esc(i.symbol)} ${esc(i.no)}</td><td>${i.installment || ''}</td><td class="num">${money(i.total)}</td><td>${i.void ? '<span class="chip red">Đã hủy</span>' : '<span class="chip green">Đã xuất</span>'}</td><td class="small">${ivLinks(i)}</td></tr>`).join('')}</tbody></table>` : '<div class="muted small">Chưa có hóa đơn.</div>'}</div>`;
+}
+function ivAttach(id) {
+  const i = BDS.data.invoices.find(x => x.id === id); if (!i) return;
+  openModal('Gắn tệp — hóa đơn ' + i.symbol + ' ' + i.no, `<form id="ivAtt" class="form-grid" style="grid-template-columns:1fr"><label class="field">Tệp hóa đơn (XML, PDF, ảnh, Excel; tối đa 10 MB mỗi tệp)<input type="file" name="f" multiple required accept="${IV_EXT.map(x => '.' + x).join(',')}"></label>
+    <div class="actions"><button class="btn" type="submit">Tải lên</button></div></form>`);
+  $('ivAtt').addEventListener('submit', async e => { e.preventDefault(); const files = Array.from(e.target.elements.f.files);
+    if (files.some(x => x.size > IV_MAX)) { toast('Có tệp vượt quá 10 MB.', 'error'); return; }
+    const btn = e.target.querySelector('button'); btn.disabled = true; let n = 0;
+    try { for (const file of files) { await ivUpload(id, {file}, IV_CACHE); n++; } closeModal(); toast('Đã lưu ' + n + ' tệp lên Drive.'); } catch (err) { btn.disabled = false; }
+    if (n) bdsReload(); });
+}
+</script>
+<script>bootApp();</script>
+
 
 </body>
 </html>
