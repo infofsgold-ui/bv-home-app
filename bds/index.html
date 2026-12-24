@@ -12,7 +12,7 @@
   <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
   <link rel="preconnect" href="https://script.google.com">
   <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
-  <script>window.BV_EXEC_URL='https://script.google.com/macros/s/AKfycbxkliFqo-rP3ObzoeNWmCnrSbI-eLzrI92fAlZopMMToVdrRWXNNLZpdW3eZL0Y9qIHUg/exec';window.BV_BUILD='194a905ee7';window.BV_SW='../sw.js';window.BV_SW_SCOPE='../';</script>
+  <script>window.BV_EXEC_URL='https://script.google.com/macros/s/AKfycbxkliFqo-rP3ObzoeNWmCnrSbI-eLzrI92fAlZopMMToVdrRWXNNLZpdW3eZL0Y9qIHUg/exec';window.BV_BUILD='3f87c9205e';window.BV_SW='../sw.js';window.BV_SW_SCOPE='../';</script>
   <script>/* Bản tĩnh trên GitHub Pages: thay google.script.run bằng fetch tới cổng doPost của Apps Script.
    Gửi text/plain để trình duyệt không cần hỏi trước (CORS preflight). */
 (function () {
@@ -1495,6 +1495,7 @@ body.bm-solo .auth a{color:#1F1F1F}
         <label class="field"><span id="loginUserLabel">Mã căn hộ</span><input name="username" id="loginUser" autocomplete="username" required></label>
         <label class="field">Mật khẩu<input name="password" type="password" autocomplete="current-password" required></label>
         <button class="btn" type="submit" style="justify-content:center;height:46px">Đăng nhập</button>
+        <button class="btn ghost hidden" type="button" id="pkLoginBtn" style="justify-content:center;height:46px" onclick="pkLogin()"></button>
         <a href="#" id="forgotLink" class="small" style="text-align:center">Quên mật khẩu / Lần đầu đăng nhập</a>
       </form>
       <div class="muted small" id="authHint" style="margin-top:16px;line-height:1.6">Cư dân đăng nhập bằng <b>mã căn hộ</b> và mật khẩu Ban quản lý đã gửi qua email / SMS / Zalo.</div>
@@ -5075,6 +5076,7 @@ function phPeriods(filter) {
 }
 /* Giao diện cư dân kiểu ứng dụng điện thoại: đầu trang, lưới icon, thẻ trượt ngang, thanh tab dưới. */
 const PI = {
+  finger: '<path d="M12 11v3a8 8 0 0 1-1.5 4.7M8.5 18a9 9 0 0 0 .5-3v-4a3 3 0 0 1 6 0v3c0 2-.3 3.7-1 5.3M5.6 15.5c.3-1 .4-2 .4-3.5V11a6 6 0 0 1 10.2-4.3M18 11v2c0 1.6-.1 3-.5 4.5M4 8a9 9 0 0 1 14-2.7"/>',
   home: '<path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/>',
   bill: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3Z"/><path d="M9 8h6M9 12h6M9 16h3"/>',
   qr: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3M21 14v.01M17 21h4v-4M14 18v3"/>',
@@ -5354,7 +5356,7 @@ function renderParent() {
       ${sec('Hỗ trợ', '', `<div class="pa-card pa-list">${row('msg', 'blue', 'Nhắn tin Ban quản lý', 'toggleChat(true)')}${B.hotline ? row('phone', 'green', 'Gọi hotline', `location.href='tel:${esc(String(B.hotline).replace(/[^\d+]/g, ''))}'`, esc(B.hotline)) : ''}${row('chat', 'red', 'Phản ánh, yêu cầu', "phGo('requests')")}</div>`)}
       ${sec('Thông báo', '', `<div class="pa-card pa-list">${(() => { const st = pushState(), on = st[0] === 'Đang bật';
         return row('bell', on ? 'green' : 'yellow', 'Thông báo trên điện thoại · ' + st[0], on ? 'pushTest()' : 'pushEnable()', st[1]); })()}</div>`)}
-      ${sec('Bảo mật', '', `<div class="pa-card pa-list">${row('lock', 'slate', 'Đổi mật khẩu', 'openAccountMenu()')}${row('out', 'red', 'Đăng xuất', 'doLogout()')}</div>`)}
+      ${sec('Bảo mật', '', `<div class="pa-card pa-list">${PK.ok ? row('finger', 'green', 'Face ID / vân tay', 'pkManage()', 'Đăng nhập nhanh không cần mật khẩu') : ''}${row('lock', 'slate', 'Đổi mật khẩu', 'openAccountMenu()')}${row('out', 'red', 'Đăng xuất', 'doLogout()')}</div>`)}
       <p class="pa-ver">${esc(B.company || 'BV HOME')} · ${esc($('verText').textContent)}</p>`;
   }
 }
@@ -5696,6 +5698,7 @@ let AUTH_TYPE = 'PARENT', AUTH_SYS = 'OPS', APP_STARTED = false;
 function showAuth(view) {
   $('authScreen').classList.remove('hidden'); $('appShell').classList.add('hidden');
   ['login', 'forgot', 'change'].forEach(v => $('auth' + v[0].toUpperCase() + v.slice(1)).classList.toggle('hidden', v !== view));
+  if (view === 'login') pkPrep().catch(() => {});
 }
 function setAuthType(t, sys) {
   AUTH_TYPE = t; if (sys) AUTH_SYS = sys; else if (t === 'PARENT') AUTH_SYS = 'OPS';
@@ -5722,7 +5725,7 @@ $('loginForm').addEventListener('submit', async e => {
     saveToken(r.token); e.target.elements.password.value = '';
     if (!BV_BDS) setSys(AUTH_TYPE === 'PARENT' ? 'OPS' : AUTH_SYS);
     if (r.mustChange) { showAuth('change'); return; }
-    startApp();
+    startApp().then(pkOffer);
   } catch (err) { toast(errMsg(err), 'error'); }
 });
 $('forgotForm').addEventListener('submit', async e => {
@@ -5735,7 +5738,7 @@ $('changeForm').addEventListener('submit', async e => {
   const v = formObject(e.target);
   if (v.newPassword !== v.confirm) { toast('Mật khẩu nhập lại không khớp.', 'error'); return; }
   await run('changePassword', {oldPassword: v.oldPassword, newPassword: v.newPassword});
-  e.target.reset(); toast('Đã đặt mật khẩu mới.'); startApp();
+  e.target.reset(); toast('Đã đặt mật khẩu mới.'); startApp().then(pkOffer);
 });
 async function doLogout() {
   clearInterval(window.__alertTimer); ONLINE = null; $('onlineBox').classList.add('hidden'); toggleChat(false); $('chatFab').classList.add('hidden'); CHAT.with = null;
@@ -5750,9 +5753,107 @@ function openAccountMenu() {
       <label class="field">Mật khẩu hiện tại<input name="oldPassword" type="password" required></label>
       <label class="field">Mật khẩu mới (≥ 8 ký tự, có chữ và số)<input name="newPassword" type="password" required minlength="8"></label>
       <div class="actions"><button class="btn" type="submit">Đổi mật khẩu</button><button class="btn ghost" type="button" onclick="closeModal();doLogout()">Đăng xuất</button></div></form>
+    ${PK.ok ? `<div class="notice" style="margin-top:16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span style="flex:1;min-width:200px"><b>Face ID / vân tay</b><br><span class="small">Đăng nhập nhanh, không cần nhập mật khẩu.</span></span><button class="btn ghost sm" type="button" onclick="pkManage()">Thiết lập</button></div>` : ''}
     ${BOOT.user.role === 'PARENT' ? '' : `<div class="notice" style="margin-top:16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span style="flex:1;min-width:200px"><b>Thông báo trên điện thoại: ${esc(pushState()[0])}</b><br><span class="small">${esc(pushState()[1])}</span></span>
       <button class="btn ghost sm" type="button" onclick="pushEnable()">Bật thông báo</button>${PUSH && PUSH.devices ? '<button class="btn ghost sm" type="button" onclick="pushTest()">Gửi thử</button>' : ''}</div>`}`);
   $('acctPwForm').addEventListener('submit', async e => { e.preventDefault(); await run('changePassword', formObject(e.target)); closeModal(); toast('Đã đổi mật khẩu.'); });
+}
+/* ----- Face ID / vân tay (Passkey) -----
+ * Khóa gắn với tên miền GitHub Pages nên chỉ bật ở đó (link script.google.com chạy trong khung nhúng, trình duyệt không cho dùng).
+ * iPhone chỉ cho mở Face ID ngay sau cú chạm, nên mã thử thách được lấy sẵn trước khi người dùng bấm. */
+const PK_HOST = 'infofsgold-ui.github.io', PK = {ok: false, ch: null, at: 0, wait: null, opt: null};
+const pkEnc = b => btoa(Array.from(new Uint8Array(b), c => String.fromCharCode(c)).join('')).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const pkDec = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+const pkUserKey = () => String(BOOT.user.username || BOOT.user.email).toLowerCase();
+function pkSaved(add, drop) { let a = []; try { a = JSON.parse(localStorage.getItem('bv_pk') || '[]'); if (add || drop) { a = a.filter(x => x !== (add || drop)).concat(add ? [add] : []); localStorage.setItem('bv_pk', JSON.stringify(a)); } } catch (e) {} return a; }
+function pkDevice() { const u = navigator.userAgent; return /iPhone/.test(u) ? 'iPhone' : /iPad/.test(u) || (/Macintosh/.test(u) && navigator.maxTouchPoints > 1) ? 'iPad' : /Android/.test(u) ? 'Điện thoại Android' : /Macintosh/.test(u) ? 'Máy Mac' : /Windows/.test(u) ? 'Máy tính Windows' : 'Thiết bị khác'; }
+async function pkInit() {
+  if (location.hostname !== PK_HOST || !window.PublicKeyCredential || !navigator.credentials) return;
+  try { PK.ok = await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable(); } catch (e) {}
+  if (!PK.ok) return;
+  $('pkLoginBtn').innerHTML = pi('finger') + 'Đăng nhập bằng Face ID / vân tay'; $('pkLoginBtn').classList.remove('hidden'); pkPrep();
+}
+function pkFresh() { return PK.ch && Date.now() - PK.at < 8 * 60000; }
+/** Lấy sẵn mã thử thách khi màn hình đăng nhập đang mở. */
+function pkPrep() {
+  if (!PK.ok || pkFresh() || $('authScreen').classList.contains('hidden')) return Promise.resolve();
+  return PK.wait || (PK.wait = rawCall('passkeyChallenge', [], true).then(r => { PK.ch = r; PK.at = Date.now(); }).finally(() => { PK.wait = null; }));
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) pkPrep().catch(() => {}); });
+function pkError(e, reg) {
+  const n = e && e.name;
+  if (n === 'NotAllowedError' || n === 'AbortError') return reg ? 'Chưa bật được: bạn đã hủy hoặc quá thời gian xác nhận.' : 'Đã hủy, hoặc thiết bị này chưa bật Face ID / vân tay. Hãy đăng nhập bằng mật khẩu rồi bật ở mục Tài khoản.';
+  if (n === 'NotSupportedError' || n === 'ConstraintError') return 'Thiết bị chưa hỗ trợ. Hãy cài khóa màn hình bằng khuôn mặt hoặc vân tay trước.';
+  if (n === 'SecurityError') return 'Trình duyệt không cho dùng Face ID / vân tay ở địa chỉ này.';
+  return errMsg(e);
+}
+async function pkLogin() {
+  if (PK.busy) return; PK.busy = true; $('pkLoginBtn').disabled = true;
+  try {
+    if (!pkFresh()) { busy(true); try { await pkPrep(); } finally { busy(false); } }
+    const c = PK.ch; PK.ch = null;
+    const a = await navigator.credentials.get({publicKey: {challenge: pkDec(c.challenge), rpId: c.rpId, userVerification: 'required', timeout: 60000}});
+    const r = await rawCall('passkeyLogin', [{id: pkEnc(a.rawId), clientDataJSON: pkEnc(a.response.clientDataJSON), authenticatorData: pkEnc(a.response.authenticatorData),
+      signature: pkEnc(a.response.signature), userHandle: a.response.userHandle ? pkEnc(a.response.userHandle) : ''}]);
+    saveToken(r.token); $('loginForm').reset();
+    if (!BV_BDS) { setAuthType(r.type, r.type === 'PARENT' ? 'OPS' : AUTH_SYS); setSys(AUTH_SYS); }
+    startApp().then(() => pkSaved(pkUserKey()));
+  } catch (e) { if (/đã bị gỡ/.test(errMsg(e))) try { localStorage.removeItem('bv_pk'); localStorage.removeItem('bv_pk_no'); } catch (x) {} // lần đăng nhập mật khẩu tới sẽ mời bật lại
+    toast(pkError(e), 'error'); pkPrep().catch(() => {}); }
+  finally { PK.busy = false; $('pkLoginBtn').disabled = false; }
+}
+/** Sau khi đăng nhập bằng mật khẩu: mời bật (mỗi thiết bị hỏi lại sau 30 ngày nếu chọn Để sau). */
+function pkOffer() {
+  if (!PK.ok || !BOOT || !homePage() || pkSaved().includes(pkUserKey()) || !$('modal').classList.contains('hidden')) return;
+  let no = 0; try { no = Number(localStorage.getItem('bv_pk_no') || 0); } catch (e) {}
+  if (Date.now() - no < 30 * 864e5) return;
+  pkManage(true);
+}
+function pkLater() { try { localStorage.setItem('bv_pk_no', Date.now()); } catch (e) {} closeModal(); }
+async function pkManage(offer) {
+  PK.opt = null;
+  openModal(offer ? 'Bật Face ID / vân tay?' : 'Face ID / vân tay', `<p style="margin:0 0 14px;line-height:1.6">Lần sau chỉ cần quét khuôn mặt hoặc vân tay, không phải nhập mật khẩu. Khuôn mặt và vân tay chỉ nằm trên thiết bị của bạn, hệ thống không nhận và không lưu.</p>
+    <div id="pkBody"><div class="muted small">Đang chuẩn bị…</div></div>
+    ${offer ? '<div class="actions" style="margin-top:12px"><button class="btn ghost" type="button" onclick="pkLater()">Để sau</button></div>' : '<div id="pkList" style="margin-top:18px"></div>'}`);
+  if (!offer) pkList();
+  await pkOptions();
+}
+/** Lấy tùy chọn đăng ký trước, rồi mới hiện nút Bật (để Face ID mở ngay khi chạm). */
+async function pkOptions(password) {
+  let o; try { o = await run('passkeyRegisterOptions', password ? {password} : {}, {quiet: !password}); }
+  catch (e) { if ($('pkBody') && !password) $('pkBody').innerHTML = `<div class="notice warn">${esc(errMsg(e))}</div>`; return; }
+  if (!$('pkBody')) return;
+  if (o.needPassword) {
+    $('pkBody').innerHTML = `<form id="pkPwForm" class="form-grid" style="grid-template-columns:1fr"><label class="field">Nhập mật khẩu để bật trên thiết bị này<input name="password" type="password" autocomplete="current-password" required></label><div class="actions"><button class="btn" type="submit">Tiếp tục</button></div></form>`;
+    $('pkPwForm').addEventListener('submit', e => { e.preventDefault(); pkOptions(e.target.elements.password.value); }); return;
+  }
+  PK.opt = o; PK.optAt = Date.now();
+  $('pkBody').innerHTML = `<button class="btn" type="button" id="pkOn" style="width:100%;justify-content:center;height:46px" onclick="pkRegister()">${pi('finger')}Bật trên thiết bị này</button>`;
+}
+async function pkRegister() {
+  const o = PK.opt; if (!o) return;
+  if (Date.now() - PK.optAt > 9 * 60000) { toast('Đã quá thời gian chờ, hãy bấm lại nút Bật.', 'error'); pkOptions(); return; }
+  PK.opt = null; $('pkOn').disabled = true;
+  const done = () => { pkSaved(pkUserKey()); closeModal(); };
+  try {
+    const c = await navigator.credentials.create({publicKey: {challenge: pkDec(o.challenge), rp: {id: o.rpId, name: o.rpName}, user: {id: pkDec(o.userId), name: o.userName, displayName: o.displayName},
+      pubKeyCredParams: [{type: 'public-key', alg: -7}, {type: 'public-key', alg: -257}], excludeCredentials: o.exclude.map(id => ({type: 'public-key', id: pkDec(id)})),
+      authenticatorSelection: {authenticatorAttachment: 'platform', residentKey: 'required', requireResidentKey: true, userVerification: 'required'}, attestation: 'none', timeout: 60000}});
+    await run('passkeyRegister', {clientDataJSON: pkEnc(c.response.clientDataJSON), attestationObject: pkEnc(c.response.attestationObject), device: pkDevice()});
+    done(); toast('Đã bật. Lần sau hãy bấm “Đăng nhập bằng Face ID / vân tay”.');
+  } catch (e) {
+    if (e && e.name === 'InvalidStateError') { done(); toast('Thiết bị này đã bật Face ID / vân tay từ trước, bạn dùng được ngay.'); return; }
+    toast(pkError(e, true), 'error'); if ($('pkBody')) pkOptions();
+  }
+}
+async function pkList() {
+  let l; try { l = await run('listPasskeys', undefined, {quiet: true}); } catch (e) { return; }
+  if (!$('pkList')) return;
+  $('pkList').innerHTML = l.length ? `<b>Thiết bị đã bật</b>${l.map(k => `<div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line);margin-top:8px"><span style="flex:1"><b>${esc(k.device)}</b><br><span class="small muted">Bật ngày ${fmtD(k.created)}${k.used ? ' · dùng gần nhất ' + fmtD(k.used) : ''}</span></span><button class="btn ghost sm" type="button" data-pk="${esc(k.id)}">Gỡ</button></div>`).join('')}` : '';
+  qsa('[data-pk]', $('pkList')).forEach(b => b.addEventListener('click', async () => {
+    if (!confirm('Gỡ thiết bị này? Thiết bị sẽ phải đăng nhập bằng mật khẩu.')) return;
+    await run('deletePasskey', b.dataset.pk); pkSaved(null, pkUserKey()); toast('Đã gỡ thiết bị.'); pkList(); if (!$('pkPwForm')) pkOptions();
+  }));
 }
 /** Tên, vai trò, ảnh đại diện của người đăng nhập (gọi lại khi đổi tài khoản không tải lại trang). */
 function applyUserMeta() {
@@ -5770,7 +5871,7 @@ async function startApp() {
 }
 // Khởi động: gọi ở cuối khối script nạp sau cùng (ScriptsBds.html) để mọi trang đã đăng ký xong trước khi mở ứng dụng.
 async function bootApp() {
-  if (bootApp.done) return; bootApp.done = true;
+  if (bootApp.done) return; bootApp.done = true; pkInit();
   if (BV_BDS) {
     document.body.classList.add('bm-solo'); setAuthType('STAFF'); $('authTabs').classList.add('hidden');
     const lg = document.querySelector('.auth-logo div'); if (lg) lg.innerHTML = '<b>BV-HOME BĐS</b><small>Báo cáo kinh doanh bất động sản</small>';
@@ -7796,6 +7897,7 @@ const BM = {data: null, tab: 'home', s: '', per: 'month', f: 'all', sort: 'debt'
 const BM_UNIT_ST = {AVAILABLE: ['Đang mở bán', '#C5C2CB'], DEPOSITED: ['Đã đặt cọc', '#8F86C9'], CONTRACTED: ['Đã ký HĐMB', '#C6EA00'], HANDED_OVER: ['Đã bàn giao', '#1F1F1F'], LOCKED: ['Khóa bán', '#94A3B8']};
 const BM_KIND_C = {DEPOSIT: '#8F86C9', INSTALLMENT: '#1F1F1F', MAINTENANCE: '#B97A00', INTEREST: '#D8393B', OTHER: '#94A3B8'};
 const BM_I = {
+  finger: '<path d="M12 11v3a8 8 0 0 1-1.5 4.7M8.5 18a9 9 0 0 0 .5-3v-4a3 3 0 0 1 6 0v3c0 2-.3 3.7-1 5.3M5.6 15.5c.3-1 .4-2 .4-3.5V11a6 6 0 0 1 10.2-4.3M18 11v2c0 1.6-.1 3-.5 4.5M4 8a9 9 0 0 1 14-2.7"/>',
   home: '<path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/>',
   chart: '<rect x="4" y="11" width="4" height="9" rx="1.2"/><rect x="10" y="5" width="4" height="15" rx="1.2"/><rect x="16" y="8" width="4" height="12" rx="1.2"/>',
   doc: '<path d="M7 3h7l5 5v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',
@@ -7999,6 +8101,7 @@ function bmProfile() {
       ${item('refresh', 'Làm mới dữ liệu', 'Cập nhật lúc ' + String(t.getHours()).padStart(2, '0') + ':' + String(t.getMinutes()).padStart(2, '0'), 'bmLoad(true)')}
       ${item('bell', 'Cảnh báo / thông báo', ALERTS && ALERTS.count ? num(ALERTS.count) + ' mục mới' : 'Không có mục mới', 'showAlerts()')}
       ${full && navAllowed(full) ? item('full', 'Mở bản đầy đủ', BV_BDS ? 'Mở web app BV-HOME ở cửa sổ mới' : 'Dashboard, dự án, hợp đồng trên máy tính', "bmOpenFull()") : ''}
+      ${PK.ok ? item('finger', 'Face ID / vân tay', 'Đăng nhập nhanh không cần mật khẩu', 'pkManage()') : ''}
       ${item('user', 'Tài khoản & mật khẩu', 'Đổi mật khẩu đăng nhập', 'openAccountMenu()')}
     </div>
     <div class="bm-card bm-tip">${bmIc('plus')}<div><b>Cài ra màn hình điện thoại</b><small>iPhone: Safari → Chia sẻ → Thêm vào MH chính. Android: Chrome → ⋮ → Thêm vào màn hình chính. ${BV_BDS ? 'Ứng dụng sẽ có biểu tượng riêng “BV-HOME BĐS”.' : 'Link cài riêng: <b>infofsgold-ui.github.io/bv-home-app/bds/</b>'}</small></div></div>
@@ -9212,6 +9315,7 @@ function gtExport() {
 }
 </script>
 <script>bootApp();</script>
+
 
 </body>
 </html>
