@@ -12,7 +12,7 @@
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <link rel="preconnect" href="https://script.google.com">
   <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
-  <script>window.BV_EXEC_URL='https://script.google.com/macros/s/AKfycbxkliFqo-rP3ObzoeNWmCnrSbI-eLzrI92fAlZopMMToVdrRWXNNLZpdW3eZL0Y9qIHUg/exec';window.BV_BUILD='64e83be2a6';window.BV_SW='sw.js';window.BV_SW_SCOPE='./';</script>
+  <script>window.BV_EXEC_URL='https://script.google.com/macros/s/AKfycbxkliFqo-rP3ObzoeNWmCnrSbI-eLzrI92fAlZopMMToVdrRWXNNLZpdW3eZL0Y9qIHUg/exec';window.BV_BUILD='acda22ddab';window.BV_SW='sw.js';window.BV_SW_SCOPE='./';</script>
   <script>/* Bản tĩnh trên GitHub Pages: thay google.script.run bằng fetch tới cổng doPost của Apps Script.
    Gửi text/plain để trình duyệt không cần hỏi trước (CORS preflight). */
 (function () {
@@ -1439,6 +1439,41 @@ body.bm-solo .auth a{color:#1F1F1F}
 .iv-card{border:1px solid var(--line);border-radius:18px;padding:18px;margin-top:14px;background:var(--card)}
 .iv-top{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}.iv-top .iv-names{flex:1;min-width:180px;overflow-wrap:anywhere}
 .iv-warn{margin:0 0 12px;padding-left:18px;color:#9A5B00;font-size:13px;line-height:1.55}
+/* ===== Báo cáo CN: sơ đồ Gantt ===== */
+.gt{background:#F5F6F7;border-radius:24px;overflow:hidden;color:#1F2328;font-size:12.5px}
+.gt-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:14px 16px;border-bottom:1px solid #DFE2E5}.gt-sp{flex:1}
+.gt-seg{display:flex;background:#E9EBED;border-radius:999px;padding:3px}.gt-seg button{border:0;background:transparent;border-radius:999px;padding:7px 13px;font:inherit;color:#5C6370;cursor:pointer}.gt-seg button.on{background:#16181B;color:#fff}
+.gt .gt-bar select,.gt .gt-bar input{height:34px;border:1px solid #D5D9DD;border-radius:999px;background-color:#fff;padding:0 30px 0 14px;font:inherit;color:inherit;max-width:230px}.gt .gt-bar input{padding:0 14px;width:230px}
+.gt-ic,.gt-pill{height:32px;border:1px solid #C9CED3;border-radius:999px;background:#fff;font:inherit;color:inherit;cursor:pointer;padding:0 13px}.gt-ic{width:32px;padding:0}.gt-ic:hover,.gt-pill:hover{border-color:#16181B}
+.gt :focus-visible{outline:2px solid #16181B;outline-offset:1px}.gt-r:focus-visible{outline-offset:-2px}
+.gt-kpis{display:flex;flex-wrap:wrap;gap:14px 30px;padding:16px 16px 10px}.gt-kpis span,.gt-kpis small{display:block;color:#666D78;font-size:11.5px}.gt-kpis b{display:block;font-size:20px;font-weight:600;letter-spacing:-.02em;margin:3px 0;white-space:nowrap}.gt-kpis b.red{color:#C62828}
+.gt-legend{display:flex;flex-wrap:wrap;gap:6px 18px;padding:4px 16px 14px;font-size:11.5px}.gt-legend span{display:inline-flex;align-items:center;gap:6px}.gt-note{color:#666D78}
+.gt-legend i,.gt-l>i{width:9px;height:9px;border-radius:2.5px;border:1.5px solid;flex:none}.gt i.plan{background:#D6E4FB;border-color:#2F6FD0}.gt i.part{background:#FBE7B8;border-color:#C48A14}.gt i.done{background:#C4E9CF;border-color:#1E8A47}.gt i.late{background:#FBD0D0;border-color:#C62828}.gt i.dot{border-radius:50%;background:#1B7A3E;border-color:#1B7A3E}
+.gt-wrap{overflow:auto;max-height:72vh;border-top:1px solid #DFE2E5;position:relative}.gt-in{position:relative}
+.gt-h{position:sticky;top:0;z-index:6;display:flex;height:62px;background:#F5F6F7;border-bottom:1px solid #D5D9DD}
+.gt-l{position:sticky;left:0;z-index:4;width:var(--L);flex:none;display:flex;align-items:center;gap:8px;padding:0 10px 0 16px;background:#F5F6F7;border-right:1px solid #C9CED3;box-sizing:border-box}
+.gt-h .gt-l{align-items:flex-end;padding-bottom:9px;color:#666D78;font-size:11.5px}.gt-t{position:relative;flex:1;min-width:0}
+.gt-h1,.gt-h2{position:absolute;text-align:center;font-size:11px;white-space:nowrap;overflow:hidden;box-sizing:border-box}.gt-h1{top:0;height:36px;padding-top:4px;border-left:1px solid #DFE2E5;border-bottom:1px solid #DFE2E5;line-height:1.35}.gt-h2{top:37px;height:25px;line-height:24px}.gt-h2 span{padding:3px 5px;border-radius:999px}.gt-h2.on span{background:#16181B;color:#fff}
+.gt-body{position:relative}.gt-bg{position:absolute;top:0;bottom:0;left:var(--L);right:0;pointer-events:none}.gt-bg>div{position:absolute;top:0;bottom:0;border-left:1px solid #DFE2E5;box-sizing:border-box}.gt-bg>.alt{background:rgba(22,24,27,.035)}.gt-bg>.gt-now{width:0;border-left:1.5px solid #16181B}
+.gt-r{display:flex;height:36px;border-bottom:1px solid #E3E6E8;position:relative;cursor:pointer}.gt-r[data-i]:hover{background:rgba(22,24,27,.05)}.gt-r[data-i]:hover .gt-l{background:#E9EBED}
+.gt-g{background:rgba(22,24,27,.045)}.gt-g .gt-l{background:#EBEDEF}.gt-g b{flex:1;min-width:0;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gt-g s{text-decoration:none;display:inline-block;width:16px;color:#666D78}.gt-g small{margin-left:8px;background:#DDE0E3;border-radius:999px;padding:1px 7px;font-weight:400}.gt-g .gt-m{font-weight:600}
+.gt-more{cursor:default;height:44px}.gt-more .gt-l{border-right-color:transparent}
+.gt-c{flex:1;min-width:0;line-height:1.25}.gt-c b,.gt-c small{display:block;font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gt-c small{color:#737A85;font-size:10.5px}
+.gt-d{flex:none;width:76px;font-size:11px}.gt-m{flex:none;width:58px;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.gt-m.dim{color:#7C838D}
+.gt-b{position:absolute;top:6px;height:23px;border:1.5px solid;border-radius:7px;box-sizing:border-box;display:flex;align-items:center;gap:8px;padding:0 4px 0 9px;overflow:hidden;overflow:clip;font-size:11.5px;min-width:5px}.gt-b.cl{border-left-width:0;border-radius:0 7px 7px 0}.gt-b.cr{border-right-width:0;border-radius:7px 0 0 7px}.gt-b.cl.cr{border-radius:0}
+.gt-b span{flex:0 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;position:sticky;left:calc(var(--L) + 9px);z-index:1}.gt-b em,.gt-o em{font-style:normal;background:#fff;border-radius:999px;padding:1px 8px;font-size:11px;position:relative;white-space:nowrap}
+.gt-b em{margin-left:auto}.gt-h2.on{overflow:visible;z-index:1}
+.gt-b.plan{background:#D6E4FB;border-color:#2F6FD0}.gt-b.part{background:#FBE7B8;border-color:#C48A14}.gt-b.done{background:#C4E9CF;border-color:#1E8A47}.gt-b.late{background:#FBD0D0;border-color:#C62828}
+.gt-b i{position:absolute;top:0;bottom:0;right:0;background:repeating-linear-gradient(135deg,rgba(198,40,40,.28) 0 2px,transparent 2px 7px);border-left:1.5px solid #C62828}
+.gt-o{position:absolute;top:8px;padding:0 5px;line-height:19px}.gt-k{position:absolute;top:0;line-height:35px;padding:0 6px;font-size:11px;color:#5C6370;white-space:nowrap}
+.gt-t u{position:absolute;top:13px;width:9px;height:9px;margin-left:-4.5px;border-radius:50%;background:#1B7A3E;box-shadow:0 0 0 1.5px #F5F6F7}
+.gt-empty{padding:44px 16px;text-align:center;color:#666D78}.gt-foot{padding:12px 16px;border-top:1px solid #DFE2E5;color:#5C6370;font-size:12px}
+.gt-tip{position:fixed;z-index:60;width:290px;max-width:calc(100vw - 16px);max-height:calc(100vh - 16px);overflow:auto;box-sizing:border-box;background:#F7F8F9;color:#1F2328;border:1px solid #D5D9DD;border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.2);padding:13px 14px;font-size:12px;pointer-events:none}.gt-tip.pin{pointer-events:auto}
+.gt-tip h4{margin:0 0 8px;font-size:13px;font-weight:600}.gt-tags{display:flex;gap:6px;margin-bottom:9px}.gt-tags span{border-radius:999px;padding:2px 9px;font-size:11px;background:#E3E6E8}.gt-tags .done{background:#D3F0DB;color:#14653A}.gt-tags .late{background:#FBD0D0;color:#9B1C1C}.gt-tags .plan{background:#D6E4FB;color:#1D4E9E}.gt-tags .part{background:#FBE7B8;color:#7A5200}
+.gt-tip>div:not(.gt-tags):not(.gt-ps):not(.gt-act),.gt-ps>div{display:flex;justify-content:space-between;gap:12px;margin:5px 0}.gt-tip>div>span:first-child,.gt-ps>div>span:first-child{color:#666D78;flex:none}.gt-tip>div>b{font-weight:400;text-align:right;overflow-wrap:anywhere}.gt-tags>span:first-child{color:inherit}
+.gt-ps{border-top:1px solid #D5D9DD;margin-top:9px;padding-top:8px}.gt-ps b{font-weight:600}.gt-act{display:flex;gap:8px;margin-top:11px}
+@media(max-width:720px){.gt-d{display:none}.gt-m{width:50px}.gt-l{padding:0 7px 0 10px;gap:6px}.gt .gt-bar select,.gt .gt-bar input{max-width:100%;flex:1 1 140px}.gt-kpis{gap:12px 22px}.gt-kpis b{font-size:17px}}
+@media print{.gt-wrap{max-height:none;overflow:visible}.gt-tip{display:none}}
 </style>
 
   
@@ -2013,6 +2048,37 @@ body.bm-solo .auth a{color:#1F1F1F}
             <div class="rpd-card"><div class="rpd-ch"><div class="rpd-t">Khách hàng quá hạn</div></div><div id="rpLateList" class="rpd-tw"></div></div>
           </div>
         </div>
+      </div>
+    </section>
+
+    <!-- ===================== KINH DOANH BĐS: BÁO CÁO CÔNG NỢ (GANTT) ===================== -->
+    <section class="page hidden" id="page-bdsGantt">
+      <div class="gt">
+        <div class="gt-bar no-print">
+          <div class="gt-seg" id="gtView"><button type="button" data-v="Y">Năm</button><button type="button" data-v="M" class="on">Tháng</button><button type="button" data-v="W">Tuần</button></div>
+          <select id="gtYear" aria-label="Năm"></select>
+          <select id="gtMonth" aria-label="Tháng"></select>
+          <select id="gtWeek" aria-label="Tuần"></select>
+          <button class="gt-ic" type="button" onclick="gtStep(-1)" aria-label="Kỳ trước" title="Kỳ trước">‹</button>
+          <button class="gt-pill" type="button" onclick="gtToday()">Hôm nay</button>
+          <button class="gt-ic" type="button" onclick="gtStep(1)" aria-label="Kỳ sau" title="Kỳ sau">›</button>
+          <span class="gt-sp"></span>
+          <button class="gt-pill" type="button" onclick="gtExport()">Tải Excel</button>
+          <button class="gt-pill" type="button" onclick="gtLoad(true)" title="Tải lại dữ liệu">Làm mới</button>
+          <button class="gt-ic" type="button" onclick="gtZoom(-1)" aria-label="Thu nhỏ" title="Thu nhỏ">−</button>
+          <button class="gt-ic" type="button" onclick="gtZoom(1)" aria-label="Phóng to" title="Phóng to">+</button>
+        </div>
+        <div class="gt-bar no-print">
+          <div class="gt-seg" id="gtKind"><button type="button" data-v="" class="on">Tất cả</button><button type="button" data-v="P">Tiến độ HĐMB</button><button type="button" data-v="M">KP bảo trì</button></div>
+          <select id="gtSchool" aria-label="Dự án"></select>
+          <select id="gtState" aria-label="Trạng thái"><option value="">Mọi trạng thái</option><option value="late">Quá hạn</option><option value="plan">Chưa đến hạn</option><option value="part">Đã thu một phần</option><option value="done">Đã thu đủ</option></select>
+          <select id="gtGroup" aria-label="Nhóm theo"><option value="kind">Nhóm theo loại khoản thu</option><option value="cust">Nhóm theo khách hàng</option><option value="school">Nhóm theo dự án</option></select>
+          <input id="gtQ" type="search" placeholder="Tìm mã SP, khách hàng, số HĐ…" aria-label="Tìm kiếm" autocomplete="off">
+        </div>
+        <div class="gt-kpis" id="gtKpis"></div>
+        <div class="gt-legend"><span><i class="plan"></i>Chưa đến hạn</span><span><i class="part"></i>Đã thu một phần</span><span><i class="done"></i>✓ Đã thu đủ</span><span><i class="late"></i>! Quá hạn (phần gạch chéo: số ngày trễ)</span><span><i class="dot"></i>Ngày thu ngoài khoảng kế hoạch</span><span class="gt-note">Mỗi thanh: 15 ngày trước hạn → ngày đến hạn</span></div>
+        <div class="gt-wrap" id="gtChart" tabindex="0" aria-label="Sơ đồ Gantt công nợ"></div>
+        <div class="gt-foot" id="gtFoot"></div>
       </div>
     </section>
 
@@ -2667,6 +2733,7 @@ const I = {
   debt:'<path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/>',
   bdsApp:'<rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M10.5 18.5h3"/>',
   bdsReport:'<path d="M3 3v18h18"/><rect x="7" y="12" width="3" height="6" rx="1"/><rect x="12" y="8" width="3" height="10" rx="1"/><rect x="17" y="5" width="3" height="13" rx="1"/>',
+  bdsGantt:'<path d="M3 3v18h18"/><rect x="6" y="5" width="8" height="3" rx="1.5"/><rect x="9" y="10.5" width="9" height="3" rx="1.5"/><rect x="13" y="16" width="7" height="3" rx="1.5"/>',
   bdsUnits:'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/>',
   bdsContracts:'<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9l-6-6Z"/><path d="M14 3v6h6M8 13h8M8 17h5"/>',
   bdsFinance:'<path d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2V3Z"/><path d="M9 8h6M9 12h6M9 16h3"/>',
@@ -2686,6 +2753,7 @@ const NAV = [
   {g:'Kinh doanh BĐS'},
   {id:'bdsHome', label:'Tổng quan kinh doanh', cap:'viewSaleUnits'},
   {id:'bdsReport', label:'Báo cáo BĐS', cap:'viewSaleUnits'},
+  {id:'bdsGantt', label:'Báo cáo CN', cap:'viewSaleUnits'},
   {id:'bdsUnits', label:'Dự án & sản phẩm', cap:'viewSaleUnits'},
   {id:'bdsContracts', label:'Đặt cọc & Hợp đồng', cap:['manageSaleContracts', 'viewSaleUnits']},
   {id:'bdsFinance', label:'Kế toán dự án', cap:['manageSaleFinance', 'viewSaleUnits'], hideFor:['SALE_VIEWER']},
@@ -8957,6 +9025,176 @@ async function bkSave() {
 $('bkFiles').addEventListener('change', e => { const l = Array.from(e.target.files); e.target.value = ''; bkTake(l); });
 ['dragenter', 'dragover'].forEach(n => $('bkDrop').addEventListener(n, e => { e.preventDefault(); $('bkDrop').classList.add('on'); }));
 ['dragleave', 'drop'].forEach(n => $('bkDrop').addEventListener(n, e => { e.preventDefault(); $('bkDrop').classList.remove('on'); if (n === 'drop') bkTake(e.dataTransfer.files); }));
+</script>
+<script>
+/* =============================== BÁO CÁO CN: SƠ ĐỒ GANTT CÔNG NỢ KHÁCH HÀNG ===============================
+ * Dữ liệu: getSaleDebtPlan (mọi dự án được xem, tải 1 lần). Lọc, nhóm và vẽ ngay trên trình duyệt. */
+const GT = {data: null, items: [], view: 'M', y: 0, m: 0, w: 1, kind: '', zoom: 1, shut: new Set(), lim: {}, pin: false, rows: []};
+const GT_DAY = 864e5, GT_LEAD = 14, GT_MAX = 150, GT_ST = {late: 'Quá hạn', plan: 'Chưa đến hạn', part: 'Đã thu một phần', done: 'Đã thu đủ'}, GT_KIND = {P: 'Thu · Tiến độ HĐMB', M: 'Thu · Kinh phí bảo trì'};
+const gtN = iso => Math.round(Date.parse(String(iso).slice(0, 10) + 'T00:00:00Z') / GT_DAY), gtIso = n => new Date(n * GT_DAY).toISOString().slice(0, 10);
+const gtDM = n => { const s = gtIso(n); return s.slice(8) + '/' + s.slice(5, 7); };
+const gtDec = v => new Intl.NumberFormat('vi-VN', {maximumFractionDigits: 1}).format(v);
+const gtShort = v => { const a = Math.abs(v); return a >= 999.95e6 ? gtDec(v / 1e9) + ' tỷ' : a >= 1e6 ? gtDec(v / 1e6) + ' tr' : new Intl.NumberFormat('vi-VN').format(Math.round(v)); };
+
+async function gtLoad(force) {
+  if (!GT.data) $('gtChart').innerHTML = '<div class="gt-empty">Đang tải…</div>';
+  if (force || !GT.data) { GT.data = await run('getSaleDebtPlan', undefined, {quiet: true}); gtBuild(); }
+  const d = GT.data, s0 = $('gtSchool').value;
+  $('gtSchool').innerHTML = opt('', 'Tất cả dự án') + d.schools.map(s => opt(s.id, s.name)).join('');
+  $('gtSchool').value = d.schools.some(s => s.id === s0) ? s0 : '';
+  if (!GT.y) gtToday(); else gtRender();
+}
+LOADERS.bdsGantt = () => gtLoad(true);
+/** Mỗi đợt / KP bảo trì có ngày hạn → 1 dòng. Khoản chưa có ngày hạn (chờ thông báo bàn giao) chỉ ghi chú ở cuối. */
+function gtBuild() {
+  const d = GT.data, today = gtN(d.today), sName = Object.fromEntries(d.schools.map(s => [s.id, s.name]));
+  GT.items = []; GT.years = new Set([Number(d.today.slice(0, 4))]);
+  d.contracts.forEach(c => {
+    let prev = c.date ? gtN(c.date) - 1 : -Infinity;
+    const add = (k, t, x, lo) => {
+      const rem = Math.max(0, Math.round(x.a - x.p)), it = {i: GT.items.length, k, c, t, s: c.s, sName: sName[c.s] || '', a: x.a, p: x.p, rem, pays: x.pays, tg: x.tg, due: x.due ? gtN(x.due) : null};
+      if (it.due !== null) {
+        it.from = Math.min(it.due, Math.max(it.due - GT_LEAD, lo + 1)); GT.years.add(Number(x.due.slice(0, 4)));
+        // Cùng quy tắc với Kế toán dự án: đến ngày hạn mà chưa thu đủ là quá hạn.
+        it.st = rem <= 0 ? 'done' : it.due <= today ? 'late' : x.p > 0 ? 'part' : 'plan';
+        it.end = it.st === 'late' ? Math.max(it.due, today) : it.due;
+      } else it.st = rem <= 0 ? 'done' : x.p > 0 ? 'part' : 'plan';
+      it.dots = x.pays.filter(p => p[0]).map(p => ({n: gtN(p[0]), a: p[1]}));
+      it.dots.forEach(p => GT.years.add(Number(gtIso(p.n).slice(0, 4))));
+      it.q = [c.code, c.name, c.no, c.phone, t, it.sName].join(' | ');
+      GT.items.push(it);
+    };
+    c.plan.forEach(p => { add('P', p.t, p, prev); if (p.due) prev = Math.max(prev, gtN(p.due)); });
+    if (c.maint) add('M', 'Kinh phí bảo trì', c.maint, -Infinity);
+    c.extra.forEach(e => { if (e[0]) GT.years.add(Number(e[0].slice(0, 4))); });
+  });
+}
+/* ----- Kỳ xem ----- */
+const gtLast = (y, m) => new Date(Date.UTC(y, m, 0)).getUTCDate();
+const gtWeeks = (y, m) => { const a = gtN(y + '-' + String(m).padStart(2, '0') + '-01'); return [[a, a + 6], [a + 7, a + 13], [a + 14, a + 20], [a + 21, a + gtLast(y, m) - 1]]; };
+function gtSpan() {
+  if (GT.view === 'Y') return [gtN(GT.y + '-01-01'), gtN(GT.y + '-12-31')];
+  const w = gtWeeks(GT.y, GT.m); return GT.view === 'M' ? [w[0][0], w[3][1]] : w[GT.w - 1];
+}
+function gtToday() {
+  const t = GT.data.today, dd = Number(t.slice(8)); GT.y = Number(t.slice(0, 4)); GT.m = Number(t.slice(5, 7)); GT.w = Math.min(4, Math.ceil(dd / 7));
+  gtRender(); const l = $('gtChart').querySelector('.gt-now'), w = $('gtChart'); if (l) w.scrollLeft = Math.max(0, l.offsetLeft - w.clientWidth * .6);
+}
+function gtStep(n) {
+  if (!GT.data) return;
+  if (GT.view === 'Y') GT.y += n;
+  else { if (GT.view === 'W') { GT.w += n; n = GT.w < 1 ? -1 : GT.w > 4 ? 1 : 0; if (n) GT.w = n < 0 ? 4 : 1; } GT.m += n; if (GT.m < 1) { GT.m = 12; GT.y--; } if (GT.m > 12) { GT.m = 1; GT.y++; } }
+  gtRender();
+}
+function gtZoom(n) { GT.zoom = Math.max(1, Math.min(4, GT.zoom + n * .5)); gtRender(); }
+/* ----- Lọc ----- */
+const gtBase = () => { const s = $('gtSchool').value, q = $('gtQ').value; return GT.items.filter(i => (!s || i.s === s) && (!GT.kind || i.k === GT.kind) && bdMatch(q, [i.q])); };
+/** Có mặt trong kỳ: thanh kế hoạch / phần quá hạn chạm kỳ xem, hoặc có lần thu trong kỳ. */
+const gtIn = (i, a, b) => i.due !== null && (i.from <= b && i.end >= a) || i.dots.some(p => p.n >= a && p.n <= b);
+function gtRows() { const [a, b] = gtSpan(), st = $('gtState').value; return gtBase().filter(i => (!st || i.st === st) && gtIn(i, a, b)).sort((x, y) => (x.due === null) - (y.due === null) || x.due - y.due || x.c.code.localeCompare(y.c.code, 'vi', {numeric: true})); }
+/* ----- Vẽ ----- */
+function gtRender() {
+  const d = GT.data; if (!d) return; gtTip(null);
+  const [A, B] = gtSpan(), days = B - A + 1, today = gtN(d.today), X = n => (n - A) / days * 100, pc = v => v.toFixed(3) + '%';
+  GT.years.add(GT.y);
+  $('gtYear').innerHTML = Array.from(GT.years).sort((a, b) => b - a).map(y => opt(y, 'Năm ' + y, y === GT.y)).join('');
+  $('gtMonth').innerHTML = Array.from({length: 12}, (_, i) => opt(i + 1, 'Tháng ' + (i + 1), i + 1 === GT.m)).join('');
+  $('gtWeek').innerHTML = gtWeeks(GT.y, GT.m).map((w, i) => opt(i + 1, `Tuần ${i + 1} (${gtDM(w[0])}–${gtDM(w[1])})`, i + 1 === GT.w)).join('');
+  $('gtMonth').classList.toggle('hidden', GT.view === 'Y'); $('gtWeek').classList.toggle('hidden', GT.view !== 'W');
+  qsa('#gtView button').forEach(b => b.classList.toggle('on', b.dataset.v === GT.view)); qsa('#gtKind button').forEach(b => b.classList.toggle('on', b.dataset.v === GT.kind));
+  const base = gtBase(), rows = GT.rows = gtRows(), sum = (l, f) => l.reduce((t, i) => t + f(i), 0), inP = n => n >= A && n <= B;
+  /* Chỉ số: theo bộ lọc dự án / loại khoản / tìm kiếm (không phụ thuộc trạng thái đang chọn). */
+  const plan = base.filter(i => i.due !== null && inP(i.due)), old = base.filter(i => i.st === 'late' && i.due < A), cs = Array.from(new Set(base.map(i => i.c)));
+  const got = sum(base, i => i.dots.reduce((t, p) => t + (inP(p.n) ? p.a : 0), 0)) + (GT.kind === 'M' ? 0 : cs.reduce((t, c) => t + c.extra.reduce((u, e) => u + (e[0] && inP(gtN(e[0])) ? e[1] : 0), 0), 0));
+  const interest = GT.kind === 'M' ? 0 : cs.reduce((t, c) => t + c.interest, 0), late = base.filter(i => i.st === 'late');
+  $('gtKpis').innerHTML = [['Kế hoạch thu', sum(plan, i => i.a), num(plan.length) + ' khoản đến hạn trong kỳ'], ['Còn phải thu', sum(plan, i => i.rem), 'của kế hoạch kỳ này'], ['Thực thu trong kỳ', got, 'theo ngày thu, không gồm lãi'],
+    ['Quá hạn từ kỳ trước', sum(old, i => i.rem), num(old.length) + ' khoản chưa thu đủ', 1], ['Tổng quá hạn hiện nay', sum(late, i => i.rem), num(new Set(late.map(i => i.c)).size) + ' khách hàng', 1], ['Tổng công nợ còn lại', sum(base, i => i.rem), 'mọi đợt, mọi kỳ'], ['Lãi chậm TT', interest, 'còn phải thu đến hôm nay']]
+    .map(([l, v, h, r]) => `<div><span>${l}</span><b class="${r && v ? 'red' : ''}" title="${money(v)}">${gtShort(v)}</b><small>${h}</small></div>`).join('');
+  /* Tiêu đề thời gian */
+  const DOW = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'], due = (a, b) => sum(plan.filter(i => i.due >= a && i.due <= b), i => i.a);
+  let top, sub;
+  if (GT.view === 'Y') {
+    const ms = Array.from({length: 12}, (_, i) => { const a = gtN(GT.y + '-' + String(i + 1).padStart(2, '0') + '-01'); return [a, a + gtLast(GT.y, i + 1) - 1]; });
+    top = [0, 1, 2, 3].map(q => [ms[q * 3][0], ms[q * 3 + 2][1], 'Quý ' + (q + 1), '']);
+    sub = ms.map(([a, b], i) => [a, b, 'Th ' + (i + 1), today >= a && today <= b]);
+  } else {
+    top = (GT.view === 'M' ? gtWeeks(GT.y, GT.m) : [[A, B]]).map((w, i) => [w[0], w[1], 'Tuần ' + (GT.view === 'M' ? i + 1 : GT.w), gtDM(w[0]) + '–' + gtDM(w[1])]);
+    sub = Array.from({length: days}, (_, i) => [A + i, A + i, A + i === today ? gtDM(today) : DOW[new Date((A + i) * GT_DAY).getUTCDay()] + ' ' + gtIso(A + i).slice(8), A + i === today]);
+  }
+  const box = (a, b, cls, h) => `<div class="${cls}" style="left:${pc(X(a))};width:${pc((b - a + 1) / days * 100)}">${h}</div>`;
+  const wrap = $('gtChart'), small = wrap.clientWidth < 720, L = small ? 170 : 318, min = GT.view === 'Y' ? 60 * 12 : 34 * days, W = Math.max(min, wrap.clientWidth - L - 2) * GT.zoom;
+  /* Dòng */
+  const bar = i => {
+    let h = '';
+    const seen = i.due !== null && i.from <= B && i.end >= A;
+    if (seen) {
+      const a = Math.max(A, i.from), e = Math.min(B, i.end), w = (e - a + 1) / days * W, x = X(a), lbl = (i.st === 'done' ? '✓ ' : i.st === 'late' ? '! ' : '') + i.c.code + ' · ' + i.t, amt = `<em>${gtShort(i.a)}</em>`, fit = w > 190;
+      const ov = i.st === 'late' ? Math.max(0, Math.min(100, (Math.max(a, i.due + 1) - a) / (e - a + 1) * 100)) : 100;
+      h += `<div class="gt-b ${i.st}${i.from < A ? ' cl' : ''}${i.end > B ? ' cr' : ''}" style="left:${pc(x)};width:${pc((e - a + 1) / days * 100)}">${ov < 100 ? `<i style="left:${ov.toFixed(2)}%"></i>` : ''}${fit ? `<span>${esc(lbl)}</span>${amt}` : ''}</div>`;
+      if (!fit) { const after = X(e + 1), right = (100 - after) / 100 * W > 110; h += `<div class="gt-o" style="${right ? 'left:' + pc(after) : 'right:' + pc(100 - x)}">${amt}</div>`; }
+    } else if (i.due !== null) { const L0 = i.end < A; h += `<div class="gt-k" style="${L0 ? 'left:0' : 'right:0'}">Kế hoạch ${gtDM(i.from)}–${gtDM(i.due)}${gtIso(i.due).slice(0, 4) !== String(GT.y) ? '/' + gtIso(i.due).slice(0, 4) : ''}</div>`; }
+    else h += '<div class="gt-k" style="left:0">Chưa có ngày hạn</div>';
+    i.dots.forEach(p => { if (inP(p.n) && (i.due === null || p.n < i.from || p.n > i.due)) h += `<u style="left:${pc(X(p.n) + 50 / days)}"></u>`; });
+    return h;
+  };
+  const g = $('gtGroup').value, key = i => g === 'kind' ? i.k : g === 'school' ? i.s : i.c.id, name = i => g === 'kind' ? GT_KIND[i.k] : g === 'school' ? i.sName : i.c.code + ' · ' + i.c.name, groups = new Map();
+  rows.forEach(i => { const k = key(i); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(i); });
+  let list = Array.from(groups.entries()); if (g === 'kind') list.sort((a, b) => (a[0] === 'M') - (b[0] === 'M')); else list.sort((a, b) => name(a[1][0]).localeCompare(name(b[1][0]), 'vi', {numeric: true}));
+  const gl = g === 'cust' ? GT.lim['*'] || 60 : Infinity, hidden = list.length - Math.min(list.length, gl); list = list.slice(0, gl);
+  const body = list.map(([k, l]) => { const id = g + ':' + k, shut = GT.shut.has(id), n = GT.lim[id] || GT_MAX;
+    return `<div class="gt-r gt-g" data-g="${esc(id)}" role="button" tabindex="0" aria-expanded="${!shut}"><div class="gt-l"><b><s>${shut ? '▸' : '▾'}</s>${esc(name(l[0]))}<small>${num(l.length)}</small></b><span class="gt-m">${gtShort(sum(l, i => i.a))}</span></div><div class="gt-t"></div></div>` +
+      (shut ? '' : l.slice(0, n).map(i => `<div class="gt-r" data-i="${i.i}" tabindex="0"><div class="gt-l"><i class="${i.st}"></i><div class="gt-c"><b>${esc(i.c.code)} · ${esc(i.t)}</b><small>${esc([i.c.no, i.c.name].filter(Boolean).join(' · '))}</small></div><span class="gt-d">${i.due === null ? '—' : gtDM(i.from) + '–' + gtDM(i.due)}</span><span class="gt-m${i.due === null || !inP(i.due) ? ' dim' : ''}">${gtShort(i.a)}</span></div><div class="gt-t">${bar(i)}</div></div>`).join('') +
+        (l.length > n ? `<div class="gt-r gt-more"><div class="gt-l"><button type="button" class="gt-pill" data-more="${esc(id)}">Xem thêm ${num(l.length - n)} khoản</button></div><div class="gt-t"></div></div>` : '')); }).join('') +
+    (hidden ? `<div class="gt-r gt-more"><div class="gt-l"><button type="button" class="gt-pill" data-more="*">Xem thêm ${num(hidden)} khách hàng</button></div><div class="gt-t"></div></div>` : '');
+  const sl = wrap.scrollLeft, sy = wrap.scrollTop;
+  wrap.innerHTML = `<div class="gt-in" style="--L:${L}px;width:${L + W}px"><div class="gt-h"><div class="gt-l"><div class="gt-c">Nội dung</div><span class="gt-d">Thời gian</span><span class="gt-m">Số tiền</span></div><div class="gt-t">
+      ${top.map(([a, b, t, s]) => { const v = due(a, b); return box(a, b, 'gt-h1', `<div><b>${t}</b> ${s}</div><div>${v ? 'Thu ' + gtShort(v) : '&nbsp;'}</div>`); }).join('')}${sub.map(([a, b, t, on]) => box(a, b, 'gt-h2' + (on ? ' on' : ''), `<span>${t}</span>`)).join('')}</div></div>
+    <div class="gt-body"><div class="gt-bg">${top.map(([a, b], i) => box(a, b, i % 2 ? 'alt' : '', '')).join('')}${inP(today) ? `<div class="gt-now" style="left:${pc(X(today) + 50 / days)}"></div>` : ''}</div>${body || '<div class="gt-empty">Không có khoản phải thu nào trong kỳ này theo bộ lọc đang chọn.</div>'}</div></div>`;
+  wrap.scrollLeft = sl; wrap.scrollTop = sy;
+  const nd = base.filter(i => i.due === null && i.rem > 0);
+  $('gtFoot').innerHTML = `${num(rows.length)} khoản trong kỳ.` + (nd.length ? ` Có ${num(nd.length)} khoản chưa có ngày hạn (chờ gửi thông báo bàn giao nhà / sổ hoặc chưa nhập hạn), còn phải thu <b>${money(sum(nd, i => i.rem))}</b> — chưa vẽ trên sơ đồ.` : '');
+}
+/* ----- Thẻ chi tiết khi rê chuột / bấm vào dòng ----- */
+function gtTip(row, x, y, pin) {
+  let el = $('gtTip'); if (!row) { if (el) el.classList.add('hidden'); GT.pin = false; return; }
+  if (!el) { el = document.createElement('div'); el.id = 'gtTip'; el.className = 'gt-tip'; document.body.appendChild(el); }
+  const i = GT.items[Number(row.dataset.i)]; if (!i) return; const c = i.c, kv = (l, v) => v ? `<div><span>${l}</span><b>${v}</b></div>` : '', lateD = i.st === 'late' ? gtN(GT.data.today) - i.due : 0;
+  GT.pin = !!pin; el.classList.toggle('pin', !!pin);
+  el.innerHTML = `<h4>${esc(c.code)} · ${esc(i.t)}</h4><div class="gt-tags"><span class="${i.st}">${GT_ST[i.st]}${lateD ? ' ' + num(lateD) + ' ngày' : ''}</span><span>THU</span></div>
+    ${kv('Khách hàng', esc(c.name))}${kv('Điện thoại', esc(c.phone))}${kv('Hợp đồng', esc(c.no))}${kv('Dự án', esc(i.sName))}${kv('Kế hoạch', i.due === null ? 'Chưa có ngày hạn' + (i.tg ? ' (' + esc(i.tg) + ')' : '') : 'hạn ' + fmtD(gtIso(i.due)))}${kv('Số tiền', money(i.a))}${kv('Đã thu', money(i.p))}${i.rem ? kv('Còn phải thu', `<span class="${i.st === 'late' ? 'red-t' : ''}">${money(i.rem)}</span>`) : ''}
+    ${i.pays.length ? `<div class="gt-ps"><b>Các lần thu</b>${i.pays.map(p => `<div><span>${p[0] ? fmtD(p[0]) : 'Nhận chuyển nhượng'}</span><span>${money(p[1])}</span></div>`).join('')}</div>` : ''}
+    ${pin ? `<div class="gt-act"><button class="btn sm" type="button" onclick="gtOpen('${esc(c.id)}','${esc(c.s)}')">Mở hợp đồng</button><button class="btn ghost sm" type="button" onclick="gtTip(null)">Đóng</button></div>` : ''}`;
+  el.classList.remove('hidden');
+  const w = el.offsetWidth, h = el.offsetHeight; el.style.left = Math.max(8, Math.min(innerWidth - w - 8, x + 14)) + 'px'; el.style.top = Math.max(8, Math.min(innerHeight - h - 8, y + 14)) + 'px';
+}
+async function gtOpen(id, sid) { gtTip(null); await bdsLoad(sid); bdsContractModal(id); }
+{
+  const ch = $('gtChart'), rowOf = e => e.target.closest('[data-i]');
+  ch.addEventListener('pointermove', e => { if (e.pointerType === 'touch' || GT.pin) return; const r = rowOf(e); gtTip(r, e.clientX, e.clientY); });
+  ch.addEventListener('pointerleave', () => { if (!GT.pin) gtTip(null); });
+  ch.addEventListener('scroll', () => gtTip(null));
+  const act = (e, x, y) => { const m = e.target.closest('[data-more]'), g = e.target.closest('[data-g]'), r = rowOf(e);
+    if (m) { const k = m.dataset.more; GT.lim[k] = (GT.lim[k] || (k === '*' ? 60 : GT_MAX)) + 300; gtRender(); }
+    else if (g) { const k = g.dataset.g; if (GT.shut.has(k)) GT.shut.delete(k); else GT.shut.add(k); gtRender(); const n = Array.from(qsa('#gtChart [data-g]')).find(q => q.dataset.g === k); if (n) n.focus({preventScroll: true}); }
+    else if (r) gtTip(r, x, y, true); };
+  ch.addEventListener('click', e => act(e, e.clientX, e.clientY));
+  ch.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[data-i],[data-g]')) { e.preventDefault(); const b = e.target.getBoundingClientRect(); act(e, b.left + 180, b.top + 10); } });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') gtTip(null); });
+  document.addEventListener('pointerdown', e => { if (GT.pin && !e.target.closest('#gtTip,#gtChart')) gtTip(null); });
+  window.addEventListener('hashchange', () => gtTip(null));
+  $('nav').addEventListener('click', () => gtTip(null));
+  qsa('#gtView button').forEach(b => b.addEventListener('click', () => { GT.view = b.dataset.v; gtRender(); }));
+  qsa('#gtKind button').forEach(b => b.addEventListener('click', () => { GT.kind = b.dataset.v; gtRender(); }));
+  [['gtYear', 'y'], ['gtMonth', 'm'], ['gtWeek', 'w']].forEach(([id, k]) => $(id).addEventListener('change', () => { GT[k] = Number($(id).value); gtRender(); }));
+  ['gtSchool', 'gtState', 'gtGroup'].forEach(id => $(id).addEventListener('change', gtRender));
+  $('gtQ').addEventListener('input', () => { clearTimeout(GT.t); GT.t = setTimeout(gtRender, 200); });
+  window.addEventListener('resize', () => { clearTimeout(GT.rt); GT.rt = setTimeout(() => { if (bdsPage() === 'bdsGantt' && GT.data) gtRender(); }, 250); });
+}
+function gtExport() {
+  if (!GT.data) return; const [a, b] = gtSpan(), today = gtN(GT.data.today);
+  bdCsv('bao-cao-cong-no', ['Dự án', 'Mã SP', 'Khách hàng', 'SĐT', 'Số HĐ', 'Loại khoản thu', 'Nội dung', 'Hạn thanh toán', 'Số tiền', 'Đã thu', 'Còn phải thu', 'Thu trong kỳ', 'Trạng thái', 'Số ngày quá hạn', 'Ngày thu gần nhất'],
+    gtRows().map(i => [i.sName, i.c.code, i.c.name, i.c.phone, i.c.no, GT_KIND[i.k].replace('Thu · ', ''), i.t, i.due === null ? '' : fmtD(gtIso(i.due)), i.a, i.p, i.rem, i.dots.reduce((t, p) => t + (p.n >= a && p.n <= b ? p.a : 0), 0), GT_ST[i.st], i.st === 'late' ? today - i.due : '', i.dots.length ? fmtD(gtIso(Math.max(...i.dots.map(p => p.n)))) : '']));
+}
 </script>
 <script>bootApp();</script>
 
